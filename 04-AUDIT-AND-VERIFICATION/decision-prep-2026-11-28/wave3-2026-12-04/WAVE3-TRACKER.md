@@ -1,0 +1,52 @@
+# Wave3 tracker (2026-12-04): Codex credits back; plan gleaming-giggling-falcon (approved). Base master aec1c87.
+
+Hold lifted 02:33; smoke OK (gpt-6.2-sol). Runner: Start-CodexJob3.ps1. Progress log: D:\jarvis-work\wave3-progress\PROGRESS.log.
+
+## Results (verdicts verified by Claude: key claim checked in source)
+| Key | Result | Next |
+|---|---|---|
+| COUNCIL-f093-o2v3-disposition-1204-r1 | PARK F-093 until a pinned feasibility brief (conds 1-5) | W-f093-feasibility-brief-1204-r1 (running) |
+| COUNCIL-f094-design-auth-1204-r1 | option (b): fold F-094 into feasibility brief cond 3; P1 keeps own trigger | brief amended before dispatch |
+| R-f102-f118-design-1204-r1 | FAIL (3 blockers); f108_launcher.py:183 claim verified | W-f102-f118-approval-design-1204-r2 (queued) |
+| R-f096-design-1204-r2 | FAIL (4 defects; 1 r1 defect fixed); continuous_cycle.py:222-226 verified | W-f096-design-1204-r3 (queued) |
+| R-f109-g0-1204-r3 | FAIL (3 defects: PARK alignment, reachable launcher proof, worker publication) | W-f109-g0-1204-r4 (queued) |
+| R-crosscheck-code-prs-1204-r1 | FAIL: #46/#47 PASS; #37 alone fails Linux (expected, pairs with #38); #45 test could pass after a write + register wording; #31 basename-only assert; #33 exit contract vs ruling | #45 fixed 0219619 (mutation-checked); #31 fixed 13a367c (merged into #33 833f6c7); #33 -> Council |
+| COUNCIL-f110-exit-contract-1204-r1 | option (c): 1 = any CRITICAL (incl. incomplete), 2 = invocation, 3 = incomplete w/o CRITICAL | W-f110-exit-contract-1204-r1 (running, f110-fix); then #32 + CLAUDE.md + VERIFICATION_2.md doc alignment (Claude) |
+| R-f107-evidence-verify-1204-r2 | NOT VERIFIED: census incomplete (reflection writer path, harness preflight verify, 5 test calls); 11-28 scratch commit breached B3-a | Claude: redo B3-a evidence at aec1c87 (patch applied, NOT committed) Win + VM; correct census; regenerate manifest/SHA256SUMS; fix cover |
+
+## Running / queued
+Running: W-b6-killswitch-impl-1204-r2, W-f103-cp11-design-1204-r1, W-f093-feasibility-brief-1204-r1, COUNCIL-register-closures-1204-r1, W-f110-exit-contract-1204-r1.
+Queued: R-crosscheck-docs-prs-1204-r1, W-f102-f118-approval-design-1204-r2, W-f096-design-1204-r3, W-f109-g0-1204-r4.
+Later: reviews of every new design revision (R-*-r next), R-b6-impl review + VM proofs, R-f103 review, Council on the feasibility brief.
+
+## Local commits not yet pushed (push after the combined VM run is green)
+- test/f-pytest92-fstat-isolation 0219619 (#45)
+- fix/f127-scanner-coverage-closure 13a367c (#31)
+- fix/f110-bom-and-incomplete-scan-exit 833f6c7 (+ W-f110 changes pending) (#33)
+
+## Notes
+- D:\jarvis-work\b6\.b6-pytest is permission-locked (left by round 1); git-ignored; harmless.
+- New questions for Javed: F-093 x3, F-094 x2 (see Council results).
+
+## Update (later 2026-12-04)
+- COUNCIL-register-closures-1204-r1: F-092 OPEN + Gate B credited (closure needs Javed review + independent security review); F-017 PARTIALLY CLOSED; F-138/139/140 Low, close on merge. -> PR #48 (docs/register-closures-1204, stacked on #39), pushed 95ca682.
+- W-f093-feasibility-brief-1204-r1: FEASIBILITY UNKNOWN; stock tool-image cutoff NOT FEASIBLE; experiments A1, A2, B1, B2, C1 named. Director verified codex_cli_dispatcher.py:242-255. -> COUNCIL-f093-feasibility-review-1204-r1 (running).
+- W-f110-exit-contract-1204-r1 done; Claude verified (targeted 93 passed; full Windows only the 2 known F-122 Windows XPASS that #37 fixes). Committed 82320dd on #33 (local).
+- W-b6-killswitch-impl-1204-r2: not green; needs scope amendment (demo harness + 5 test files outside the approved list rely on implicit enrollment). Claude running full Windows suite (D:\jarvis-work\b6-r2-windows-suite.txt) before a Council scope question.
+- R-f103-cp11-design-1204-r1: FAIL (4 defects; _refuse() audit append verified at mission_runner.py:1775). -> W-f103-cp11-design-1204-r2 (queued).
+- F-107 B3-a redo at aec1c87: scratch trees, patch applied (no git, no commit), hashes match 11-28 bytes; Windows + VM runs in progress.
+- Doc alignment for F-110 (Claude): #32 precedence text, runbook Five Commands, CLAUDE.md Commands, VERIFICATION_2.md - TODO.
+
+## CREDITS OUT (2026-12-04 ~03:01). Hold set back to 2099. Goal stopped per owner instruction.
+Credit-failed (no output; re-run when credits return): R-f096-design-1204-r3, R-crosscheck-docs-prs-1204-r1, W-f103-cp11-design-1204-r2, W-f093-b1c1-fixtures-1204-r1 (scratch D:\jarvis-work\b1c1-fixtures may hold partial files).
+Finished before the stop:
+- R-f102-f118-design-1204-r2: FAIL but improved; remaining defects depend on F-093 (tool-start interlock = A1; writer model = F-093 preflight). HOLD further revisions until F-093 B1/C1 results.
+- COUNCIL-f093-feasibility-review-1204-r1: option (d): fixture-only B1 + C1 VM experiments on a powered-off snapshot clone of jarvis-gateb2; A1/A2/B2 deferred; F-093/F-094 PARKED.
+- W-f109-g0-1204-r4: complete (23.9 KB); needs R-f109-g0-*-r4 review.
+- W-f096-design-1204-r3: complete; its review (R-f096-design-1204-r3) credit-failed; re-run.
+- B6 r2: Windows suite 30 failed / 164 errors / 1881 passed (same as e451a91); failures in out-of-scope files relying on implicit enrollment -> needs COUNCIL B6 scope amendment (not yet asked). Output D:\jarvis-work\b6-r2-windows-suite.txt. Working-tree changes in D:\jarvis-work\b6 are UNCOMMITTED (worker output) - commit as WIP r2 before any next run.
+- F-107 B3-a redo at aec1c87 (no git, no commit; hashes match 11-28): Windows unpatched 2023p/2f (F-122 Win XPASS x2), patched (root) 2054p/3f (+ test_post_crash_inspection, cwd-dependent: passes from 01-CORE-ENGINE); writer-order 32/32 x3. Linux unpatched 1964p/4f, patched 1995p/5f (shared: F-138, F-122 POSIX, F-140 UFW; one timing test each; patched adds post_crash cwd); writer-order 32/32 x3. Census correction + bundle rebuild still TODO (Claude).
+Next when credits return: R-f096 r3, R-f109 r4, R-f103 needs W-f103 r2 first, docs cross-check, B1/C1 fixture kit, COUNCIL-b6-scope-amendment, then B1/C1 runs on a VM clone.
+
+## NEW CANDIDATE (2026-12-04, after credits ran out): F-092 A5 deadline overshoot
+test_a5_slow_body_has_a_total_server_side_deadline failed intermittently on the VM (1/10 quiet; also run 4 and the F-107 Linux run): sent-started = 2.03 s vs bound 1.0-1.2 s (tests/test_f092_unauth_drain.py:380). Possible blocking read past the 1.0 s deadline. Disclosed on PR #1 (follow-up comment). Needs: register as candidate + Council + Javed review. Not fixed.

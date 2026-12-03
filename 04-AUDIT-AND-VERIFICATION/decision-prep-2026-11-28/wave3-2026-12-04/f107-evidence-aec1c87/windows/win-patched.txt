@@ -1,0 +1,84 @@
+﻿........................................................................ [  3%]
+.................randomized temp-name polling race wins: 25/25, fail-closed rejections: 0/25
+....................................................... [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+......................s................................................. [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 24%]
+...............................................................F........ [ 27%]
+.........s.............................................................. [ 30%]
+FF.............................................xxxxxxxxxxxxxxxxxxxxx.... [ 34%]
+s....s....................................................x............. [ 37%]
+........................................................................ [ 41%]
+.......xxx..........x................................................... [ 44%]
+............................s........................................... [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+............................s..................s.........sss............ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 82%]
+.......................................................................s [ 85%]
+.................................s...................................... [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+...............................................ssss..................... [ 99%]
+...........                                                              [100%]
+================================== FAILURES ===================================
+_________________________ test_post_crash_inspection __________________________
+
+tmp_path = WindowsPath('D:/pytest-tmp/f107-patched/test_post_crash_inspection0')
+
+    def test_post_crash_inspection(tmp_path):
+        script = """
+    import os, sys
+    from core.audit_log import AuditLog
+    log = AuditLog(sys.argv[1])
+    original = log._append_checkpoint
+    def crash(*args):
+        original(*args)
+        os._exit(73)
+    log._append_checkpoint = crash
+    log.record_intent('crash', 'agent', 'tool', {})
+    """
+        db = str(tmp_path / "audit.db")
+        result = subprocess.run([sys.executable, "-c", script, db],
+                                cwd=os.getcwd(), check=False)
+>       assert result.returncode == 73
+E       assert 1 == 73
+E        +  where 1 = CompletedProcess(args=['C:\\Users\\DELL\\Downloads\\jarvis-h0\\.venv\\Scripts\\python.exe', '-c', "\nimport os, sys\nf...'crash', 'agent', 'tool', {})\n", 'D:\\pytest-tmp\\f107-patched\\test_post_crash_inspection0\\audit.db'], returncode=1).returncode
+
+01-CORE-ENGINE\tests\test_f107_writer_order.py:259: AssertionError
+---------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+
+  File "<string>", line 3, in <module>
+
+ModuleNotFoundError: No module named 'core'
+
+_________________ test_write_file_wraps_every_os_error[AUX:] __________________
+[XPASS(strict)] F-122 (registered OPEN candidate; was A3-FC-4): write_file's pre-existing-destination stat (local_dispatcher.py:839-842) catches only FileNotFoundError, so other OSErrors (here WinError 123 for 'AUX:') leak raw instead of LocalDispatchError, against the module's error contract
+_______________ test_write_file_wraps_every_os_error[sub/AUX:] ________________
+[XPASS(strict)] F-122 (registered OPEN candidate; was A3-FC-4): write_file's pre-existing-destination stat (local_dispatcher.py:839-842) catches only FileNotFoundError, so other OSErrors (here WinError 123 for 'AUX:') leak raw instead of LocalDispatchError, against the module's error contract
+=========================== short test summary info ===========================
+SKIPPED [1] 01-CORE-ENGINE\tests\test_cp13_linux_swap.py:13: requires Linux /proc/self/fd
+SKIPPED [1] 01-CORE-ENGINE\tests\test_f108_proposal.py:205: descriptor execution requires Linux
+SKIPPED [1] 01-CORE-ENGINE\tests\test_fable_periph_path_containment.py:61: POSIX: normcase is identity, so case is significant
+SKIPPED [1] 01-CORE-ENGINE\tests\test_fable_periph_path_containment.py:109: host cannot create symlinks (no privilege): [WinError 1314] A required privilege is not held by the client: 'D:\\pytest-tmp\\f107-patched\\test_resolve_follows_symlink_o0\\outside' -> 'D:\\pytest-tmp\\f107-patched\\test_resolve_follows_symlink_o0\\root\\link'
+SKIPPED [1] 01-CORE-ENGINE\tests\test_h0.py:509: host cannot create symlinks (no privilege): [WinError 1314] A required privilege is not held by the client: 'C:\\Users\\DELL\\AppData\\Local\\Temp\\tmpztqxfd8x\\configs\\permissions.yaml' -> 'C:\\Users\\DELL\\AppData\\Local\\Temp\\tmpztqxfd8x\\workspace\\innocent.yaml'
+SKIPPED [1] 01-CORE-ENGINE\tests\test_observation_sources.py:255: real certificate generation requires system openssl
+SKIPPED [1] 01-CORE-ENGINE\tests\test_observation_sources.py:342: real certificate generation requires system openssl
+SKIPPED [3] 01-CORE-ENGINE\tests\test_observation_sources.py:408: real certificate generation requires system openssl
+SKIPPED [1] 01-CORE-ENGINE\capabilities\tests\test_documents.py:29: pdftotext not installed
+SKIPPED [1] 01-CORE-ENGINE\capabilities\tests\test_local_dispatcher.py:228: host cannot create symlinks (no privilege): [WinError 1314] A required privilege is not held by the client: 'D:\\pytest-tmp\\f107-patched\\test_symlink_inside_workdir_po0\\secret_outside_workdir\\secret.txt' -> 'D:\\pytest-tmp\\f107-patched\\test_symlink_inside_workdir_po0\\app\\workspace\\innocent_looking_link.txt'
+SKIPPED [1] 01-CORE-ENGINE\capabilities\tests\test_research.py:627: host resolver rejects 'fe80::1%eth0': [Errno 11001] getaddrinfo failed; resolved-address SSRF coverage remains unverified here; rerun on Ubuntu/glibc
+SKIPPED [1] 01-CORE-ENGINE\capabilities\tests\test_research.py:627: host resolver rejects '2130706433': [Errno 11001] getaddrinfo failed; resolved-address SSRF coverage remains unverified here; rerun on Ubuntu/glibc
+SKIPPED [1] 01-CORE-ENGINE\capabilities\tests\test_research.py:627: host resolver rejects '0177.0.0.1': [Errno 11001] getaddrinfo failed; resolved-address SSRF coverage remains unverified here; rerun on Ubuntu/glibc
+SKIPPED [1] 01-CORE-ENGINE\capabilities\tests\test_research.py:627: host resolver rejects '0x7f000001': [Errno 11001] getaddrinfo failed; resolved-address SSRF coverage remains unverified here; rerun on Ubuntu/glibc
+3 failed, 2054 passed, 16 skipped, 21 deselected, 26 xfailed in 262.62s (0:04:22)
+exit=1

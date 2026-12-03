@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /srv/jarvis/venv/bin/python
+rootdir: /home/jarvisadmin/f107/patched/01-CORE-ENGINE
+configfile: pytest.ini
+plugins: cov-7.1.0
+collecting ... collected 32 items
+
+tests/test_f107_writer_order.py::test_witness_fault_states[S0] PASSED    [  3%]
+tests/test_f107_writer_order.py::test_witness_fault_states[S1] PASSED    [  6%]
+tests/test_f107_writer_order.py::test_witness_fault_states[S2] PASSED    [  9%]
+tests/test_f107_writer_order.py::test_witness_fault_states[S3] PASSED    [ 12%]
+tests/test_f107_writer_order.py::test_seeded_unterminated_tail_refused_before_write PASSED [ 15%]
+tests/test_f107_writer_order.py::test_fsync_failure_preserves_complete_visible_line PASSED [ 18%]
+tests/test_f107_writer_order.py::test_two_consecutive_busy_failures_leave_no_witness PASSED [ 21%]
+tests/test_f107_writer_order.py::test_two_busy_failures_after_existing_checkpoint PASSED [ 25%]
+tests/test_f107_writer_order.py::test_insert_failure_before_publication PASSED [ 28%]
+tests/test_f107_writer_order.py::test_rollback_failure_reports_uncertainty PASSED [ 31%]
+tests/test_f107_writer_order.py::test_both_commit_outcomes[rollback_commit-False] PASSED [ 34%]
+tests/test_f107_writer_order.py::test_both_commit_outcomes[commit_then_error-True] PASSED [ 37%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[actor-7] PASSED  [ 40%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[actor-True] PASSED [ 43%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[correlation_id-7] PASSED [ 46%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[phase-7] PASSED  [ 50%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[tool-7] PASSED   [ 53%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[payload_json-7] PASSED [ 56%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[decision-7] PASSED [ 59%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[reason-7] PASSED [ 62%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[risk_tier-True] PASSED [ 65%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[risk_tier-1.0] PASSED [ 68%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[risk_tier-2] PASSED [ 71%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[risk_tier-9223372036854775808] PASSED [ 75%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[recorded_at-5] PASSED [ 78%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[recorded_at-nan] PASSED [ 81%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[recorded_at-inf] PASSED [ 84%]
+tests/test_f107_writer_order.py::test_v1_coercion_table[actor-\ud800] PASSED [ 87%]
+tests/test_f107_writer_order.py::test_v2_detects_stored_value_change_before_witness PASSED [ 90%]
+tests/test_f107_writer_order.py::test_v2_detects_stored_hash_change_before_witness PASSED [ 93%]
+tests/test_f107_writer_order.py::test_positive_chain PASSED              [ 96%]
+tests/test_f107_writer_order.py::test_post_crash_inspection PASSED       [100%]
+
+============================== 32 passed in 1.76s ==============================
+exit=0

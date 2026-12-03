@@ -1,0 +1,6 @@
+1ffc583877a29fd3e87ac4f0610a40b20bc67ab29bc8f91e0476d66c2539e79a  /home/jarvisadmin/gateb/src-aec1c87.tar
+f0942f4c8de7c74488c2675a20bac8aee776fce925163b088eb8316b499a5167  /home/jarvisadmin/gateb/F-107-D1-PROPOSED.patch
+apply-exit=0
+no git repo in patched tree
+c75d9a72f25dd8a77b710a07441be9b17e559c866bde7b175eb97a89a001520f  /home/jarvisadmin/f107/patched/01-CORE-ENGINE/core/audit_log.py
+1f0a06f94a74d05a9f92291b7651aa2bb73f5b78ce231bda48c8a860aa9b58d5  /home/jarvisadmin/f107/patched/01-CORE-ENGINE/tests/test_f107_writer_order.py
