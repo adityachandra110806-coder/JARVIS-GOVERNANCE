@@ -297,3 +297,4 @@ Kept limits: Council never merges or pushes; master is never touched; money, acc
 - **I5: keep NO-GO** (lift only if C: falls below ~10 GB free).
 - **I6, I7: DROP.**
 - **Windows protections: keep off** until #45-#47 merge and no VM reruns are planned, then restore in one restart. No full-size VM rerun.
+- **A6/A7 EDIT 2026-12-04 (overturns the same day's 'private repo' choice):** Javed asked for everything to be public because his AI cannot easily reach private repos. Aditya: "Overturn it." JARVIS-GOVERNANCE is now PUBLIC (made public 2026-12-04 after a scan for secrets, emails and phone numbers found none); records keep going there; the old records branch on JARVIS stays (not deleted). Backups now also block personal details (emails, phone numbers). **Decided by: Aditya (owner) 2026-12-04. Second-person check: pending (Javed).**
