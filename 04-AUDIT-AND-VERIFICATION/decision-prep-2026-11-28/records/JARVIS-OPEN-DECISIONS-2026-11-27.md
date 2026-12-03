@@ -284,3 +284,16 @@ Kept limits: Council never merges or pushes; master is never touched; money, acc
 - **2026-12-03 ~22:45 PRE-RESTART WRAP-UP.** Combined local test copy (never pushed) of PRs #36-#44 on b42e31e: Windows 2025 passed / 0 failed, Linux 1969 passed / 0 failed (posted on #36-#39). B6 WIP e451a91 Windows full suite: 30 failed, 164 errors (interrupted work; no PR). Today's worktrees removed after verifying every branch pushed. origin/master unchanged at b42e31e; nothing merged by Claude.
 
 - **2026-12-04 OWNER DECISION, GATE B ON THE VM (overturns the 2026-12-01 'interim only' decision):** Aditya: "overturn this. I want to do it on the virtual machine." The Gate B VM runs (jarvis-gateb2, Ubuntu 24.04.5) count as the official Gate B (G-1(b)) for PR #1 / F-092: runbook stages, HALT refusal (test 1) and reboot (test 5) PASS, F-092 A1-A10 40/40 x5 on 56ab895, aec1c87 and 57a3ece. Deviations recorded (laptop VM, 2 vCPU / 4 GB, NAT, bundle install, test 10 fixture drill). Still with B4: F-135 clock evidence, F-006 on the production host, real-network isolation, Stage 15. Recorded on PR #1 (issuecomment-7390171545). Decided by: Aditya (owner) 2026-12-04. Second-person check: pending (Javed).
+
+## 2026-12-04 OWNER DECISIONS (Aditya, chat: "Let's do" on Claude's 11 recommendations; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **#38 (F-122 POSIX test): APPROVE**, merge after #37 (recorded in the PR).
+- **B1-a: APPROVE step 1**: Javed's review counts as SS183's human review (case-specific substitution commissioned by Aditya). Step 2, adopting Javed's verdict with "Second-person check: recused (Javed, report author)", waits until his review exists.
+- **Codex credits: refill if budget allows** (Aditya's own action). Until refilled, CODEX-HOLD-UNTIL stays 2099.
+- **B4: DEFER** until accepted remedies for F-093 and F-094 exist; then the earlier plan (Hetzner VPS, separate admin email, 2FA).
+- **A5: APPROVE** an SSH commit-signing key with a passphrase now (fingerprint confirmed with Javed out of band); FIDO2 later. Aditya generates the key.
+- **A8: APPROVE** a VeraCrypt encrypted volume on the E: pen drive; password in a password manager and on paper; hashes on a second medium. Aditya's hands.
+- **A6/A7: DECIDED** (ends the 11-27 deferral): governance records live in the PRIVATE repo `JARVIS-GOVERNANCE` (created 2026-12-04, copy verified identical at 8ac65c6). Records are no longer pushed to the public repo. Deleting the public `records/decision-prep-2026-11-28` branch is a separate owner decision.
+- **I2: send a short updated letter if Aditya knows the recipient; otherwise drop.**
+- **I5: keep NO-GO** (lift only if C: falls below ~10 GB free).
+- **I6, I7: DROP.**
+- **Windows protections: keep off** until #45-#47 merge and no VM reruns are planned, then restore in one restart. No full-size VM rerun.
