@@ -71,3 +71,17 @@ Results after resume (all verdicts' key claims checked in source by Claude):
 - COUNCIL-b6-scope-amendment-1204-r1 (b): 7 paths added; checkpoint 27ad960 local; W-b6-killswitch-impl-1204-r3 queued.
 - COUNCIL-f092-a5-deadline-candidate-1204-r1 TEST-TIMING: F-092 Low note; W-f092-a5-diagnosis-1204-r1 queued.
 - F-107: census r3 at aec1c87 (Claude agent, spot-checked) + new bundle D:\jarvis-work\f107-evidence\JAVED-F107-BUNDLE-aec1c87 (34 files, 0 mismatches, corrected cover) -> R-f107-evidence-verify-1204-r3 running.
+
+## CREDITS OUT AGAIN (2026-12-04 12:06). Hold set back to 2099. Runner credit check fixed (log is UTF-16 after *>>; NULs now stripped; tested on the 12:06 log).
+Finished before the stop (verified):
+- R-crosscheck-docs-prs-1204-r2: most corrections applied; residuals fixed and PUSHED: #39 0d1a3b1, #48 8dcd3fa (rebased, force-with-lease), #45 register rows 99be1b9 (F-138/139/140 Low, conditions, not CLOSED). Earlier: #32 0d05e88, #44 6085a8b. Master untouched (aec1c87).
+- R-f107-evidence-verify-1204-r3 NOT VERIFIED (manifest pinned refs, census omissions, cover/summary overstatements) -> all fixed by Claude (census r4 via agent, COMMANDS.md, cover r2, manifest section; 35 files, 0 mismatches). Re-verification R-f107-evidence-verify-1204-r4 CREDIT-FAILED: re-run as -r4b.
+- R-f109-g0-1204-r5 FAIL (OverflowError oracle; verified) -> W-f109-g0-1204-r6 done; review R-f109-g0-1204-r6 CREDIT-FAILED: re-run as -r6b.
+- R-f096-design-1204-r4 FAIL -> W-f096-design-1204-r5 DONE (54 KB); needs R-f096-design-1204-r5.
+- R-f103-cp11-design-1204-r2 FAIL (fence path protected, verified) -> W-f103-cp11-design-1204-r3 CREDIT-FAILED: re-run as -r3b.
+- W-f093-b1c1-fixtures-1204-r1b done (22 files in D:\jarvis-work\b1c1-fixtures); review R-f093-b1c1-fixtures-1204-r1 CREDIT-FAILED: re-run as -r1b. Do NOT run the kit before a PASS review.
+- W-f092-a5-diagnosis-1204-r1 done (cause unresolved; raw r4/r5 transcripts not found); COUNCIL-f092-a5-diagnosis-1204-r1 CREDIT-FAILED: re-run as -r1b.
+- W-b6-killswitch-impl-1204-r3 CREDIT-FAILED mid-run but left fixture-migration edits (8 files, all in the amended list, UNCOMMITTED in D:\jarvis-work\b6 on checkpoint 27ad960). Claude ran the affected files: 681 passed, 6 skipped. Full Windows suite: D:\jarvis-work\b6-r3-windows-suite.txt. Needs: finishing round (new key -r3b or -r4), R-b6 review, Linux evidence; commit only with authority.
+- Records synced to JARVIS-GOVERNANCE 1790913 (document subset of the F-107 packet; sync scan email regex tightened to require an alphanumeric first character after a decorator false positive).
+- B6 r3 partial tree (27ad960 + uncommitted edits) full Windows suite 12:16: 2 failed, 2073 passed, 16 skipped, 26 xfailed (was 30 failed / 164 errors). The 2 failures are the known F-122 Windows strict XPASS (test_write_file_wraps_every_os_error[AUX:] and [sub/AUX:]), the same ones as in the unpatched aec1c87 runs; Council asks to reproduce them on untouched b42e31e in the same environment before crediting them. Log: D:\jarvis-work\b6-r3-windows-suite.txt.
+- Baseline reproduced 12:20 (Council condition): untouched b42e31e (git archive, autocrlf=false, D:\jarvis-work\b42e31e-baseline), same Windows environment, tests/test_fable_periph_capabilities_validation.py: the same 2 F-122 XPASS failures ([AUX:], [sub/AUX:]), 38 passed. So the B6 r3 partial tree adds no Windows failure. Still needed: B6 finishing round, independent review, Linux/VM evidence, draft PR.
