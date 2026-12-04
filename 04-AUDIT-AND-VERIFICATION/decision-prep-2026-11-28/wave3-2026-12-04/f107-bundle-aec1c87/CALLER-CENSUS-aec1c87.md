@@ -2,6 +2,26 @@
 
 Status: NON-INDEPENDENT, prepared by Claude (the coding assistant); needs independent verification. Prepared for Council ruling B3-a (owner decision G-3). Javed or another independent reviewer should re-derive it before relying on it.
 
+## Revision note (r8, 2026-12-04; supersedes r7 below)
+
+Why: independent check `followups\wave3-2026-12-04\R-f107-evidence-verify-1204-r7\RESULT.md` section 3 found direct AuditLog uses the census omitted, because the scanner matched only public method names. Examples: `audit._checkpoint_lock()` and other private attributes in `tests/test_objection.py:315-328`; `AuditLog._hash()` in `tests/test_h0.py:1101-1112`; the bound originals of `_append_checkpoint` in `tests/test_h0.py:975,981` and `tests/test_review_regressions.py:244,247`. Under Council `COUNCIL-f107-packet-disposition-1204-r1`, direct sites must be exhaustive. Changes:
+
+1. **Object tracking added to `census_scan_v2.py`.** For every `AuditLog(...)` construction, the bound object is followed and every use is reported:
+   - public or private attribute access and calls;
+   - instance-attribute replacement;
+   - bound methods and their later calls;
+   - passing-on, with the receiving parameter of a same-file helper or `submit` target followed;
+   - aliasing, containers, return/yield;
+   - fixture consumers.
+   Every `<expr>.audit.<attr>` (Runtime.audit) use and every `AuditLog.<attr>` class use are reported too. The appendix has a new third table, "AuditLog object uses".
+2. **Reconciliation: 35/35.** Every line in `census\auditlog-constructions-grep.txt` (35 `AuditLog(` lines) is accounted for:
+   - 33 are code constructions. All 33 appear in the new "Direct AuditLog constructions and object uses" table below, each with its uses.
+   - 2 are docstring text, not constructions: `core/audit_log.py:157` (the `_retry_on_lock` docstring: "Two `AuditLog(...)` instances racing...") and `tests/test_h0.py:870` (the docstring of `test_concurrent_first_init_of_a_fresh_db_does_not_crash`).
+3. **Module-level helper check (non-test).** `core.audit_log` is imported by only two non-test modules: `core/bootstrap.py:21` (`AuditLog`) and `core/f108_launcher.py:17` (`ActionStatus`, `AuditLog`; `ActionStatus.SUCCEEDED` used at :104). Neither `Phase`, `Reconstruction` nor `StepReconstruction` is used outside `core/audit_log.py` in non-test code.
+   `audit_checkpoint_paths` is **not** part of `core.audit_log`. It is `security/protected_state_registry.py:227-236`, which mirrors AuditLog's checkpoint path derivation (`f"{db_path}.checkpoint"` and `.lock`) without importing it. It is used only at `core/bootstrap.py:26,68`, to add the checkpoint witness and its lock to ScopeGuard's forbidden paths. That is a path-protection dependency, not an AuditLog call. The census already counts `bootstrap.py`.
+   No non-test code passes `rt.audit` on as a value: the only bare `.audit` reference is the assignment at `bootstrap.py:75`.
+   Module count unchanged at 11; production direct sites unchanged.
+
 ## Revision note (r7, 2026-12-04; final under Council ruling; supersedes r6 below)
 
 Why: Council `followups\wave3-2026-12-04\COUNCIL-f107-packet-disposition-1204-r1\RESULT.md` ("Caller census standard"; "Before formal handoff" item 1) and independent check `R-f107-evidence-verify-1204-r6\RESULT.md` section 3. Changes, with the module count unchanged at 11:
@@ -107,6 +127,60 @@ Census caller count: **11 distinct non-test modules** reach AuditLog. This is un
 - 1 writer module: `core/mission_runner.py`.
 - 5 indirect `core/` modules: `route_entrypoint.py`, `f108_supervision.py`, `f108_worker.py`, `reconciliation_sweep.py`, `continuous_cycle.py`.
 - 3 capability harnesses: `demo_harness.py`, `memory_documents_integration_harness.py`, `reflection.py`.
+
+## Direct AuditLog constructions and object uses (r8; exhaustive at aec1c87)
+
+Every `AuditLog(...)` construction at aec1c87 (33 in code; the 2 other grep lines are docstrings, see the r8 note) and every use of the constructed object found by `census_scan_v2.py` object tracking. Use lines are aec1c87 line numbers. `->` means the object is passed on; `[in f]` means the use is inside the helper `f` that received it. Fixture consumers are summarized; full rows are in `census-lexical-aec1c87.md`, third table.
+
+| Construction | Bound as | Uses (line, kind) |
+|---|---|---|
+| `core/bootstrap.py:75` | `self.audit` | 91 call .verify_chain |
+| `core/f108_launcher.py:99` | `audit` | 101 call .verify_chain(); 103 call .reconstruct(); 108 call .close() |
+| `tests/test_f108_proposal.py:317` | `audit` | 319 call .record_intent(); 321 call .record_authorization(); 322 call .record_outcome(); 324 call .close() |
+| `tests/test_h0.py:25` | `log` | 29 call .record_intent(); 34 call .close() |
+| `tests/test_h0.py:39` | `log` | 40 call ._checkpoint_lock() |
+| `tests/test_h0.py:782` | `a` | 783 returned/yielded; 784 call .close(); fixture consumers: 21 uses in test functions taking the fixture parameter (see appendix) |
+| `tests/test_h0.py:850` | `log` | 856 call .record_intent(); 864 call .verify_chain() |
+| `tests/test_h0.py:891` | `log` | 892 call .record_intent(); 893 -> logs.append(...); 902 container logs[...].verify_chain |
+| `tests/test_h0.py:908` | `log` | 910 call .record_intent(); 911 call .verify_chain(); 912 attr .conn; 913 call .verify_chain() |
+| `tests/test_h0.py:919` | `log` | 920 call .record_intent(); 921 attr .conn; 922 call .verify_chain() |
+| `tests/test_h0.py:926` | `log` | 928 call .record_intent(); 929 attr .conn; 930 attr .conn; 932 call .verify_chain() |
+| `tests/test_h0.py:939` | `log` | 940 call .record_intent(); 941 attr .checkpoint_path; 943 call .verify_chain() |
+| `tests/test_h0.py:950` | `log` | 952 call .record_intent(); 953 attr .checkpoint_path; 955 attr .checkpoint_path; 958 call .verify_chain(); 964 call .record_intent(); 965 attr .conn; 966 attr .checkpoint_path; 968 call .verify_chain() |
+| `tests/test_h0.py:974` | `log` | 975 attr ._append_checkpoint; 975 bound method ._append_checkpoint -> append_checkpoint; 981 bound-call append_checkpoint() (= ._append_checkpoint); 984 -> monkeypatch.setattr(...); 986 call .record_intent(); 987 -> monkeypatch.setattr(...); 989 attr .conn; 990 call ._read_checkpoints(); 992 call .verify_chain(); 996 call .record_intent(); 998 attr .conn; 999 call ._read_checkpoints(); 1000 call .verify_chain() |
+| `tests/test_h0.py:1006` | `log` | 1009 attr .checkpoint_path; 1011 call ._append_checkpoint(); 1013 call .record_intent(); 1015 call .record_intent(); 1017 call .record_intent(); 1020 call .record_intent(); 1022 call .verify_chain(); 1023 attr .conn |
+| `tests/test_h0.py:1029` | `log` | 1030 call .record_intent(); 1033 call ._read_checkpoints(); 1034 call ._append_checkpoint(); 1035 call .record_intent(); 1038 call .verify_chain(); 1040 attr .conn |
+| `tests/test_h0.py:1046` | `log` | 1047 call .record_intent(); 1048 call ._append_checkpoint(); 1049 call ._append_checkpoint(); 1051 call .verify_chain(); 1056 call .record_intent(); 1057 attr .conn; 1058 call ._read_checkpoints() |
+| `tests/test_h0.py:1062` | `log` | 1063 call .record_intent(); 1064 call ._append_checkpoint(); 1065 call .record_intent(); 1067 call .record_intent(); 1068 attr .checkpoint_path; 1070 attr .checkpoint_path; 1073 call .verify_chain(); 1078 call .record_intent(); 1079 attr .conn; 1082 call ._read_checkpoints() |
+| `tests/test_h0.py:1086` | `log` | 1087 call .record_intent(); 1088 attr .checkpoint_path; 1091 attr .checkpoint_path; 1094 call .verify_chain() |
+| `tests/test_h0.py:1101` | `log` | 1102 call .record_intent(); 1109 attr .checkpoint_path; 1112 call .verify_chain() |
+| `tests/test_h0.py:1121` | `log` | 1123 call .record_intent(); 1125 attr .conn; 1128 call .record_intent(); 1129 call .close() |
+| `tests/test_h0.py:1132` | `restored` | 1133 call .verify_chain(); 1134 call .close() |
+| `tests/test_h0.py:1143` | `log` | 1145 call .record_intent(); 1146 call .verify_chain(); 1147 call .close() |
+| `tests/test_h0.py:1149` | `final` | 1150 call .verify_chain(); 1151 attr .checkpoint_path; 1153 call .close() |
+| `tests/test_h0.py:1161` | `log` | 1164 call .record_intent(); 1165 call .verify_chain() |
+| `tests/test_h0.py:1196` | `log` | 1197 call .verify_chain(); 1198 attr .conn; 1199 attr .checkpoint_path; 1201 call .close() |
+| `tests/test_h0.py:1223` | `log` | 1224 call .record_intent(); 1225 call .verify_chain(); 1226 attr .checkpoint_path; 1228 call .close() |
+| `tests/test_objection.py:287` | `audit` | 277 call .record_intent() [in _dispatch (via submit)]; 277 call .record_intent() [in _dispatch]; 278 call .record_authorization() [in _dispatch (via submit)]; 278 call .record_authorization() [in _dispatch]; 280 call .record_outcome() [in _dispatch]; 280 call .record_outcome() [in _dispatch (via submit)]; 281 call .reconstruct() [in _dispatch (via submit)]; 281 call .reconstruct() [in _dispatch]; 288 -> _dispatch(...); 304 -> pool.submit(...); 311 call .verify_chain(); 312 call .close() |
+| `tests/test_objection.py:316` | `audit` | 317 attr .db_path; 318 attr .db_path; 319 attr .db_path; 320 attr ._append_lock; 321 attr ._checkpoint_lock_path; 322 attr ._append_lock; 322 call ._checkpoint_lock(); 323 attr .conn; 328 attr .conn; 330 call .close() |
+| `tests/test_objection.py:334` | `audit` | 277 call .record_intent() [in _dispatch]; 278 call .record_authorization() [in _dispatch]; 280 call .record_outcome() [in _dispatch]; 281 call .reconstruct() [in _dispatch]; 344 -> _dispatch(...); 346 call .close(); 354 call .verify_chain(); 355 call .verify_chain(); 358 call .close() |
+| `tests/test_patch.py:1134` | `log` | 1135 returned/yielded; 1136 call .close(); fixture consumers: 14 uses in test functions taking the fixture parameter (see appendix) |
+| `tests/test_review_regressions.py:240` | `writer` | 244 attr ._append_checkpoint; 244 bound method ._append_checkpoint -> original; 247 bound-call original() (= ._append_checkpoint); 251 assigns ._append_checkpoint (replaced); 255 call .record_intent(); 257 call .close(); 260 attr .db_path; 282 call .close() |
+| `tests/test_review_regressions.py:260` | `reader` | 263 call .verify_chain(); 265 call .close() |
+
+Uses not tied to one construction:
+- **Runtime.audit, production** (the object built at `bootstrap.py:75`): `bootstrap.py:91` (`self.audit.verify_chain`), `bootstrap.py:187`, `mission_runner.py:1379, 1382, 1461, 1482, 1713, 1767, 1794`, `demo_harness.py:580`, `memory_documents_integration_harness.py:130` (`.conn`), `:150`, `:169`, `reflection.py:114`. This is the same set as the production tables above.
+- **Runtime.audit, tests:** listed in the appendix third table (`Runtime.audit ...` rows).
+- **Class attribute:** `tests/test_h0.py:1107` `AuditLog._hash(...)` (fabricated-checkpoint test; a static hash helper, no instance).
+- **Bound originals replaced and called:**
+  - `tests/test_h0.py:975` `append_checkpoint = log._append_checkpoint`, called at 981 inside the crash injection, with `monkeypatch.setattr(log, ...)` at 984 and 987.
+  - `tests/test_review_regressions.py:244` `original = writer._append_checkpoint`, called at 247 inside `pause`, with the instance attribute replaced at 251.
+- **Private-attribute uses** (not public API) are in tests only:
+  - `tests/test_objection.py:316-330`: `.db_path` 317-319, `._append_lock` 320 and 322, `._checkpoint_lock_path` 321, `._checkpoint_lock()` 322, `.conn` 323 and 328.
+  - `tests/test_h0.py`: `._checkpoint_lock()` 40; `._append_checkpoint` / `._read_checkpoints` at 975-999 and 1011-1082; `.checkpoint_path` at many sites; `.conn` at many sites.
+  - `tests/test_review_regressions.py:244-251`.
+
+  Production code uses only the public API (`record_*`, `verify_chain`, `reconstruct`, `close`) plus `.conn` in the memory/documents harness (:130).
 
 ## Production call sites
 
@@ -315,6 +389,14 @@ Known scanner limits:
    - cross-file helpers. Wrapper and helper detection is same-file only, so a helper imported from `tests/cp13_test_support.py` is not followed.
    - more than one level of indirection through objects (for example `Thread(target=self._run)` is listed but `self._run`'s body is not followed);
    - subprocess code built at run time.
+
+   **Direct-site completeness despite these limits (r8):** every AuditLog object originates at one of the 33 constructions, so all of them are tracked. An object that leaves its scope does so in one of four ways, each handled:
+   - **Runtime.audit:** every `<expr>.audit.<attr>` is reported wherever it occurs.
+   - **Fixtures:** followed into same-file consumers. No conftest or cross-file fixture constructs AuditLog.
+   - **Same-file helpers / `submit` targets:** the receiving parameter is followed.
+   - **Containers:** followed.
+
+   The remaining gap: if a test passed an AuditLog object to a cross-file function or stored it for `getattr` dispatch, uses inside that function would not be tracked. The 35/35 reconciliation found no construction whose object is passed to a cross-file function. Every `-> ...` passing-on row targets a same-file helper, `monkeypatch.setattr`, a pool `submit`, or `logs.append`.
 4. **Known unresolved rows listed by the scanner** as `helper-invocation ... [unresolved]`, read and judged not to reach AuditLog:
    - `tests/test_objection.py:157,301,326,474,494` (`ObjectionLog` paths);
    - `tests/test_patch.py:268,314,667,1001,1038` (guard and contention workers);
