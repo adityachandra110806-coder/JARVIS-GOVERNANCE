@@ -25,10 +25,9 @@ Writer-order tests (`tests/test_f107_writer_order.py`, 32 tests) alone in the pa
 2. **F-092 A5 timing (not attributed to the patch: the unpatched Linux run did not hit it, but one run cannot show it is patch-independent; cause unresolved):** the Linux patched log in this packet records 3.646 s against the 1.2 s bound; a separate 2.03 s figure was reported earlier in the session tracker; which run produced it was not recorded, and the recovered raw r4/r5 logs do not contain it. Council ruled TEST-TIMING with the cause unresolved and authorized a trace. Disclosed on PR #1.
 3. Shared baseline failures (F-122, F-138, F-140) are fixed by open PRs #37/#38, #45.
 
-## Status of the handoff checklist (updated 2026-12-04 after R-f107-evidence-verify-1204-r3)
-- Done: caller census re-derived at aec1c87 (r3: reflection writer path, harness preflight verification, the five missed test calls, launcher worker start, bootstrap main, route main); r4 adds the indirect test drivers, the corrected Runtime() count, qualified error-handling rows and the test-file delta.
-- Done: packet rebuilt at aec1c87 (`JAVED-F107-BUNDLE-aec1c87`), MANIFEST and SHA256SUMS regenerated, cover commit statement corrected and scoped, pinned bootstrap/route_entrypoint/mission_runner references added to the manifest, every command and exit status recorded (`04-evidence-b3a/COMMANDS.md`).
-- Note: the A5 failure in the Linux patched log is 3.646 s; the 2.03 s figure is a separately reported result whose run was not recorded.
-- Pending: a further independent verification of the corrected packet; Council disposition if the post-crash test portability fix needs a patch change.
+## Status of the handoff checklist (updated 2026-12-04 after the final verification)
+- Done: caller census re-derived at aec1c87 and corrected through r8 (all 35 `AuditLog(` lines reconciled: 33 constructions with every use, 2 docstrings); packet rebuilt and sealed; every command and exit status recorded (`04-evidence-b3a/COMMANDS.md`); disclosures per Council COUNCIL-f107-packet-disposition-1204-r1 (SSDP one-time exception, A5 and the post-crash test as disclosed findings).
+- Independent verification: **VERIFIED** (`R-f107-evidence-verify-1204-r8c`, separate Claude agent under G-3 EDIT 2026-12-04). Its three non-blocking corrections were applied before resealing.
+- Pending (later gates, not this packet): Javed's formal D1 verdict; disposable target-OS permission proof; the integrated A/B v5, C v3 and D1 decision; a bounded DEC-13 reopening; refresh if master moves past aec1c87.
 
 Raw outputs: `windows\`, `linux\`.

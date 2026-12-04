@@ -436,3 +436,6 @@ Only `demo_harness.py` changes production/harness census rows, and only their li
 
 - Behaviour was established by reading code, not by running it. No tests were run for this census.
 - Deployment units outside `01-CORE-ENGINE/` (systemd units described in `HARDWARE_RUNBOOK.md`) were not checked for additional entry points.
+
+## r8 correction (after independent verification R-f107-evidence-verify-1204-r8c)
+- Class-level reference not listed earlier: `tests/test_h0.py:818` `assert not hasattr(AuditLog, banned)` checks that banned methods are absent from the class (not a construction, not a method call).

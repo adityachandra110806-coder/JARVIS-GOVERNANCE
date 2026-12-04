@@ -12,12 +12,12 @@ Built by Claude (the coding assistant) with `D:\jarvis-work\f107-scripts\build_b
 | `02-patch/F-107-D1-PROPOSED.patch` | 17272 | `f0942f4c8de7c74488c2675a20bac8aee776fce925163b088eb8316b499a5167` | The D1 r2 patch under review | pinned input (independently reviewed r2) |
 | `02-patch/audit_log.py.PATCHED-SCRATCH-ONLY` | 33395 | `c75d9a72f25dd8a77b710a07441be9b17e559c866bde7b175eb97a89a001520f` | Scratch output of applying the patch (never committed) | NON-INDEPENDENT |
 | `02-patch/test_f107_writer_order.py.PATCHED-SCRATCH-ONLY` | 10147 | `1f0a06f94a74d05a9f92291b7651aa2bb73f5b78ce231bda48c8a860aa9b58d5` | Scratch output of applying the patch (never committed) | NON-INDEPENDENT |
-| `03-census/CALLER-CENSUS-aec1c87.md` | 68881 | `51f48c07a188fd3f05ea670f9d2d4f2a565ffe8e68c294833057b2f948311eff` | Caller census r8 at aec1c87, its AST scanner (r8), the construction grep and the generated appendix | NON-INDEPENDENT |
+| `03-census/CALLER-CENSUS-aec1c87.md` | 69164 | `ca6573c4b5a7a8b7b4b87a41d1f14b3a75455a918cfe13f841b59590f25c40e9` | Caller census r8 at aec1c87, its AST scanner (r8), the construction grep and the generated appendix | NON-INDEPENDENT |
 | `03-census/auditlog-constructions-grep.txt` | 349 | `0e89523b84450276a3f8643ac955556456d8e7cd48567d2609b70c6cab98bf0a` | Caller census r8 at aec1c87, its AST scanner (r8), the construction grep and the generated appendix | NON-INDEPENDENT |
-| `03-census/census-lexical-aec1c87.md` | 250316 | `4e25efb3701aea815bfa3c8592db63904bc3946ea64d6cf84ad30407c15e74b9` | Caller census r8 at aec1c87, its AST scanner (r8), the construction grep and the generated appendix | NON-INDEPENDENT |
+| `03-census/census-lexical-aec1c87.md` | 250310 | `3b2e3f5abf60f36e4071f8d15902de6ff8deca01addda02db11e55928d42e3ea` | Caller census r8 at aec1c87, its AST scanner (r8), the construction grep and the generated appendix | NON-INDEPENDENT |
 | `03-census/census_scan_v2.py` | 30896 | `6088cbed11d6790768d89ebdfde58490fefba3e87bd0fb5f5dbf2a744ee3f72f` | Caller census r8 at aec1c87, its AST scanner (r8), the construction grep and the generated appendix | NON-INDEPENDENT |
 | `04-evidence-b3a/COMMANDS.md` | 2694 | `b8cf477012feabb4d5730f73e7e9e6fcdcde92ce28ef7c7b8ba8b7e6a314efbb` | B3-a test runs and traces at aec1c87 (Windows, official Gate B VM) | NON-INDEPENDENT |
-| `04-evidence-b3a/SUMMARY-aec1c87.md` | 4829 | `723ce4e3fa94338c1de2e96bd481bcfa60fd7fb5e88155e42cdc9136044805c3` | B3-a test runs and traces at aec1c87 (Windows, official Gate B VM) | NON-INDEPENDENT |
+| `04-evidence-b3a/SUMMARY-aec1c87.md` | 4730 | `9209e4b87a2d279fa6c59a42a3418d69c130f2c0da40e0b09d182a7b192da323` | B3-a test runs and traces at aec1c87 (Windows, official Gate B VM) | NON-INDEPENDENT |
 | `04-evidence-b3a/linux/f107-linux-evidence.sh` | 1789 | `08c0c65f950f7dc45ca78fd04c99e799363e5ece422e374fe66f6a239af64ea5` | B3-a test runs and traces at aec1c87 (Windows, official Gate B VM) | NON-INDEPENDENT |
 | `04-evidence-b3a/linux/inputs.txt` | 535 | `e03c264eb18e465b4194d99ae005d341497a4cab0d8f61d18adc6e2c66276e72` | B3-a test runs and traces at aec1c87 (Windows, official Gate B VM) | NON-INDEPENDENT |
 | `04-evidence-b3a/linux/linux-patched-writer-order-run1.txt` | 3183 | `e75bc93507b2416d5934db027fd543e2c7b10e7067df1d3bc9be1d2447830411` | B3-a test runs and traces at aec1c87 (Windows, official Gate B VM) | NON-INDEPENDENT |
@@ -38,7 +38,7 @@ Built by Claude (the coding assistant) with `D:\jarvis-work\f107-scripts\build_b
 | `04-evidence-b3a/windows/win-patched.txt` | 7530 | `237d81c8c693ae3f4d1c750961af0c2a53e8112160ff3968791ddd68c14ee1c1` | B3-a test runs and traces at aec1c87 (Windows, official Gate B VM) | NON-INDEPENDENT |
 | `04-evidence-b3a/windows/win-unpatched.txt` | 6130 | `fb074d61c584e83143772cad48a691440b766caf0ccc31d045c5e14a587011be` | B3-a test runs and traces at aec1c87 (Windows, official Gate B VM) | NON-INDEPENDENT |
 | `05-HISTORY-POINTER.md` | 567 | `daee977ca5eeb86b6f54004031e1a5b0fc54add9cb1f7daeb87bcdaf2adc55e7` | Pointer to the superseded 87aaf21 packet | NON-INDEPENDENT |
-| `COVER-BRIEF.md` | 17568 | `3c00bec8ce1c6f99fcdd5d55c79b1c7433d91b0ad9fba59ecc2d5dd538ccae48` | Cover brief for Javed | NON-INDEPENDENT |
+| `COVER-BRIEF.md` | 18053 | `576963976d311a5752cbd42c0f7a8bc5406e1a2e15a8e8fa50c0cd2e4542a801` | Cover brief for Javed | NON-INDEPENDENT |
 
 ## Pinned repository references (Council B3-b): read at aec1c87, not copied
 

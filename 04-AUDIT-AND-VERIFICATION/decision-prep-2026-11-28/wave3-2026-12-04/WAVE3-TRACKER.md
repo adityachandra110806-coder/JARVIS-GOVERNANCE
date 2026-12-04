@@ -108,3 +108,6 @@ Done in this window (verified):
 - Fixture kit: r2 review FAIL (fresh-install order; root executes from user-writable staging) -> W-f093-b1c1-fixtures-1204-r3 CREDIT-FAILED mid-run (partial edits in D:\jarvis-work\b1c1-fixtures: jfx-bootstrap.py, jfx-common.py, jfx-lifecycle.py, jfx-verifier). Re-run as -r3b. Do NOT run the kit.
 - Javed message drafted: C:\Users\DELL\Downloads\JARVIS-MESSAGE-TO-JAVED-2026-12-04.md.
 - Laptop: powercfg standby-timeout-ac set to 0 (Never) during the B6 run; restore when Aditya says.
+
+## CLAUDE-ONLY MODE (Aditya 2026-12-04, G-3 EDIT): Council + reviewers = separate fresh Claude agents. Order: B6 -> F-107 -> F-096 -> fixture kit + B1/C1 -> A5 repeat (idle host) -> register/records. Keys suffixed 'c' (e.g. W-b6-killswitch-impl-1204-r4c).
+- Claude-only: R-f096-design-1204-r8c PASS -> F-096 ACCEPTED at G0 with residuals (all three designs F-109, F-103, F-096 now accepted). R-f107-evidence-verify-1204-r8c VERIFIED -> 3 non-blocking corrections applied, verdict linked in cover, packet resealed (36 files, 0 mismatches) -> READY FOR JAVED (Aditya sends). Running: B6 r4c worker, fixture r3 worker.
