@@ -1,0 +1,7 @@
+﻿# Claude independent review of B6 b42e31e..db9451f (agent, 2026-12-04) - verdict PASS (code review only)
+M1 (Medium, evidence gap): no test exercises the real pin_directory, Directory.verify/open/checked_open, mount_id, require_daemon or verify_sqlite_descriptor; tests/_cp0708_service_worker.py emulate() replaces three of them on Linux too; TestDirectory.check_file ignores uid/gid/mode policy. Ownership/descriptor enforcement rests on VM proofs.
+M2 (Medium, design coupling): capabilities/demo_harness.py build_throwaway_runtime imports tests._cp0708_service_worker and runs deploy/cp0708/jarvis-safety-maintenance in-process with require_daemon, descriptor and ownership checks off. Product code depends on tests package (Class S; PR Decision section).
+L1 (Low): demo no longer sets os.environ, so LocalDispatcher's governance-DB separation check (capabilities/local_dispatcher.py:333-347) reads the outer environment; comment at capabilities/tests/test_memory_documents_mission_integration.py:39 stale (file NOT on the allowlist).
+L2 (Low): if binding fails and JARVIS_SAFETY_DB is unset, <data>/jarvis_safety.db is no longer in ScopeGuard's forbidden set (it was before).
+L3 (Low, suspected): verify_sqlite_descriptor accepts any process FD to the same inode, not specifically SQLite's.
+L4 (Low): test_exit_78_has_no_clean_marker's no-clean-marker assertion cannot fail (emulated trip failure never writes a marker).

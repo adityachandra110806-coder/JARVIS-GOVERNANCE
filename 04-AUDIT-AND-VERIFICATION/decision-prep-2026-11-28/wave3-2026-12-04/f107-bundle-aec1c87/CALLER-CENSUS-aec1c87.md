@@ -2,6 +2,49 @@
 
 Status: NON-INDEPENDENT, prepared by Claude (the coding assistant); needs independent verification. Prepared for Council ruling B3-a (owner decision G-3). Javed or another independent reviewer should re-derive it before relying on it.
 
+## Revision note (r7, 2026-12-04; final under Council ruling; supersedes r6 below)
+
+Why: Council `followups\wave3-2026-12-04\COUNCIL-f107-packet-disposition-1204-r1\RESULT.md` ("Caller census standard"; "Before formal handoff" item 1) and independent check `R-f107-evidence-verify-1204-r6\RESULT.md` section 3. Changes, with the module count unchanged at 11:
+
+1. **Helper-invocation edges added** (new section "Helper-invocation edges into direct AuditLog test helpers"):
+   - `tests/test_objection.py` `_dispatch`: direct call at 288, pool submission at 304, and via the `writer` pool at 344/349.
+   - `tests/test_review_regressions.py` `append`/`verify` pool submissions at 269 and 271.
+   - `tests/test_h0.py` process writers (`_audit_process_writer` 24-35 via `Process` at 1178), the separate checkpoint-lock holder (`_hold_checkpoint_lock` 38-42 via `Process` at 1215), and thread writers (860, 897).
+2. **BLOCKED/ESCALATED followed downstream** (new section): `MissionRunner.run()` stops the plan (`mission_runner.py:739-743, 833-834`); the memory/documents harness's status assertions (104-106, 149); reflection's non-DISPATCHED -> boolean ground-truth comparison and next mission (`reflection.py:74-78, 96-101`).
+3. **Scanner extended** with `AuditLog-helper call` rows (same-file, transitive) and `helper-invocation` rows (`submit`/`map`/`apply_async`/`run_in_executor`/`Thread`/`Process`/`Timer` targets). The appendix was regenerated.
+4. **New section "Scanner limits and known unresolved routes".** Claims that the indirect test-edge inventory is exhaustive are **removed**. Exhaustiveness is claimed only for direct AuditLog sites, non-test modules and production paths, per the Council standard.
+
+## Revision note (r6, 2026-12-04; supersedes r5 below)
+
+Why: the independent check `followups\wave3-2026-12-04\R-f107-evidence-verify-1204-r5\RESULT.md` (section 3 and section 5, first bullet) found the following items. All are fixed here; the module count stays 11.
+
+1. **Module-entry links added:**
+   - `core/f108_launcher.py` `__main__` (211) -> `serve(sys.argv[1])` (212) -> `launch_one` (207).
+   - `core/f108_worker.py` `__main__` (125) -> `work(...)` (126) -> `_work(...)` (114) -> `run_one_step` (79).
+2. **Six fixture-bound `m.run()` calls in `tests/test_continuous_cycle.py` added**, at 665, 714, 781, 793, 836 and 847. The fixture `run()` (594-598) wraps `run_one_continuous_cycle` and is yielded as `SimpleNamespace(run=run, ...)` (600-601). The autouse seam (35-40) routes `supervise` to `run_one_step`.
+3. **Continuous-cycle error row:** `WITHHELD_AT_EXECUTE_RECHECK` is outside `_TERMINAL_OUTCOMES` (`continuous_cycle.py:220-226`), so the outer loop iterates again, up to `max_cycles`. Also corrected: `supervise` (:439) is reached through `_consume_active_handoff` (def 317, called at :310).
+4. **Delta section:** the runtime/audit-close test is at `capabilities/tests/test_demo_harness.py:66-95`. Its insertion (+30, then +34 after 87aaf21:101) shifted every later AuditLog citation in that file; the census now has an old->new table.
+5. **Extended link search.** The scanner now also lists:
+   - every call in a `__main__` block of a census-relevant file;
+   - every same-file wrapper of a driver call (by name or `<obj>.<name>()`);
+   - every non-call reference to a driver or wrapper.
+   The confirmed links are listed in "r6 link search" under "Indirect test drivers". No new caller module was found. (r6 called this search "exhaustive"; r7 withdraws that claim for test edges. See "Scanner limits and known unresolved routes".)
+
+## Revision note (r5, 2026-12-04; supersedes r4 below)
+
+Why: the independent check `followups\wave3-2026-12-04\R-f107-evidence-verify-1204-r4b\RESULT.md`, section 3, found three remaining items. All are fixed here; the module count stays 11.
+
+1. **Two missing driver routes added:**
+   - `capabilities/memory_documents_integration_harness.py` `main()` (174-184) -> `run_development_integration_harness(root)` (:178).
+   - `core/continuous_cycle.py` outer loop `run_continuous_cycle` (470-511) -> `run_one_continuous_cycle(...)` (:501-505).
+   Both rows are in the indirect-driver table.
+2. **F-108 handling followed through for BLOCKED/ESCALATED and similar results:**
+   - `run_one_step` returns these as `"dispatched": True, "status": <value>` (`route_entrypoint.py:562-575`).
+   - The worker packages any returned route as `terminal` (`f108_worker.py:79-81`; legacy exceptions at 91-93).
+   - The launcher's `reconcile_terminal` rejects any non-legacy route whose status is not `"dispatched"` (`f108_launcher.py:83-85`), and `launch_one` then marks the attempt `uncertain` (190-194).
+   - The launcher row's verification requirement is now qualified. The legacy terminal branch (79-82) bypasses the intent-ledger check and the AuditLog verify/read (90-108). Also noted: at aec1c87, the containment verifier is `lambda _: False` (:183), so `reconcile_terminal` returns `False` at :88 before any AuditLog read.
+3. **`tests/test_review_regressions.py` delta row made explicit:** its citations did **not** shift. The only insertion is at :287; lines 255 and 263 are unchanged.
+
 ## Revision note (r4, 2026-12-04; supersedes r3 below)
 
 Why: the independent check `followups\wave3-2026-12-04\R-f107-evidence-verify-1204-r3\RESULT.md` (verdict NOT VERIFIED) confirmed that r3 fixed the r2 omissions. Its section 3 found remaining defects, all fixed here:
@@ -31,7 +74,7 @@ Why: the independent check `followups\wave3-2026-12-04\R-f107-evidence-verify-12
    - **`core/f108_launcher.py` is also an indirect writer driver.** Its `serve()` loop (:197-208) calls `launch_one()` (:120), which spawns the F-108 worker with `subprocess.Popen([sys.executable, "-m", "core.f108_worker", ...])` at :140-141. The worker then runs `run_one_step` and the writers. r2 said `f108_supervision.supervise` "launches the worker"; at aec1c87, `supervise` only admits a `requested` attempt row and polls it (:216-240). The separately supervised launcher service spawns the worker. On `os.name == "nt"`, `launch_one` spawns no worker and moves the attempt to `not_dispatched` (:133-138), so the `/route` production path reaches the writers only on POSIX. This changes no module count, because `f108_launcher.py` was already counted as a direct constructor.
    - **`core/bootstrap.py:190`** (`main` default command) calls `rt.preflight()`, and so `verify_chain`. r2 listed `:187` (`status`) but not this path.
    - **`core/route_entrypoint.py:591`**: production `main` calls `supervise(payload)` with no `rt`. The production `Runtime()` and preflight for `/route` are therefore `f108_supervision.py:206-207` in the parent, and `route_entrypoint.py:479-481` again inside the worker. r2 presented `run_one_step:481` as if it ran in the route parent.
-7. **Module count unchanged at 11.** Reflection was already counted. No other non-test module constructs `Runtime()`, `MissionRunner(` or `AuditLog(`, or calls `run_step`/`run(`/`preflight(` on them (see "Exhaustive search").
+7. **Module count unchanged at 11.** Reflection was already counted. No other non-test module constructs `Runtime()`, `MissionRunner(` or `AuditLog(`, or calls `run_step`/`run(`/`preflight(` on them (see "Search for other non-test callers").
 8. `core/audit_log.py` at aec1c87 has sha256 `ddef284776ec921e92cda21697dff0b66af95777f67dee48072369ed7b00a200`, the same as at 87aaf21 (blob `47c1c4d`). AuditLog line numbers cited below (569-577 and others) are unchanged.
 
 ## Scope and method
@@ -84,12 +127,12 @@ Census caller count: **11 distinct non-test modules** reach AuditLog. This is un
 | Module | Path to the writers (aec1c87) | Handling of a writer exception or uncertain result |
 |---|---|---|
 | `core/route_entrypoint.py` | `run_one_step` builds `Runtime()` if none is injected (478-479), runs preflight (481), builds `MissionRunner` (530-537) and calls `run_step` (538). Production `main` calls `supervise(payload)` (591). | `except BaseException`: `_close_step_resources_after_failure`, then re-raise (539-552). `main` maps `uncertain` to exit 9 (658-659). |
-| `core/f108_worker.py` | `_work` calls `run_one_step(...)` at :79, after `assert_release()` (77-78) | `UncertainDispatch` gives `uncertain` (82-84). Any other non-legacy `BaseException` (audit `sqlite3.Error`, `RuntimeError`, the patched `AuditWriteError`) gives `uncertain`, `"worker exception: <Type>"` (85-90). |
-| `core/f108_launcher.py` (**NEW row**) | `serve` (197-208) -> `launch_one` (120) -> `Popen(... "-m", "core.f108_worker" ...)` (140-141). On Windows (`os.name == "nt"`) no worker is created: `not_dispatched` (133-138). | `OSError` at spawn gives `uncertain` (144-146). After the worker exits, an unverified result gives `uncertain` (190-194). `reconcile_terminal` (61-117) promotes to `terminal/verified` only if `verify_chain` is intact and `reconstruct` is `SUCCEEDED` with a matching intent. |
+| `core/f108_worker.py` | Module entry (spawned by the launcher as `python -m core.f108_worker <data_dir> <attempt_id>`): `if __name__ == "__main__":` (125) -> `work(sys.argv[1], sys.argv[2])` (126) -> `work()` (106-122) -> `_work(data_dir, attempt_id)` (114) -> `run_one_step(...)` at :79, after `assert_release()` (77-78) | A **returned** route dict is packaged as `status="terminal"` with `result={"request_digest", "route"}` (79-81). This includes a `BLOCKED`/`ESCALATED`/`DENIED`/`FAILED`/`SKIPPED` StepOutcome, which `run_one_step` returns as `"dispatched": True, "status": outcome.status.value` (`route_entrypoint.py:562-575`). `UncertainDispatch` gives `uncertain` (82-84). A legacy exception (`SystemHalted`, `InvalidId`, `ClaimReconciled`, `RecordRecoveryRetryExhausted`, `RecoveryAuthorizerUnavailable`; `legacy_cli_exception` 24-43) gives `terminal` with a `legacy_exception` route (91-93). Any other `BaseException` (audit `sqlite3.Error`, `RuntimeError`, the patched `AuditWriteError`) gives `uncertain`, `"worker exception: <Type>"` (85-90). |
+| `core/f108_launcher.py` (**NEW row** in r3) | Module entry `if __name__ == "__main__":` (211) -> `serve(sys.argv[1])` (212) -> `serve` (197-208) -> `launch_one(...)` (207; def 120) -> `Popen(... "-m", "core.f108_worker" ...)` (140-141). On Windows (`os.name == "nt"`) no worker is created: `not_dispatched` (133-138). | `OSError` at spawn gives `uncertain` (144-146). After the worker exits: a non-empty group, no result or a state other than `go` gives `uncertain` (190-192), and any `reconcile_terminal` failure gives `uncertain` (193-194).<br>`reconcile_terminal` (61-117) needs an authenticated `terminal` record (72-75). It then branches on the route:<br>- **Non-legacy route:** accepted only if `status == "dispatched"` with a matching `step_id` and a string `correlation_id` (83-85). So a worker-packaged `blocked`/`escalated`/`denied`/`failed`/`skipped` route is **rejected, and the attempt is marked `uncertain`**, not terminal. For an accepted non-legacy route, promotion further requires a COMPLETED intent (90-98), an intact `verify_chain` (101) and a `SUCCEEDED` `reconstruct` with a matching intent (103-106).<br>- **Legacy route** (`status == "legacy_exception"`, `cli_exit` 4-8, string `error`; 79-82): skips the `if not legacy:` block (90-108). **It bypasses the intent-ledger check and the AuditLog verify/read entirely.** So the "verify_chain intact + SUCCEEDED" requirement applies to non-legacy routes only.<br>Both branches also need `proc.poll() == 0`, an empty group (86-87) and `containment_verifier(proc)` (88). At aec1c87, `launch_one` passes `contained = lambda _: False` (183) because the cgroup verifier is "intentionally absent pending platform evidence" (181-182). `reconcile_terminal` therefore returns `False` at :88 before reaching the AuditLog read, and every launched attempt ends `uncertain` (observed by code reading, not by running). |
 | `core/f108_supervision.py` | `supervise`: `Runtime()` if `rt is None` (204-206), `preflight` (207), admits a `requested` attempt (219-221), polls the attempt row (226-240) | `uncertain` state returns `uncertain(...)` (233-235). A non-fresh prior attempt gives `escalated` with `attempt_id` (222-225). |
-| `core/continuous_cycle.py` (A5 section 6; implementation authorized, not activated) | `supervise(payload, rt)` at :439 | `uncertain`, or `escalated` with `attempt_id` (441-442), gives `WITHHELD_AT_EXECUTE_RECHECK` (443-449). **No persistent admission hold, latch or kill-switch trip.** Relevant to review question 4 and B21-4(d), as in r2. |
+| `core/continuous_cycle.py` (A5 section 6; implementation authorized, not activated) | Outer loop `run_continuous_cycle` (470-511) calls `run_one_continuous_cycle(...)` at :501-505 once per cycle until a terminal `CycleOutcome` or `max_cycles` (499-510). `run_one_continuous_cycle` (240) runs `rt.preflight()` (:280), then `return _consume_active_handoff(...)` (:310), and `_consume_active_handoff` (def 317) calls `supervise(payload, rt)` (:439). (r5 and earlier placed :439 directly in `run_one_continuous_cycle`.) | `uncertain`, or `escalated` with `attempt_id` (441-442), gives `WITHHELD_AT_EXECUTE_RECHECK` (443-449). **No persistent admission hold, latch or kill-switch trip.** **`WITHHELD_AT_EXECUTE_RECHECK` is not in `_TERMINAL_OUTCOMES`** (`continuous_cycle.py:220-226`: only `PREFLIGHT_REFUSED`, `STOPPED`, `MALFORMED_HANDOFF`). So the outer loop (`run_continuous_cycle` 499-510) does not stop on it: it iterates again (bounded only by `max_cycles`; `None` means unbounded) and calls `run_one_continuous_cycle` again. That later cycle's `supervise` then meets the prior attempt as non-fresh, which gives `escalated` with `attempt_id` (`f108_supervision.py:222-225`) and so `WITHHELD_AT_EXECUTE_RECHECK` again (this is what `tests/test_spawn_boundary_integration.py:211-218` asserts for two direct calls). Nothing durable stops the loop except `max_cycles` or a terminal outcome such as a preflight refusal. Relevant to review question 4 and B21-4(d), as in r2. |
 | `capabilities/demo_harness.py` | `run_project` (123-150): `MissionRunner` :143, `runner.run(steps)` :147. Called by every demo (185, 200, 223, 277, 302, 354, 369, 380, 406, 417, 458, 495, 522, 532) from `main` (549-556). | `run()` (`mission_runner.py:709-743`) has no handler of its own. Each step goes through `run_step` (:737), whose handler (898-930) decides:<br>- **Before admission:** a write failure goes to `_refuse()` (922), which attempts an AUTHORIZATION-deny write and returns `BLOCKED` if it succeeds.<br>- **After admission** (`intent_recorded`): it returns `ESCALATED` with no further write (904-921).<br>- **Propagates out of `run()` to the harness:** post-dispatch failures (899-903), a failed `_refuse()` write, and `SystemHalted`/`AutonomyViolation`/`ScopeViolation` (892-897).<br>`ledger.close()` runs in `finally` (148-149). Development harness only. |
-| `capabilities/memory_documents_integration_harness.py` | `MissionRunner(...).run(plan)` at :97-103 and the replay at :142-148 | Same `run_step` handling as the demo row: pre-dispatch failures give `BLOCKED` (via `_refuse`) or `ESCALATED`. Post-dispatch and halt failures propagate to the harness caller. Development harness only. |
+| `capabilities/memory_documents_integration_harness.py` | `main()` (174-184; `__main__` at 187-188) -> `run_development_integration_harness(root)` at :178 -> `build_throwaway_runtime` :80, `preflight` :81, `MissionRunner(...).run(plan)` at :97-103 and the replay at :142-148, `verify_chain` :150 | Same `run_step` handling as the demo row: pre-dispatch failures give `BLOCKED` (via `_refuse`) or `ESCALATED`. Post-dispatch and halt failures propagate to the harness caller. Development harness only. |
 | `capabilities/reflection.py` (**corrected: writer reach**) | `run_reflection_cycle` (81) -> `_run_one_mission` (47, called at 97 and 100) -> `run_project(rt, steps)` at :73 -> `demo_harness.py:143/147` -> `MissionRunner.run` -> `run_step` | Same `run_step` handling as the demo row: pre-dispatch failures give `BLOCKED`/`ESCALATED`, and post-dispatch and halt failures propagate out of `run_reflection_cycle`. `close` runs in `finally` (111-116). Development/self-improvement loop on a throwaway runtime; no preflight. |
 
 ### Verify paths
@@ -125,7 +168,7 @@ Census caller count: **11 distinct non-test modules** reach AuditLog. This is un
 
 Note on F-108 / CP-13 scope: under B3-b, Javed's F-108 input is limited to this AuditLog dependency (`f108_launcher.py:99-108`, now also the worker-spawn row 140-141 as the route to the writers).
 
-## Exhaustive search for other callers (task C)
+## Search for other non-test callers (task C; exhaustive for non-test modules and production paths)
 
 Every non-test `*.py` was parsed. Driver table: `census-lexical-aec1c87.md`, second section. The text grep was also run over all non-test files.
 - `Runtime(` constructors: only the 5 expressions listed above.
@@ -179,19 +222,107 @@ These are test calls that reach the census production paths without (or as well 
 | `capabilities/tests/test_reflection_integration_evidence.py` | `build_throwaway_runtime` 9; `run_project` 22, 31; `run_reflection_cycle` 24 | yes |
 | `capabilities/tests/test_demo_harness.py` | `demo_harness.main` 45 (reaches preflight-verify :545 and the writers); `build_throwaway_runtime` 80, 99, 157, 191, 238, 281; `run_project` 124, 165, 199, 250, 291, 311 | yes |
 | `capabilities/tests/test_memory_documents_mission_integration.py` | `build_throwaway_runtime` 41; `MissionRunner(...).run` 134/138, 183, 217, 227, 237, 247 (+3 more) | yes |
-| `tests/test_spawn_boundary_integration.py` | `f108_worker.work` 89, 184; `launcher.launch_one` 109, 199; `route_entrypoint.main` 117; `supervise` 133; `run_one_continuous_cycle` 208 | no |
+| `tests/test_spawn_boundary_integration.py` | `f108_worker.work` 89, 184.<br>`launcher.launch_one` 109, 199, inside the `launch_requested()` helpers (def 102 and its second copy), run as `threading.Thread(target=launch_requested)` at 115 and 205.<br>`route_entrypoint.main` 117; `supervise` 133.<br>The wrapper `def one(): return run_one_continuous_cycle(...)` (207-210) is called at **211, 217** (two cycles, both asserted `WITHHELD_AT_EXECUTE_RECHECK`). | no |
 | `tests/test_f108_proposal.py` | `supervise` 55, 63, 117, 329, 378; `route_entrypoint.main` 130, 176; `f108_worker.work` 166, 361; `launch_one` 274; `reconcile_terminal` 305, 307, 308, 316, 325, 370, 372 | yes |
-| `tests/test_f108_recovery_proposal.py` | `supervise` 47, 159; subprocess `-c "from core.f108_worker import work"` 58, 103, 122, 141; `-m core.f108_worker` 169 | no |
+| `tests/test_f108_recovery_proposal.py` | The wrapper `assert_blocked()` (def 46, calls `supervise` at 47) is called at 72, 94, 113, 132, 153, 179. `supervise` 159; subprocess `-c "from core.f108_worker import work"` 58, 103, 122, 141; `-m core.f108_worker` 169 | no |
 | `tests/test_cp13_proposal.py` | `run_one_step` 59, 65; `route_entrypoint.main` 72, 97 | no |
 | `tests/test_route_entrypoint.py` | `run_one_step` 36, 215, 246, 265, 280, 298, 324 (+15 more); `Runtime()` 100, 397, 928; `preflight` 110, 207; `-m core.route_entrypoint` 231, 612, 627, 636; `main` 707, 723, 745 | yes |
-| `tests/test_continuous_cycle.py` | `run_one_step` 40; `Runtime()` 111, 944; `preflight` 124, 237; `run_one_continuous_cycle` 246, 262, 277, 292, 316, 344 (+9 more); `run_continuous_cycle` 383, 401, 419, 453, 1104 | yes |
+| `tests/test_continuous_cycle.py` | **Autouse fixture seam** (35-40): `monkeypatch.setattr(cycle, "supervise", lambda payload, rt: cycle.run_one_step(payload, rt))`. In every test of this file, supervision therefore runs `route_entrypoint.run_one_step` in-process (real `MissionRunner` writers), not the F-108 worker.<br>`Runtime()` 111, 944; `preflight` 124, 237; `run_one_continuous_cycle` 246, 262, 277, 292, 316, 344 (+9 more); `run_continuous_cycle` 383, 401, 419, 453, 1104.<br>**Fixture-bound driver (r6):** the fixture's `def run(): return run_one_continuous_cycle(...)` (594-598) is yielded as `SimpleNamespace(run=run, ...)` (600-601). It is called as `m.run()` at **665, 714, 781, 793, 836, 847** (6 sites), and those tests assert real audit rows.<br>`simulate_hardened_preflight(rt)` wrapper (def 114, calls `rt.preflight`) is called 16 times (first 255).<br>`_authorized_rt_for` (def 936, builds `Runtime()`) is called at 1038.<br>`@pytest.mark.parametrize("driver", [run_one_continuous_cycle, run_continuous_cycle])` (1119) calls `driver(...)` at 1122. It raises `TypeError` for the missing keyword before any work, so it has no AuditLog reach. | yes |
 | `tests/test_reconciliation_scheduler.py` | `Runtime()` 229, 446; `run_one_sweep` 254, 305, 336, 373, 390 (reaches preflight :129); `MissionRunner`/`run_step` 477/486, 506/515, 540/549 | no |
 | `tests/test_a4_recovery_integration.py` | `Runtime()` 66, 73; `MissionRunner`/`run_step` 189/194, 209/218, 239/246, 268/275, 295/300, 321/326 (+5 more pairs) | no |
 | `tests/test_codex_cli_dispatcher.py` | `Runtime()` 470; `MissionRunner` 479; `run_step` 486 | yes |
 | `tests/test_bootstrap.py` | `Runtime()` 51, 203, 213, 239, 255, 279 (+6 more); `preflight` 83, 95, 105, 119, 130, 146 (+11 more); `bootstrap.main` 338, 351, 363, 372, 400, 413 | yes |
 | `tests/test_mission_runner.py` | `Runtime()` 28 sites (first 75); `MissionRunner(` 88 sites (first 153); `.run(` 69; `.run_step(` 14 (first 768) | yes |
 
-Exhaustiveness: the scanner checked every test `*.py`, including the support modules `tests/cp13_test_support.py` and `tests/_a1_cycle_worker.py`/`_a2_plan_worker.py`/`_a3_execute_worker.py`, for calls to `run_project`, `MissionRunner(...)`, `.run`/`.run_step`, `launch_one`/`serve`/`reconcile_terminal`, `supervise`, `Runtime()`, `.preflight`, `run_one_step`, `route_entrypoint`/`bootstrap`/`reconciliation_sweep` `main`, `f108_worker.work`, the continuous-cycle entry points, the harness entry points, and subprocess launches of census modules. No support module has a driver call. Three string-only hits in an earlier scanner draft (module-name lists in `tests/test_observation_sources.py:379`, `tests/test_resource_kind_constraint.py:247`, `tests/test_tool_registry.py:76`, which are forbidden-import checks) were false positives. The final scanner excludes them by requiring a preceding `"-m"`.
+Coverage (scanner output, not a proof of every transitive test-helper edge): the scanner parsed every test `*.py`, including the support modules `tests/cp13_test_support.py` and `tests/_a1_cycle_worker.py`/`_a2_plan_worker.py`/`_a3_execute_worker.py`, for calls to `run_project`, `MissionRunner(...)`, `.run`/`.run_step`, `launch_one`/`serve`/`reconcile_terminal`, `supervise`, `Runtime()`, `.preflight`, `run_one_step`, `route_entrypoint`/`bootstrap`/`reconciliation_sweep` `main`, `f108_worker.work`, the continuous-cycle entry points, the harness entry points, and subprocess launches of census modules. No support module has a driver call. Three string-only hits in an earlier scanner draft (module-name lists in `tests/test_observation_sources.py:379`, `tests/test_resource_kind_constraint.py:247`, `tests/test_tool_registry.py:76`, which are forbidden-import checks) were false positives. The final scanner excludes them by requiring a preceding `"-m"`.
+
+**r6 link search.** The scanner was extended to list four more kinds of link, in production and tests:
+- every call inside an `if __name__ == "__main__":` block of a census-relevant file;
+- every **wrapper**: a function in the same file whose body makes a driver call, when it is called by name or as `<obj>.<name>()`, which catches fixture-bound drivers such as `m.run()`;
+- every non-call **reference** to a driver function or wrapper (parametrize lists, `run=run`, `Thread(target=...)`, fixture-parameter uses);
+- `serve`/`_work` calls.
+
+Confirmed links beyond the earlier lists (all now in the tables above):
+- **Production module entries:**
+  - `bootstrap.py:208` → `main` (163) → `rt.preflight` (190).
+  - `route_entrypoint.py:664` → `main` (578) → `supervise` (591).
+  - `reconciliation_sweep.py:190` → `main` (182) → `Runtime()` (183) / `run_one_sweep` (184).
+  - `f108_launcher.py:212` → `serve` → `launch_one` (207).
+  - `f108_worker.py:126` → `work` → `_work` (114).
+  - `demo_harness.py:590` → `main` (541).
+  - `memory_documents_integration_harness.py:188` → `main` (174) → :178.
+- **Production wrappers:**
+  - `demo_harness.main` (549-556) → each `demo_*` function → `run_project`.
+  - `reflection.py:97,100` → `_run_one_mission` (47) → `run_project` (73).
+  - `continuous_cycle.py:310` → `_consume_active_handoff` (317) → `supervise` (439).
+- **Test wrappers / fixtures:**
+  - `test_continuous_cycle.py` `m.run()` ×6 and the autouse seam (35-40).
+  - `test_spawn_boundary_integration.py` `one()` 211, 217 and the `launch_requested` threads 115, 205.
+  - `test_f108_recovery_proposal.py` `assert_blocked()` ×6.
+  - `test_bootstrap.py` `nominal_preflight()` (def 49, builds `Runtime()`), called 11 times (first 83).
+  - `test_reconciliation_scheduler.py` `_fake_rt()` (def 212) at 233, 274, 322, 359, and `_real_rt_and_ledger()` (def 429) at 471, 500, 528.
+  - `test_route_entrypoint.py` `simulate_hardened_preflight()` (def 103) ×20 and `_authorized_rt_for()` (def 391) at 427, 492, 779, 909.
+  - Fixture-parameter runtimes `rt`/`authorized_rt`/`integrated_runtime` in `test_mission_runner.py`, `test_a4_recovery_integration.py`, `test_continuous_cycle.py`, `test_route_entrypoint.py` and `test_memory_documents_mission_integration.py`.
+
+`tests/_a1_cycle_worker.py:95` (`__main__` → `main`) was checked and has no census driver call. No new caller module was found; the count stays 11. The full rows are in the appendix. Wrapper rows match by function name, so for example most `test_mission_runner.py` "wrapper run()" rows are `MissionRunner.run` calls, which are listed separately anyway.
+
+## Helper-invocation edges into direct AuditLog test helpers (r7)
+
+These are the routes by which tests run their AuditLog-calling helpers directly, through a thread or process pool, or through `Thread`/`Process` targets. Each line was confirmed at aec1c87. The scanner reports these as `AuditLog-helper call` and `helper-invocation ... [resolved]` rows.
+
+| Test file | Helper (AuditLog calls inside) | Invocations |
+|---|---|---|
+| `tests/test_objection.py` | `_dispatch(log, cid)` (275-282: `record_intent` 277, `record_authorization` 278, `record_outcome` 280, `reconstruct` 281) | **Direct:** `_dispatch(audit, "baseline")` at 288. **Pool:** `pool.submit(_dispatch, audit, "alongside")` at 304 (`ThreadPoolExecutor(max_workers=2)` 300), run while an `ObjectionLog` checkpoint append is stalled. |
+| `tests/test_objection.py` | `writer(index)` (337-346: even indexes call `_dispatch(audit, ...)` at 344; `audit.close()` at 346) | `pool.submit(writer, index)` for 8 workers at 349 (`ThreadPoolExecutor(max_workers=8)` 348). Then `audit.verify_chain()` at 354-355 (180 rows). |
+| `tests/test_review_regressions.py` | `append()` (253-257: `writer.record_intent` 255, `writer.close` 257); `verify()` (259-265: `reader = AuditLog(...)` 260, `reader.verify_chain()` 263, `close` 265) | `pool.submit(append)` at 269 and `pool.submit(verify)` at 271 (`ThreadPoolExecutor(max_workers=2)` 268). `writer._append_checkpoint` is replaced by `pause` (246-251) to hold the writer after its checkpoint write. |
+| `tests/test_h0.py` | `_audit_process_writer(db_path, count, results)` (24-35: `AuditLog(db_path)` 25, `record_intent` 29, `close` 34) | `ctx.Process(target=_audit_process_writer, ...)` at 1178-1181, inside the list at 1177-1183 (spawn context, 1172; 4 processes; start 1185-1186; join 1187-1188). Then `verify_chain` at 1197. |
+| `tests/test_h0.py` | `_hold_checkpoint_lock(db_path, ready)` (38-42: `AuditLog(db_path)` 39, `with log._checkpoint_lock()` 40; sleeps 60 s) | **Separate checkpoint-lock holder process:** `ctx.Process(target=_hold_checkpoint_lock, ...)` at 1215 (spawn context 1212), started at 1216 and terminated at 1219 to test that an abandoned lock does not wedge writers. |
+| `tests/test_h0.py` | `writer(i)` (853-858: `log.record_intent` 856) | `threading.Thread(target=writer, args=(i,))` ×4 at 860 (start 861, join 862). Then `verify_chain` at 864. |
+| `tests/test_h0.py` | `initializer()` (888-895: `AuditLog(db_path)` 891, `record_intent` 892) | `threading.Thread(target=initializer)` ×`worker_count` at 897 (barrier 886; start/join 898-899). Then `logs[0].verify_chain()` at 902. |
+
+Other `[resolved]` helper-invocation rows that reach driver paths rather than AuditLog helpers:
+- `tests/test_spawn_boundary_integration.py:85,180` (`Thread(target=self._run / self._work)`) and `:115,205` (`launch_requested`).
+- `tests/test_continuous_cycle.py:500` and `tests/test_mission_runner.py:1706,1760` (`Thread(target=worker)`).
+- `tests/test_mission_runner.py:2156` (`map(run, ...)`).
+- `tests/test_a1_objective_selection.py:651,991` (`_race`). This is a false positive: it matches `DecisionLedger.reconstruct`.
+
+## Downstream handling of BLOCKED / ESCALATED (r7)
+
+This section follows a pre-dispatch audit-write failure that `run_step` converts into `BLOCKED` (via `_refuse`) or `ESCALATED` (`mission_runner.py:898-930`).
+- **`MissionRunner.run()` stops the current plan on either status.** After each step, `run()` calls `self._next_index(step, index, outcome, len(steps))` (739). `_next_index` returns `None` for `DENIED`, `BLOCKED` or `ESCALATED` (833-834: "A refused step takes its dependents with it"), and `run()` breaks (740-741) and returns `self.report()` (743). The remaining steps of that plan are not run. Nothing persistent is set: a later `run()` or a later plan is not blocked by this.
+- **Production `/route` path:** the route returns the status (`route_entrypoint.py:562-575`). The worker records it as terminal (`f108_worker.py:79-81`), and the launcher rejects it and marks the attempt `uncertain` (`f108_launcher.py:83-85, 193-194`). See the F-108 rows above.
+- **`capabilities/memory_documents_integration_harness.py`:** asserts every outcome is `DISPATCHED` (104-106) on the first run and `SKIPPED` on the replay (149). It also asserts the three audit rows per step (135-139) and `verify_chain` intact with 9 rows (150-151). A `BLOCKED` or `ESCALATED` outcome therefore makes the harness fail with `AssertionError`, after `run()` has already stopped the plan. No hold is set.
+- **`capabilities/reflection.py`:** `_run_one_mission` takes the final outcome's status (`report.outcomes[-1].status`, 74) and sets `reported_success = final_status == StepStatus.DISPATCHED` (75). So `BLOCKED`/`ESCALATED` become `reported_success = False`. The result `reported_success == content_is_correct` (78) is a boolean ground-truth match, recorded as evidence by `rule.record_outcome(ARM_..., matched, now)` (98, 101). The loops (96-101) then **proceed to the next mission** on the same throwaway runtime. An audit-write failure is thus consumed as a "mismatch/match" data point, not as an admission hold.
+- **`capabilities/demo_harness.py`:** each `demo_*` asserts its expected statuses on the returned report. A `BLOCKED`/`ESCALATED` that a demo did not expect fails that demo's assertion, and `main` (549-556) stops at the first failure. Not traced per demo.
+- **Relevance to the review question** about whether callers consume a writer failure as an admission hold: no caller listed here persists one. `run()` stops only the current plan, the harnesses assert or record a boolean, and the continuous cycle can iterate again (see the continuous-cycle row).
+
+## Scanner limits and known unresolved routes (r7)
+
+Per Council `COUNCIL-f107-packet-disposition-1204-r1` ("Caller census standard"), this census claims to be **exhaustive at aec1c87 only for** three things:
+- direct `AuditLog` sites;
+- non-test modules that reach them (11);
+- production paths whose handling of a write, verify, read, failure or uncertain result could affect admission, dispatch, reconciliation or recovery.
+
+**For indirect test drivers it does not claim exhaustiveness.** It publishes reproducible scanner output (`census_scan_v2.py`, run with `python -I`, and `census-lexical-aec1c87.md`) plus the known real routes listed above, including the r6 findings and the r7 helper edges.
+
+Known scanner limits:
+1. **Name matches can hit unrelated receivers.** Method-name rules (`record_outcome`, `reconstruct`, `verify_chain`, `.run`, wrapper names) also match `RuleEvidence.record_outcome`, `DecisionLedger.reconstruct`, `ObjectionLog.verify_chain`, `MissionRunner.run`, and so on. Examples: the `AuditLog-helper` rows for `tests/test_campaign_registration.py` `_decision_ledger_truth` and `core/a5_gate.py` `is_objective_claimed`, and the helper-invocation row for `test_a1_objective_selection.py` `_race`. Rows marked `possible-FP`, wrapper rows and `reference` rows need a manual read.
+2. **Fixtures can substitute fakes.** A listed driver call may run against a stub dispatcher, a fake runtime (`test_reconciliation_scheduler.py` `_fake_rt`), a monkeypatched `supervise` (the `test_continuous_cycle.py` seam, 35-40) or a stubbed `work`/`_work`. A row proves that the test calls the entry point, not that it reaches a real AuditLog write.
+3. **Dynamic bindings and callbacks escape static detection.** Not resolved:
+   - callables stored in containers or attributes and invoked later;
+   - `getattr`/`importlib` dispatch;
+   - pytest fixture injection by parameter name (only approximated by `reference` rows);
+   - cross-file helpers. Wrapper and helper detection is same-file only, so a helper imported from `tests/cp13_test_support.py` is not followed.
+   - more than one level of indirection through objects (for example `Thread(target=self._run)` is listed but `self._run`'s body is not followed);
+   - subprocess code built at run time.
+4. **Known unresolved rows listed by the scanner** as `helper-invocation ... [unresolved]`, read and judged not to reach AuditLog:
+   - `tests/test_objection.py:157,301,326,474,494` (`ObjectionLog` paths);
+   - `tests/test_patch.py:268,314,667,1001,1038` (guard and contention workers);
+   - `tests/test_review_regressions.py:150,226,311,366` (HTTP servers, `reserve`);
+   - and the rows in `test_a0`, `test_a1`, `test_a2`, `test_a5_gate`, `test_campaign_registration`, `test_coordinator`, `test_decision_ledger_concurrency`, `test_f108_recovery_proposal` and `test_reconciliation_scheduler`.
+
+   These were judged from the target names. Only the first three groups were opened.
+5. Under the Council standard, an additional test-only wrapper edge found later is a correction. It blocks handoff only if it exposes a missing direct site, changes module-level reach, or materially changes how the review evidence is read.
 
 ## Current-source delta 87aaf21 -> aec1c87
 
@@ -208,9 +339,9 @@ Both trees use the five-section layout. File-content hashes were compared across
 | `core/objection.py` | +34/-9 (0) | `ObjectionLog` only; independent of AuditLog. No row affected. |
 | `core/plan_safety.py`, `core/planner.py`, `core/executor.py`, `core/identity.py`, `core/campaign_state.py`, `infrastructure/persistent_guards.py` | various (0) | No AuditLog, Runtime or MissionRunner change. No row affected. |
 | `capabilities/{scheduling,scheduling_demo,deployment,cross_device_sync,voice,security_assistant,smart_home,image_understanding}.py` | various (0) | No row affected. |
-| `capabilities/tests/test_demo_harness.py` | +34/-0 (2) | **Added runtime/audit-close test:** `test_demo_opt_in_does_not_leak_into_the_process_environment` at aec1c87 :66-95 (hunk `@@ -65,0 +66,30 @@`). It builds a throwaway runtime with `build_throwaway_runtime(root)` at :80 and calls `rt.audit.close()` at :90. It does not call `run_project` or a writer. A second hunk `@@ -101,0 +132,4 @@` adds two error-text assertions. **Shifted citations:** lines after 87aaf21:65 move +30, and lines after 87aaf21:101 move +34. Example: the `rt.audit.` sites at 87aaf21 104, 134, 143, 147, 169, 179, 219, 233, 260, 281, 298 are at aec1c87 138, 168, 177, 181, 203, 213, 253, 267, 294, 315, 332 (the new test adds :90). Spot-checked against the file: 138, 181, 213, 267, 332 are `rt.audit.close()`. |
+| `capabilities/tests/test_demo_harness.py` | +34/-0 (2) | **Added runtime/audit-close test:** `test_demo_opt_in_does_not_leak_into_the_process_environment` at aec1c87 :66-95 (hunk `@@ -65,0 +66,30 @@`). It builds a throwaway runtime with `build_throwaway_runtime(root)` at :80 and calls `rt.audit.close()` at :90. It does not call `run_project` or a writer. A second hunk `@@ -101,0 +132,4 @@` adds two error-text assertions. **The insertion shifted every later AuditLog citation in this file:** lines after 87aaf21:65 move +30, and lines after 87aaf21:101 move +34. Each line was re-read at aec1c87. Old -> new: `close` 104->138; `conn.execute` 134->168; `reconstruct` 143->177; `close` 147->181; `conn.execute` 169->203; `close` 179->213; `conn.execute` 219->253; `close` 233->267; `conn.execute` 260->294; `video_rows = ...conn.execute` 281->315; `close` 298->332. The new test adds one more `close`, at :90.<br>The driver citations in this file shifted the same way: `build_throwaway_runtime` is now at 80 (new), 99, 157, 191, 238, 281, and `run_project` at 124, 165, 199, 250, 291, 311. `main()` at :45 is before both hunks and is unchanged. The AuditLog call text is unchanged; only the line numbers moved. |
 | `tests/test_objection.py` | +92/-3 (0) | Hunks: +1 at :6 (import), :19-20 rewritten (the `from core.audit_log import ActionStatus, AuditLog, Phase` line moves 18->19), +88 ObjectionLog tests inserted at aec1c87 :187-274, and :428->:517 changed (forbidden-module test). **Shifted AuditLog citations:** `_dispatch(log, cid)` 186->275; `AuditLog(...)` 198->287, 227->316, 245->334. The r2 co-existence range 198-269 is 287-358 at aec1c87. None of the AuditLog lines' content changed. |
-| `tests/test_review_regressions.py` | +1/-0 (0) | One line inserted at aec1c87 :287 (`@@ -286,0 +287 @@`), after the cited lines. The v1-missed 255 and 263 are the same at both pins. |
+| `tests/test_review_regressions.py` | +1/-0 (0) | **No AuditLog citation shifted.** The only insertion is one line at aec1c87 :287 (`@@ -286,0 +287 @@`), after the AuditLog test. The v1-missed lines 255 (`writer.record_intent`) and 263 (`reader.verify_chain`) are identical at both pins. (The r4 hand-off message wrongly listed this file among the shifted ones; the census text itself did not.) |
 | `tests/test_f108_proposal.py` | +6/-4 (0) | Shared test clock in `test_launcher_kills_process_group_on_cleanup` (hunks at :244 and :246; commit `4d976b7`). **Shifted AuditLog citations +2:** the real-AuditLog `reconcile_terminal` lines (r2/B3-b cited 280, 315) are at aec1c87 282, 317 (with 319, 321, 322, 324). Their content is unchanged. |
 | `tests/test_patch.py` | +14/-0 (0) | +1 import at :5 and +13 at aec1c87 :418-430 (plan-depth test). AuditLog test lines shift +1 (after :4) or +14 (after :416). Example: 1120->1134. Their content is unchanged. |
 | `tests/test_h0.py`, `tests/test_mission_runner.py`, `tests/test_route_entrypoint.py`, `tests/test_continuous_cycle.py`, `tests/test_bootstrap.py`, `tests/test_codex_cli_dispatcher.py`, `capabilities/tests/test_memory_documents_mission_integration.py`, `capabilities/tests/test_reflection_integration_evidence.py`, `capabilities/tests/test_reflection.py`, `tests/test_spawn_boundary_integration.py`, `tests/test_f108_recovery_proposal.py`, `tests/test_cp13_proposal.py`, `tests/test_reconciliation_scheduler.py`, `tests/test_a4_recovery_integration.py` | 0 | Byte-identical at both pins (hash comparison). Their citations carry over. |

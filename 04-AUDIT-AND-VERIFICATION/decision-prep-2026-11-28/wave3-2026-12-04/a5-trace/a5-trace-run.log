@@ -1,0 +1,55 @@
+== host ==
+Linux jarvis-gateb 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+2
+Python 3.12.3
+pytest 9.2.0
+== HALT and units (read-only evidence) ==
+-rw-r--r-- 1 root root 0 Dec  3 18:58 /etc/jarvis/HALT
+disabled
+inactive
+tree t-aec1c87 = aec1c878fde45c68620283d60f312f44b1f5aeeb
+tree t-b04d8be = b04d8be0fa7c2ced491087bcffd8b3ceeb6b8f45
+tree t-f107 = aec1c87 + F-107 D1 patch (copied from ~/f107/patched)
+f0942f4c8de7c74488c2675a20bac8aee776fce925163b088eb8316b499a5167  /home/jarvisadmin/gateb/F-107-D1-PROPOSED.patch
+== receipt t-aec1c87 ==
+94c33f82ade5b0bd806bd58396037ea4a2caf0c44703b20cdeac495aaf77e5e7  /home/jarvisadmin/a5trace/t-aec1c87/01-CORE-ENGINE/capabilities/cross_device_sync.py
+c8f6f955d3da3e6c2b166ace24dfb38660fd17788003c0eedea078f1d98b349f  /home/jarvisadmin/a5trace/t-aec1c87/01-CORE-ENGINE/tests/test_f092_unauth_drain.py
+== receipt t-b04d8be ==
+94c33f82ade5b0bd806bd58396037ea4a2caf0c44703b20cdeac495aaf77e5e7  /home/jarvisadmin/a5trace/t-b04d8be/01-CORE-ENGINE/capabilities/cross_device_sync.py
+c8f6f955d3da3e6c2b166ace24dfb38660fd17788003c0eedea078f1d98b349f  /home/jarvisadmin/a5trace/t-b04d8be/01-CORE-ENGINE/tests/test_f092_unauth_drain.py
+== receipt t-f107 ==
+94c33f82ade5b0bd806bd58396037ea4a2caf0c44703b20cdeac495aaf77e5e7  /home/jarvisadmin/a5trace/t-f107/01-CORE-ENGINE/capabilities/cross_device_sync.py
+c8f6f955d3da3e6c2b166ace24dfb38660fd17788003c0eedea078f1d98b349f  /home/jarvisadmin/a5trace/t-f107/01-CORE-ENGINE/tests/test_f092_unauth_drain.py
+== quiet t-aec1c87 traced x50 ==
+ 11:39:33 up 0 min,  1 user,  load average: 2.07, 0.64, 0.23
+== quiet t-aec1c87 plain x20 ==
+0.94 0.65 0.28 1/143 1493
+== quiet t-b04d8be traced x50 ==
+ 11:41:25 up 2 min,  1 user,  load average: 0.94, 0.65, 0.28
+== quiet t-b04d8be plain x20 ==
+0.56 0.58 0.29 1/143 1736
+== quiet t-f107 traced x50 ==
+ 11:43:16 up 4 min,  1 user,  load average: 0.56, 0.58, 0.29
+== quiet t-f107 plain x20 ==
+0.69 0.60 0.33 1/136 1983
+== start synthetic load: 2 busy loops (one per vCPU) ==
+0.80 0.63 0.34 3/138 1992
+== loaded t-aec1c87 traced x50 ==
+ 11:45:05 up 6 min,  1 user,  load average: 0.80, 0.63, 0.34
+== loaded t-aec1c87 plain x20 ==
+6.00 13.91 16.54 3/144 2218
+== loaded t-b04d8be traced x50 ==
+ 17:01:28 up  5:22,  1 user,  load average: 6.00, 13.91, 16.54
+== loaded t-b04d8be plain x20 ==
+3.22 10.20 14.86 3/144 2541
+== loaded t-f107 traced x50 ==
+ 17:03:25 up  5:24,  1 user,  load average: 3.22, 10.20, 14.86
+== loaded t-f107 plain x20 ==
+2.76 7.85 13.48 5/142 2847
+== done ==
+-rw-rw-r-- 1 jarvisadmin jarvisadmin 108282 Dec  4 17:00 /home/jarvisadmin/a5trace/trace-loaded-t-aec1c87.jsonl
+-rw-rw-r-- 1 jarvisadmin jarvisadmin 110556 Dec  4 17:02 /home/jarvisadmin/a5trace/trace-loaded-t-b04d8be.jsonl
+-rw-rw-r-- 1 jarvisadmin jarvisadmin 110396 Dec  4 17:04 /home/jarvisadmin/a5trace/trace-loaded-t-f107.jsonl
+-rw-rw-r-- 1 jarvisadmin jarvisadmin 107061 Dec  4 11:40 /home/jarvisadmin/a5trace/trace-quiet-t-aec1c87.jsonl
+-rw-rw-r-- 1 jarvisadmin jarvisadmin 108023 Dec  4 11:42 /home/jarvisadmin/a5trace/trace-quiet-t-b04d8be.jsonl
+-rw-rw-r-- 1 jarvisadmin jarvisadmin 107904 Dec  4 11:44 /home/jarvisadmin/a5trace/trace-quiet-t-f107.jsonl
