@@ -50,3 +50,24 @@ Next when credits return: R-f096 r3, R-f109 r4, R-f103 needs W-f103 r2 first, do
 
 ## NEW CANDIDATE (2026-12-04, after credits ran out): F-092 A5 deadline overshoot
 test_a5_slow_body_has_a_total_server_side_deadline failed intermittently on the VM (1/10 quiet; also run 4 and the F-107 Linux run): sent-started = 2.03 s vs bound 1.0-1.2 s (tests/test_f092_unauth_drain.py:380). Possible blocking read past the 1.0 s deadline. Disclosed on PR #1 (follow-up comment). Needs: register as candidate + Council + Javed review. Not fixed.
+
+## CLOSE-OUT
+- Pushed (verified; PR comments with VM caveat): #45 0219619, #31 13a367c, #33 82320dd, #32 f49afc7; #48 95ca682 (new). Master untouched (aec1c87).
+- VM r4/r5 (combined b04d8be): 1990 passed / 1 failed each; failures = intermittent timing tests in untouched sync-server code (F-092 A5 deadline candidate; F-010 stalled-request test).
+- B6 round-2 changes UNCOMMITTED in D:\jarvis-work\b6 (WIP commit/push was blocked by the safety classifier; owner to decide).
+- F-107 evidence redone (D:\jarvis-work\f107-b3a-aec1c87\SUMMARY-aec1c87.md); census + bundle rebuild TODO.
+- Records pushed to JARVIS-GOVERNANCE 6750a41. Progress log deleted. Hold 2099.
+
+## CREDITS BACK (2026-12-04 11:39): hold lifted, SMOKE-1204-r2 OK (gpt-6.2-sol). Master still aec1c87.
+Dispatched 11:4x (new keys; the credit-failed keys are never reused): R-f096-design-1204-r3b, R-crosscheck-docs-prs-1204-r1b (+#32, #48 added), W-f103-cp11-design-1204-r2b, R-f109-g0-1204-r4 (first review of W-f109 r4), W-f093-b1c1-fixtures-1204-r1b (workspace-write D:\jarvis-work\b1c1-fixtures, was empty).
+Prompts ready, dispatch when slots free: COUNCIL-b6-scope-amendment-1204-r1, COUNCIL-f092-a5-deadline-candidate-1204-r1.
+Claude: merge-order + roadmap corrected (17 open PRs = #31-#34, #36-#48; #48 step added; VM official; r4/r5 timing note). F-107 census re-derivation at aec1c87 running (Claude agent -> D:\jarvis-work\f107-b3a-aec1c87\census\).
+Push check 11:4x: no wave3 work left unpushed; only B6 r2 working tree uncommitted (owner decision).
+Results after resume (all verdicts' key claims checked in source by Claude):
+- R-f096-design-1204-r3b FAIL (3 new defects; launcher checks f108_launcher.py:101-105 verified) -> W-f096-design-1204-r4 done -> R-f096-design-1204-r4 running.
+- R-f109-g0-1204-r4 FAIL (B1/C1 ruling omitted; Stage 15 oracle incomplete, bootstrap.py:108 verified; error-precedence tests) -> W-f109-g0-1204-r5 done -> R-f109-g0-1204-r5 running.
+- W-f103-cp11-design-1204-r2b done -> R-f103-cp11-design-1204-r2 running.
+- R-crosscheck-docs-prs-1204-r1b: #40-#43 PASS; #32 FAIL -> fixed+pushed 0d05e88; #44 FAIL -> fixed+pushed 6085a8b (Claude agent, citations spot-checked); #39/#48 FAIL -> Claude agent fixing; merge order: #32 with/before #33 (done).
+- COUNCIL-b6-scope-amendment-1204-r1 (b): 7 paths added; checkpoint 27ad960 local; W-b6-killswitch-impl-1204-r3 queued.
+- COUNCIL-f092-a5-deadline-candidate-1204-r1 TEST-TIMING: F-092 Low note; W-f092-a5-diagnosis-1204-r1 queued.
+- F-107: census r3 at aec1c87 (Claude agent, spot-checked) + new bundle D:\jarvis-work\f107-evidence\JAVED-F107-BUNDLE-aec1c87 (34 files, 0 mismatches, corrected cover) -> R-f107-evidence-verify-1204-r3 running.

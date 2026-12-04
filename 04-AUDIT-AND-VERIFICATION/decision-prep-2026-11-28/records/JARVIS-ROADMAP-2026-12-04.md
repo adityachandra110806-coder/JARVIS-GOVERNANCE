@@ -1,12 +1,12 @@
 # JARVIS roadmap: what is left and what each step waits on (2026-12-04)
 
-**Where we are:** the code-on-Linux evidence is done. Gate B passed on an Ubuntu 24.04 VM (owner decision 2026-12-04), and master plus all 17 open PRs passes with 0 failures on Ubuntu and on Windows. JARVIS **cannot be deployed yet**: no daemon entry point exists, and F-093/F-094 block startup on any machine.
+**Where we are:** the code-on-Linux evidence is done. Gate B passed on an Ubuntu 24.04 VM (owner decision 2026-12-04), and master plus the open PRs passed with 0 failures on Ubuntu and on Windows (later re-runs: 1 intermittent timing failure each, in untouched sync-server tests). JARVIS **cannot be deployed yet**: no daemon entry point exists, and F-093/F-094 block startup on any machine.
 
 **The two main bottlenecks:** Codex credits (designs, reviews, Council rulings) and Javed (merges, reviews, answers, second-person checks).
 
 | # | Step | What it is | Waiting on | Status |
 |---|---|---|---|---|
-| 0 | Merge the open PR stack | 17 PRs (#31-#34, #36-#47), in the order in `JARVIS-MERGE-ORDER-2026-12-04.md` | Javed | Ready; all decisions recorded |
+| 0 | Merge the open PR stack | 17 PRs (#31-#34, #36-#48), in the order in `JARVIS-MERGE-ORDER-2026-12-04.md` | Javed | Ready; all decisions recorded |
 | 1 | **F-093 / F-094 remedies** | F-093: ScopeGuard is advisory (not OS-enforced). F-094: the confined sweep fails preflight's workspace check. Both block startup. | Codex credits → Council disposition of O2 v3 (failed G1) → new design + review | Blocked |
 | 2 | Daemon entry point (G5) | The runbook starts `python -m main`, which does not exist: design + build the real entry point and shutdown hook | Step 1 accepted (or B6 reaching its integration gate) | Not started |
 | 3 | B6 KillSwitch (CP-07/08, F-098/F-099) | Approved scope; WIP commit e451a91 is broken, no PR | Codex credits; then Linux proofs on the VM; Javed's security review | Blocked |

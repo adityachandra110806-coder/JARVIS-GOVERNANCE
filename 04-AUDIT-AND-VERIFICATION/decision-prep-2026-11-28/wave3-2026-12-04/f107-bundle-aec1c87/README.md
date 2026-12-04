@@ -1,0 +1,1 @@
+﻿Document subset of the F-107 D1 r2 review packet at aec1c87. The full 35-file packet (repository copies, patch, scratch outputs, raw logs) stays on Aditya's laptop at D:\jarvis-work\f107-evidence\JAVED-F107-BUNDLE-aec1c87; its SHA256SUMS is included here. Code files are not mirrored because the records secret scan flags Python decorators as possible email addresses.
