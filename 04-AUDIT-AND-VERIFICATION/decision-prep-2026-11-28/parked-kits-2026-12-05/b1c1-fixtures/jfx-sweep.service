@@ -1,0 +1,22 @@
+[Unit]
+Description=jfx sweep
+BindsTo=jfx-verifier.service
+After=jfx-verifier.service
+ConditionPathExists=!/etc/jfx/jfx-inhibit
+ConditionPathExists=!/etc/jfx/HALT
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+UMask=0077
+WorkingDirectory=/srv/jfx
+TimeoutStartSec=20
+User=jfx-sweep
+ExecStart=/usr/bin/python3 -B /srv/jfx/jfx-verifier client sweep
+ReadWritePaths=/var/lib/jfx/jfx-heartbeat

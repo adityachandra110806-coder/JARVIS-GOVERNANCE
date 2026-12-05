@@ -1,0 +1,8 @@
+[Unit]
+Description=jfx maintenance test endpoint
+ConditionPathExists=!/etc/jfx/jfx-inhibit
+
+[Socket]
+ListenStream=/run/jfx/jfx-c-endpoint.sock
+SocketMode=0600
+RemoveOnStop=yes

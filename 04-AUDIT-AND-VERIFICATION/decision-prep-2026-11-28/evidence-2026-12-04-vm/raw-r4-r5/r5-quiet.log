@@ -1,0 +1,35 @@
+== receipt ==
+b04d8be0fa7c2ced491087bcffd8b3ceeb6b8f45
+== STAGE 6 preflight (expected FAIL) ==
+preflight-exit=1
+  [FAIL] scope_guard_os_enforced = False
+  [FAIL] executable_identity_bound = False
+BLOCKERS:
+== STAGE 7 trace ==
+trace-exit=0
+CRITICAL: 0   HIGH: 10   total: 15
+== STAGE 8 + F-017: full hermetic suite, -rs ==
+suite-exit=1
+1 failed, 1990 passed, 75 skipped, 22 deselected, 19 xfailed in 336.27s (0:05:36)
+-- F-017-relevant skips (non-Windows reasons):
+SKIPPED [1] capabilities/tests/test_documents.py:29: pdftotext not installed
+== F-092 x5 ==
+run 1: 1 failed, 39 passed in 5.03s
+run 2: 40 passed in 7.27s
+run 3: 40 passed in 6.55s
+run 4: 40 passed in 6.73s
+run 5: 40 passed in 6.03s
+== test 4 ==
+rm: cannot remove '/etc/jarvis/HALT': Permission denied
+PASS: test 4
+== Stage 9/9b state ==
+jarvis.service: inactive / disabled
+jarvis-reconciliation-sweep.service: inactive / static
+jarvis-reconciliation-sweep.timer: inactive / disabled
+inhibit released (13A-2 precondition)
+== test 1 block (verbatim) ==
+Job for jarvis.service failed because the control process exited with error code.
+See "systemctl status jarvis.service" and "journalctl -xeu jarvis.service" for details.
+PASS: test 1
+test1-exit=0
+RVERIFY-DONE r5-quiet-b04d8be

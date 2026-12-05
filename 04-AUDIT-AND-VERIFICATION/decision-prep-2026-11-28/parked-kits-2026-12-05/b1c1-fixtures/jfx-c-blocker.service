@@ -1,0 +1,14 @@
+[Unit]
+ConditionPathExists=!/etc/jfx/jfx-inhibit
+Description=jfx intentionally unfinished fixture start
+
+[Service]
+Type=notify
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+ExecStart=/usr/bin/python3 -B /srv/jfx/jfx-maintenance.py idle
+TimeoutStartSec=45

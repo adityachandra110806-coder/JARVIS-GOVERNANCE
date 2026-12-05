@@ -1,0 +1,5 @@
+# A narrow denial experiment for a same-UID descriptor peer.
+profile jfx-fd-peer flags=(attach_disconnected) {
+  file,
+  audit deny /etc/jfx/jfx-mac-canary r,
+}

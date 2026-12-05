@@ -1,0 +1,13 @@
+[Unit]
+Description=jfx independent boot HALT assertion
+After=local-fs.target
+Before=multi-user.target
+Before=jfx-verifier.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /srv/jfx/jfx-verifier guard boot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

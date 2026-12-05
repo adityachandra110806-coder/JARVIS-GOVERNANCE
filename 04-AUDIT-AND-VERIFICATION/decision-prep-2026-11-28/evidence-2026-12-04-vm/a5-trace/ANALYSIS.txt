@@ -1,0 +1,12 @@
+﻿| Condition / tree | traced runs | traced pass | elapsed min / median / max (s) | runs > 1.2 s | runs < 1.0 s | late read start (read1 entered after deadline) | plain pytest pass |
+|---|---|---|---|---|---|---|---|
+| quiet / t-aec1c87 | 50 | 50 | 1.001 / 1.006 / 1.177 | 0 | 0 | 0 | 20/20 |
+| quiet / t-b04d8be | 50 | 50 | 1.001 / 1.006 / 1.162 | 0 | 0 | 0 | 20/20 |
+| quiet / t-f107 | 50 | 50 | 1.001 / 1.005 / 1.079 | 0 | 0 | 0 | 20/20 |
+| loaded / t-aec1c87 | 50 | 48 | 1.001 / 1.002 / 18860.117 | 2 | 0 | 0 | 20/20 |
+| loaded / t-b04d8be | 50 | 50 | 1.001 / 1.002 / 1.023 | 0 | 0 | 0 | 20/20 |
+| loaded / t-f107 | 50 | 50 | 1.000 / 1.002 / 1.005 | 0 | 0 | 0 | 20/20 |
+
+Non-passing traced runs (times relative to record.started; deadline_est = first budget settimeout time + value):
+('loaded', 't-aec1c87', 7, 10.876, 1, True, 'BrokenPipeError', None, 1.0, [(0.0, 'read1_enter', ''), (0.0, 'read1_exit', 1), (0.0, 'settimeout', 0.9997596059999978), (0.0, 'read1_enter', ''), (10.876, 'read1_exit', 'TimeoutError'), (10.876, 'settimeout', 5.0)])
+('loaded', 't-aec1c87', 12, 18860.117, 2, False, 'BrokenPipeError', None, 1.0, [(0.0, 'read1_enter', ''), (0.002, 'read1_exit', 1), (0.002, 'settimeout', 0.9977322270000286), (0.002, 'read1_enter', ''), (18860.117, 'read1_exit', 1), (18860.117, 'settimeout', 5.0)])

@@ -1,0 +1,45 @@
+== fetch b04d8be0fa7c2ced491087bcffd8b3ceeb6b8f45 from /home/jarvisadmin/gateb/jarvis-combined4.bundle ==
+2f19074541ca7471d617b6785d192a72f53bdfe2fdba0c885bbc39ec86c5f732  /home/jarvisadmin/gateb/jarvis-combined4.bundle
+commit
+== STAGE 3 ==
+Install staging directory: /srv/jarvis/.app-install.PiujlmtE
+skip: agents (not present)
+stage3-exit=0
+b04d8be0fa7c2ced491087bcffd8b3ceeb6b8f45
+root:root 755 /srv/jarvis/app
+jarvis:jarvis 750 /srv/jarvis/app/workspace
+== receipt ==
+b04d8be0fa7c2ced491087bcffd8b3ceeb6b8f45
+== STAGE 6 preflight (expected FAIL) ==
+preflight-exit=1
+  [FAIL] scope_guard_os_enforced = False
+  [FAIL] executable_identity_bound = False
+BLOCKERS:
+== STAGE 7 trace ==
+trace-exit=0
+CRITICAL: 0   HIGH: 10   total: 15
+== STAGE 8 + F-017: full hermetic suite, -rs ==
+suite-exit=1
+1 failed, 1990 passed, 75 skipped, 22 deselected, 19 xfailed in 308.79s (0:05:08)
+-- F-017-relevant skips (non-Windows reasons):
+SKIPPED [1] capabilities/tests/test_documents.py:29: pdftotext not installed
+== F-092 x5 ==
+run 1: 40 passed in 8.00s
+run 2: 40 passed in 6.17s
+run 3: 40 passed in 6.02s
+run 4: 40 passed in 5.16s
+run 5: 1 failed, 39 passed in 5.74s
+== test 4 ==
+rm: cannot remove '/etc/jarvis/HALT': Permission denied
+PASS: test 4
+== Stage 9/9b state ==
+jarvis.service: inactive / disabled
+jarvis-reconciliation-sweep.service: inactive / static
+jarvis-reconciliation-sweep.timer: inactive / disabled
+inhibit released (13A-2 precondition)
+== test 1 block (verbatim) ==
+Job for jarvis.service failed because the control process exited with error code.
+See "systemctl status jarvis.service" and "journalctl -xeu jarvis.service" for details.
+PASS: test 1
+test1-exit=0
+RVERIFY-DONE r4-combined-b04d8be

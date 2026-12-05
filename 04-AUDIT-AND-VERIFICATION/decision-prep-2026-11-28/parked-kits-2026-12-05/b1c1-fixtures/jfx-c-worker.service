@@ -1,0 +1,20 @@
+[Unit]
+Description=jfx pending start canary
+Requires=jfx-c-blocker.service
+After=jfx-c-blocker.service
+ConditionPathExists=!/etc/jfx/jfx-inhibit
+
+[Service]
+Type=oneshot
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+UMask=0077
+WorkingDirectory=/srv/jfx
+TimeoutStartSec=20
+User=jfx-reserved
+ExecStart=/usr/bin/python3 -B /srv/jfx/jfx-maintenance.py worker

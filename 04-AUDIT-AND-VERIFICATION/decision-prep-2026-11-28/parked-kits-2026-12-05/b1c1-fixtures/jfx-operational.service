@@ -1,0 +1,8 @@
+[Unit]
+ConditionPathExists=!/etc/jfx/jfx-inhibit
+Description=jfx inert operational refusal canary
+ConditionPathExists=!/etc/jfx/HALT
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /srv/jfx/jfx-verifier canary

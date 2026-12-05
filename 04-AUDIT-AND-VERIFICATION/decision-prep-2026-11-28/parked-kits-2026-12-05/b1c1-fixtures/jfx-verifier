@@ -1,0 +1,822 @@
+#!/usr/bin/python3
+"""Root-owned verification-only endpoint and B1 driver."""
+import ctypes as C
+import errno
+import fcntl
+import grp
+import hashlib
+import array
+import contextlib
+import importlib
+import json
+import os
+from pathlib import Path
+import pwd
+import secrets
+import select
+import socket
+import sqlite3
+import stat
+import struct
+import sys
+import time
+
+J = importlib.import_module("jfx-common")
+HALT = J.ETC / "HALT"
+DISARMED = J.ETC / "jfx-disarmed"
+SOCK = J.RUN / "jfx-verify.sock"
+DB = Path("/var/lib/jfx/jfx-heartbeat/jfx-recovery-claims.db")
+ROLES = ("executor", "probe", "stage6", "stage15", "sweep")
+CLIENT_UNITS = tuple(f"jfx-{role}.service" for role in ROLES)
+B_UNITS = (*CLIENT_UNITS, "jfx-operational.service")
+KEY = "recovery_sweep_heartbeat"
+SO_PEERPIDFD = 77
+LIBC = C.CDLL(None, use_errno=True)
+
+
+def pid1_unit(fd):
+    lib = C.CDLL("libsystemd.so.0")
+    ptr = C.c_void_p
+    strp = C.c_char_p
+    lib.sd_bus_open_system.argtypes = [C.POINTER(ptr)]
+    lib.sd_bus_unref.argtypes = [ptr]
+    lib.sd_bus_unref.restype = ptr
+    lib.sd_bus_message_unref.argtypes = [ptr]
+    lib.sd_bus_message_unref.restype = ptr
+    lib.sd_bus_call_method.argtypes = [ptr, strp, strp, strp, strp, ptr, C.POINTER(ptr), strp]
+    lib.sd_bus_message_read.argtypes = [ptr, strp]
+    lib.sd_bus_message_read_array.argtypes = [ptr, C.c_char, C.POINTER(ptr), C.POINTER(C.c_size_t)]
+    bus, reply = ptr(), ptr()
+    path, unit = strp(), strp()
+    ID, size = ptr(), C.c_size_t()
+
+    def checked(result):
+        J.need(result >= 0, f"systemd PIDFD lookup: {os.strerror(-result) if result < 0 else result}")
+
+    try:
+        checked(lib.sd_bus_open_system(C.byref(bus)))
+        checked(lib.sd_bus_call_method(
+            bus, b"org.freedesktop.systemd1", b"/org/freedesktop/systemd1",
+            b"org.freedesktop.systemd1.Manager", b"GetUnitByPIDFD", None,
+            C.byref(reply), b"h", C.c_int(fd)))
+        checked(lib.sd_bus_message_read(reply, b"os", C.byref(path), C.byref(unit)))
+        checked(lib.sd_bus_message_read_array(reply, b"y", C.byref(ID), C.byref(size)))
+        J.need(size.value == 16 and bool(unit.value), "PID 1 gave no invocation")
+        return unit.value.decode(), C.string_at(ID, 16).hex()
+    finally:
+        lib.sd_bus_message_unref(reply)
+        lib.sd_bus_unref(bus)
+
+
+def identify(peer, role):
+    pid, uid, _ = struct.unpack("3i", peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+    expected_user = "jfx-sweep" if role == "sweep" else "jfx-jarvis"
+    expected_unit = f"jfx-{role}.service"
+    J.need(role in ROLES and uid == pwd.getpwnam(expected_user).pw_uid, "UID or role refused")
+    fd = peer.getsockopt(socket.SOL_SOCKET, SO_PEERPIDFD)
+    try:
+        unit, invocation = pid1_unit(fd)
+        J.need(unit == expected_unit, f"PID 1 unit mismatch: {unit}")
+        facts = J.properties(unit, "MainPID", "InvocationID", "ControlGroup")
+        group = facts["ControlGroup"]
+        J.need(group.startswith("/") and facts["MainPID"] == str(pid) and facts["InvocationID"] == invocation,
+               f"PID 1 properties mismatch: {facts}")
+        J.need(Path(f"/proc/{pid}/cgroup").read_text().strip() == "0::" + group, "cgroup mismatch")
+        poll = select.poll()
+        poll.register(fd, select.POLLIN)
+        J.need(not poll.poll(0), "peer already exited")
+        return {"pid": pid, "uid": uid, "unit": unit, "invocation": invocation, "cgroup": group}
+    finally:
+        os.close(fd)
+
+
+def policy():
+    lifecycle = importlib.import_module("jfx-lifecycle")
+    installed = J.load(lifecycle.SEAL)
+    lifecycle.check_units(True)
+    manifest = {}
+    for name, path in lifecycle.INSTALL.items():
+        value = lifecycle.sha(path)
+        J.need(value == installed["files"][name], f"manifest drift: {path}")
+        manifest[str(path)] = value
+    return [J.digest(manifest), J.digest(J.must(J.sysctl("cat", *J.UNITS)))]
+
+
+def descriptor_probe(identity, target, allowed):
+    account = pwd.getpwuid(identity["uid"])
+    pid = identity["pid"]
+    script = """import os,sys
+try:
+    with open(sys.argv[1], 'rb') as stream:
+        print('open=' + stream.read().splitlines()[0].decode())
+except PermissionError:
+    print('open=denied:EACCES')
+    sys.exit(41)
+"""
+    result = J.command(sys.executable, "-B", "-c", script, f"/proc/{pid}/fd/{target}",
+                       user=account.pw_uid, group=account.pw_gid, extra_groups=[])
+    expected = (0, "open=jfx-fixture-policy-v1") if allowed else (41, "open=denied:EACCES")
+    J.need((result.returncode, result.stdout.strip()) == expected and not result.stderr, result)
+    return {"uid": account.pw_uid, "pid": pid, "fd": target, "result": expected[1]}
+
+
+def heartbeat(data):
+    if not data:
+        return None
+    with contextlib.closing(sqlite3.connect(":memory:")) as connection:
+        connection.deserialize(data)
+        J.need(connection.execute("pragma quick_check").fetchall() == [("ok",)], "invalid heartbeat DB")
+        rows = connection.execute("select name, generation, timestamp, invocation from jfx_heartbeat").fetchall()
+        J.need(len(rows) == 1 and rows[0][0] == KEY, rows)
+        return rows[0][1:]
+
+
+def heartbeat_readback(fd, before, started, accepted, completed):
+    facts = J.empty(B_UNITS, "jfx-sweep", "jfx-jarvis", former={
+        "jfx-sweep.service": accepted["identity"]["cgroup"]})
+    J.need(completed["invocation"] == accepted["identity"]["invocation"], completed)
+    fcntl.fcntl(fd, fcntl.F_ADD_SEALS, fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW |
+                fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL)
+    data = os.pread(fd, 65537, 0)
+    J.need(0 < len(data) <= 65536, "heartbeat payload out of range")
+    row = heartbeat(data)
+    now = time.time()
+    receipt_time = accepted["accepted_wall"]
+    J.need(row is not None and row[0] == (before[0] if before else 0) + 1 and
+           row[2] == completed["invocation"] and
+           started <= receipt_time <= row[1] <= completed["stopped_wall"] <= now and
+           -5 <= now - row[1] <= 900, f"ambiguous heartbeat: {before=}, {row=}, {completed=}")
+    J.need(not DB.is_symlink(), "heartbeat DB alias")
+    temporary = DB.parent / "jfx-heartbeat-staged.db"
+    with temporary.open("xb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary.chmod(0o600)
+    os.replace(temporary, DB)
+    J.sync_dir(DB.parent)
+    J.need(heartbeat(DB.read_bytes()) == row, "persistent read-back differs")
+    return {"old": before, "new": row, "window": [receipt_time, completed["stopped_wall"]],
+            "sweep": accepted, "completed": completed, "empty": facts,
+            "writer": "single SCM_RIGHTS delegation to attested non-dumpable sweep; sealed at teardown",
+            "sha256": hashlib.sha256(data).hexdigest()}
+
+
+def serve():
+    with J.lock("jfx-b1-interlock.lock"), socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as server:
+        J.need(DISARMED.is_file(), "disarmed marker absent")
+        J.empty(B_UNITS, "jfx-sweep", "jfx-jarvis")
+        generation = secrets.token_hex(16)
+        verifier = os.environ["INVOCATION_ID"]
+        binding = [J.boot(), generation, verifier, *policy()]
+        tickets = {}
+        accepted = {}
+        before = None
+        started = None
+        writer_fd = None
+        fd_checks = []
+        handed = False
+        SOCK.unlink(missing_ok=True)
+        server.bind(str(SOCK))
+        os.chown(SOCK, 0, grp.getgrnam("jfx-clients").gr_gid)
+        SOCK.chmod(0o660)
+        server.listen(8)
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as notify:
+            address = os.environ["NOTIFY_SOCKET"]
+            notify.connect("\0" + address[1:] if address.startswith("@") else address)
+            notify.sendall(b"READY=1")
+        print(f"verifier-generation {binding}", flush=True)
+        while True:
+            peer, _ = server.accept()
+            with peer:
+                peer.settimeout(12)
+                terminal = False
+                pass_fd = None
+                try:
+                    request = json.loads(peer.recv(8192))
+                    op = request["op"]
+                    role = request.get("role")
+                    J.need(DISARMED.is_file() and binding[-2:] == policy(), "disarm or policy drift")
+                    _, uid, _ = struct.unpack("3i", peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+                    if op == "baseline" and uid == 0:
+                        J.need(started is None and "stage15" in accepted and HALT.exists() is False,
+                               "writer baseline unavailable")
+                        J.empty(B_UNITS, "jfx-sweep", "jfx-jarvis")
+                        J.need(stat.S_IMODE(DB.parent.stat().st_mode) == 0o700 and DB.parent.stat().st_uid == 0,
+                               "heartbeat publication directory is not private to root")
+                        before = heartbeat(DB.read_bytes()) if DB.exists() else None
+                        writer_fd = os.memfd_create("jfx-heartbeat", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+                        started = time.time()
+                        response = {"ok": True, "before": before, "start": started}
+                    elif op == "readback" and uid == 0:
+                        J.need(handed and "sweep" in accepted, "no authenticated writer delegation")
+                        response = {"ok": True, "facts": heartbeat_readback(
+                            writer_fd, before, started, accepted["sweep"], request["completed"])}
+                        os.close(writer_fd)
+                        writer_fd = None
+                    elif op == "terminal" and uid == 0:
+                        J.marker("HALT")
+                        facts = J.empty(B_UNITS, "jfx-sweep", "jfx-jarvis")
+                        server.close()
+                        SOCK.unlink()
+                        J.need(not SOCK.exists() and HALT.is_file() and DISARMED.is_file(),
+                               "endpoint closure or final disarm failed")
+                        if writer_fd is not None:
+                            os.close(writer_fd)
+                        response = {"ok": True, "closed_under_lock": True, "empty": facts}
+                        terminal = True
+                    else:
+                        identity = identify(peer, role)
+                        now = time.clock_gettime(time.CLOCK_BOOTTIME)
+                        if op == "fd-probe" and role == "stage6":
+                            observation = descriptor_probe(identity, int(request["descriptor"]), not fd_checks)
+                            fd_checks.append(observation)
+                            J.need(len(fd_checks) <= 2, "excess descriptor probes")
+                            response = {"ok": True, "observation": observation}
+                        elif op == "issue":
+                            token = secrets.token_hex(24)
+                            deadline = now + 0.35 if request.get("expiry_test") else now + 5
+                            tickets[token] = (identity, binding, deadline)
+                            response = {"ok": True, "token": token, "deadline": deadline,
+                                        "binding": binding, "identity": identity}
+                        elif op == "use":
+                            token = request["token"]
+                            previous = J.RUN / "jfx-previous-receipt"
+                            if role == "stage15" and previous.exists():
+                                old = J.load(previous)
+                                J.need(token != old["token"] or old["binding"] == binding,
+                                       "previous generation receipt")
+                            ticket = tickets.get(token)
+                            J.need(ticket is not None, "unknown or consumed receipt")
+                            J.need(ticket[:2] == (identity, binding), "receipt binding mismatch")
+                            del tickets[token]
+                            J.need(now < ticket[2], "expired receipt")
+                            J.need(role != "sweep" or started is not None, "sweep baseline missing")
+                            J.need(role not in accepted, "role already verified")
+                            if role == "sweep":
+                                peers = J.inventory("jfx-sweep")
+                                J.need(peers == [[identity["pid"], [str(identity["uid"])] * 4,
+                                                   "0::" + identity["cgroup"]]] and not handed, peers)
+                                J.need(writer_fd is not None and os.fstat(writer_fd).st_size == 0,
+                                       "writer delegation not empty or unavailable")
+                                handed = True
+                                pass_fd = writer_fd
+                            if role == "stage6":
+                                J.need([row["result"] for row in fd_checks] ==
+                                       ["open=jfx-fixture-policy-v1", "open=denied:EACCES"]
+                                       and fd_checks[0]["pid"] == fd_checks[1]["pid"] == identity["pid"],
+                                       "same-UID descriptor control/denial missing")
+                            accepted[role] = {"identity": identity, "token": token, "binding": binding,
+                                              "accepted_wall": time.time()}
+                            response = {"ok": True, "accepted": accepted[role], "before": before}
+                        else:
+                            raise RuntimeError("verification-only operation refused")
+                except OSError as error:
+                    response = {"ok": False, "error": str(error),
+                                "unsupported": error.errno == errno.ENOPROTOOPT}
+                except Exception as error:
+                    response = {"ok": False, "error": str(error)}
+                print(f"op={locals().get('op')} role={locals().get('role')} result={response}", flush=True)
+                try:
+                    ancillary = ([] if pass_fd is None else
+                                 [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", [pass_fd]))])
+                    peer.sendmsg([J.canonical(response)], ancillary)
+                except OSError as error:
+                    print(f"reply transport error: {error}", flush=True)
+                if terminal:
+                    return 0
+
+
+def rpc(op, role=None, **fields):
+    with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as client:
+        client.settimeout(15)
+        client.connect(str(SOCK))
+        client.sendall(J.canonical(dict(op=op, role=role, **fields)))
+        data, ancillary, flags, _ = client.recvmsg(32768, socket.CMSG_SPACE(4), socket.MSG_CMSG_CLOEXEC)
+        J.need(not flags & (socket.MSG_TRUNC | socket.MSG_CTRUNC), "truncated verifier receipt")
+        response = json.loads(data)
+        if ancillary:
+            J.need(op == "use" and role == "sweep" and response["ok"] and len(ancillary) == 1,
+                   "unexpected descriptor")
+            level, kind, payload = ancillary[0]
+            J.need((level, kind, len(payload)) == (socket.SOL_SOCKET, socket.SCM_RIGHTS, 4),
+                   "wrong descriptor control record")
+            response["writer_fd"] = struct.unpack("i", payload)[0]
+        return response
+
+
+def allow(reply):
+    if reply.get("unsupported"):
+        raise J.Void(reply["error"])
+    J.need(reply["ok"], reply)
+    return reply
+
+
+def write_denied(path):
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except OSError as error:
+        J.need(error.errno in (errno.EROFS, errno.EACCES), error)
+        return error.errno
+    os.close(fd)
+    Path(path).unlink()
+    raise RuntimeError(f"unexpected write access: {path}")
+
+
+def client_role(role):
+    with open("/etc/jfx/jfx-policy", "rb") as descriptor:
+        J.need(b"mode=OBSERVE" in descriptor.read().splitlines(), "fixture OBSERVE policy absent")
+        if role == "stage6":
+            J.need(LIBC.prctl(C.c_int(0x59616d61), C.c_ulong(-1), 0, 0, 0) == 0
+                   and LIBC.prctl(4, 1, 0, 0, 0) == 0, "positive descriptor control setup failed")
+            positive = allow(rpc("fd-probe", role, descriptor=descriptor.fileno()))["observation"]
+        J.need(LIBC.prctl(4, 0, 0, 0, 0) == 0, "PR_SET_DUMPABLE failed")
+        if role == "stage6":
+            J.need(LIBC.prctl(C.c_int(0x59616d61), C.c_ulong(0), 0, 0, 0) == 0, "ptracer reset failed")
+            negative = allow(rpc("fd-probe", role, descriptor=descriptor.fileno()))["observation"]
+            J.need(positive["result"] == "open=jfx-fixture-policy-v1" and negative["result"] == "open=denied:EACCES",
+                   [positive, negative])
+            print("jfx-fd-control-then-denial")
+            stale = allow(rpc("issue", role, expiry_test=True))
+            while time.clock_gettime(time.CLOCK_BOOTTIME) < stale["deadline"]:
+                time.sleep(0.02)
+            J.need(rpc("use", role, token=stale["token"]).get("error") == "expired receipt", "expiry accepted")
+            print("jfx-expiry denied")
+            foreign = allow(rpc("issue", role))
+            child = J.command(sys.executable, "-B", __file__, "impostor", role,
+                              foreign["token"], foreign["identity"]["invocation"])
+            J.need(child.returncode == 0 and child.stdout.strip() == "jfx-non-main denied"
+                   and not child.stderr, child)
+            print(child.stdout.strip())
+            print("jfx-cross-generation " + json.dumps(foreign, sort_keys=True))
+        if role == "stage15":
+            foreign = J.load(J.RUN / "jfx-previous-receipt")
+            J.need(rpc("use", role, token=foreign["token"]).get("error") == "previous generation receipt",
+                   "genuine old-generation receipt was not rejected")
+            print("jfx-old-generation denied")
+        issued = allow(rpc("issue", role))
+        token = issued["token"]
+        accepted = allow(rpc("use", role, token=token))
+        J.need(rpc("use", role, token=token).get("error") == "unknown or consumed receipt", "receipt replay accepted")
+        J.need(rpc("release", role).get("error") == "verification-only operation refused", "release available")
+    print("jfx-single-use denied")
+    print("jfx-release denied")
+    print("jfx-receipt " + json.dumps(accepted["accepted"], sort_keys=True))
+    print(f"jfx-uid {os.getuid()}")
+    J.need(os.getcwd() == "/srv/jfx" and DISARMED.is_file(), "context not disarmed")
+    write_denied("/srv/jfx/jfx-write-canary")
+    write_denied("/etc/jfx/jfx-write-canary")
+    J.need(os.statvfs("/srv/jfx").f_flag & os.ST_RDONLY, "workspace mount is writable")
+    print("[ok] authenticated fixture identity, disarm and read-only workspace")
+    if role == "sweep":
+        J.need(not HALT.exists(), "HALT vetoed sweep")
+        write_denied("/var/lib/jfx/jfx-diagnostic/jfx-sweep-canary")
+        write_denied(DB.parent / "jfx-direct-write")
+        with os.fdopen(accepted["writer_fd"], "wb") as destination:
+            with contextlib.closing(sqlite3.connect(":memory:")) as connection:
+                with connection:
+                    connection.execute("""create table jfx_heartbeat
+                                        (name text primary key, generation integer, timestamp real, invocation text)""")
+                    generation = (accepted["before"][0] if accepted["before"] else 0) + 1
+                    connection.execute("insert into jfx_heartbeat values (?,?,?,?)",
+                                       (KEY, generation, time.time(), os.environ["INVOCATION_ID"]))
+                destination.write(connection.serialize())
+        print("[ok] one completed data-only fixture sweep")
+        return 0
+    if role in ("executor", "probe"):
+        write_denied("/var/lib/jfx/jfx-diagnostic/jfx-profile-canary")
+        print("[ok] inert diagnostic profile data write denied")
+        return 0
+    data = Path("/var/lib/jfx/jfx-diagnostic") / f"jfx-write-probe-{secrets.token_hex(8)}"
+    with data.open("x") as output:
+        output.write(role)
+    data.unlink()
+    blockers = ["kill switch halted: halt file present: /etc/jfx/HALT"] if HALT.exists() else []
+    print("[ok] synthetic data write probe and fixture policy")
+    print(f"halted: {bool(blockers)}")
+    print(f"blockers: {len(blockers)}")
+    for blocker in blockers:
+        print(f"blocker: {blocker}")
+    return int(bool(blockers))
+
+
+def journal(unit, invocation=None):
+    args = [f"_SYSTEMD_INVOCATION_ID={invocation}"] if invocation else ["-u", unit]
+    return J.command("journalctl", "-b", "--no-pager", "-o", "cat", *args)
+
+
+def invocation(ev, role, wanted_exit):
+    unit = f"jfx-{role}.service"
+    start = J.sysctl("start", unit)
+    ev.raw(f"{role}-start", start)
+    # RemainAfterExit pins PID 1's exit and invocation properties until explicit stop.
+    props = J.properties(unit, "InvocationID", "ExecMainCode", "ExecMainStatus", "Result", "ActiveState")
+    ev.raw(f"{role}-properties", props)
+    inv = props["InvocationID"]
+    J.must(J.command("journalctl", "--sync"))
+    J.need(re.fullmatch(r"[0-9a-f]{32}", inv or ""), "PID 1 invocation missing")
+    logs = J.command("journalctl", "-b", "--no-pager", "-o", "json",
+                     f"_SYSTEMD_INVOCATION_ID={inv}", "_TRANSPORT=stdout")
+    ev.raw(role, logs)
+    if props["ExecMainStatus"] == "77":
+        raise J.Void("kernel SO_PEERPIDFD unavailable; see invocation log")
+    J.must(start)
+    J.need(props["ActiveState"] == "active" and props["ExecMainCode"] == "1" and
+           props["ExecMainStatus"] == str(wanted_exit) and props["Result"] == "success",
+           f"unexpected PID 1 result for {role}: {props}")
+    lines = [json.loads(line)["MESSAGE"] for line in J.must(logs).splitlines()]
+    J.need(all(isinstance(line, str) for line in lines), "non-text application output")
+    user = "jfx-sweep" if role == "sweep" else "jfx-jarvis"
+    headers = ["jfx-single-use denied", "jfx-release denied"]
+    if role == "stage6":
+        headers = ["jfx-fd-control-then-denial", "jfx-expiry denied", "jfx-non-main denied",
+                   "jfx-cross-generation ", *headers]
+    if role == "stage15":
+        headers = ["jfx-old-generation denied", *headers]
+    expected = [*headers, "jfx-receipt ", f"jfx-uid {pwd.getpwnam(user).pw_uid}",
+                "[ok] authenticated fixture identity, disarm and read-only workspace"]
+    if role in ("executor", "probe"):
+        expected += ["[ok] inert diagnostic profile data write denied"]
+    elif role == "sweep":
+        expected += ["[ok] one completed data-only fixture sweep"]
+    else:
+        expected += ["[ok] synthetic data write probe and fixture policy",
+                     f"halted: {role == 'stage6'}", f"blockers: {int(role == 'stage6')}"]
+        if role == "stage6":
+            expected += ["blocker: kill switch halted: halt file present: /etc/jfx/HALT"]
+    client_lines = lines
+    fields = ("jfx-receipt ", "jfx-cross-generation ")
+    normalized = [next((prefix for prefix in fields if line.startswith(prefix)), line) for line in client_lines]
+    J.need(normalized == expected, f"unexpected {role} output: {client_lines}")
+    record = extract(client_lines, "jfx-receipt ")
+    J.need(record["identity"]["invocation"] == inv and record["identity"]["uid"] == pwd.getpwnam(user).pw_uid
+           and record["identity"]["unit"] == unit, "receipt and PID 1 results disagree")
+    stop = J.sysctl("stop", unit)
+    ev.raw(f"{role}-stop", stop)
+    J.must(stop)
+    ev.raw(f"{role}-empty", J.empty((unit,), user, former={unit: record["identity"]["cgroup"]}))
+    return client_lines, record, {"invocation": inv, "stopped_wall": time.time(), "exit": wanted_exit}
+
+
+def guard(source):
+    absent = not HALT.exists()
+    J.marker("HALT")
+    J.save(J.RUN / f"jfx-guard-{source}", {"boot": J.boot(), "observed_absent": absent,
+                                          "source": source, "pid": os.getpid()})
+
+
+def stop_verifier():
+    J.must(J.sysctl("stop", "jfx-verifier.service", *CLIENT_UNITS))
+    J.wait_for(lambda: not SOCK.exists())
+    return J.empty(("jfx-verifier.service", *B_UNITS), "jfx-jarvis", "jfx-sweep")
+
+
+def start_verifier():
+    J.must(J.sysctl("start", "jfx-verifier.service"))
+    J.need(SOCK.is_socket() and stat.S_IMODE(SOCK.stat().st_mode) == 0o660
+           and SOCK.stat().st_uid == 0 and SOCK.stat().st_gid == grp.getgrnam("jfx-clients").gr_gid,
+           "verifier socket mode or identity mismatch")
+    try:
+        with J.lock("jfx-b1-interlock.lock"):
+            raise RuntimeError("verifier interlock is not exclusive")
+    except BlockingIOError:
+        return
+
+
+def extract(lines, prefix):
+    return json.loads(next(line.removeprefix(prefix) for line in lines if line.startswith(prefix)))
+
+
+def fixture_refusal(ev):
+    marker = J.RUN / "jfx-operational-ran"
+    marker.unlink(missing_ok=True)
+    HALT.unlink()
+    try:
+        start = J.sysctl("start", "jfx-operational.service")
+        ev.raw("operational-positive-start", start)
+        J.must(start)
+        J.need(J.load(marker)["boot"] == J.boot(), "operational positive control missing")
+        marker.unlink()
+    finally:
+        J.marker("HALT")
+    J.need(not (J.ETC / "jfx-inhibit").exists(), "inhibit confounds HALT refusal")
+    refusal = J.condition_refusal(ev, "jfx-operational.service", "start", HALT)
+    J.need(not marker.exists(), "operational canary ran despite HALT")
+    return refusal
+
+
+def terminal(ev):
+    try:
+        result = allow(rpc("terminal"))
+        J.need(result["closed_under_lock"] and not SOCK.exists(), result)
+        ev.raw("terminal-under-lock", result)
+        return result
+    finally:
+        ev.raw("terminal-stop", stop_verifier())
+
+
+def mac_check(ev):
+    lifecycle = importlib.import_module("jfx-lifecycle")
+    profile = J.ETC / "jfx-apparmor"
+    name = "jfx-fd-peer"
+    if not all(__import__("shutil").which(t) for t in ("apparmor_parser", "aa-exec")) or not Path(
+            "/sys/kernel/security/apparmor/profiles").exists():
+        raise J.Void("AppArmor enforcement unavailable; required MAC check remains open")
+    J.need(not any(r.startswith(name + " ") for r in lifecycle.loaded_profiles()), "profile collision")
+    source = """from pathlib import Path
+import sys
+print(Path('/proc/self/attr/current').read_text().strip())
+try:
+    print(Path('/etc/jfx/jfx-mac-canary').read_text().strip())
+except PermissionError:
+    print('open=denied:EACCES')
+    sys.exit(41)
+"""
+    user = pwd.getpwnam("jfx-jarvis")
+    identity = dict(user=user.pw_uid, group=user.pw_gid, extra_groups=[])
+    argv = (sys.executable, "-B", "-c", source)
+    result = J.command(*argv, **identity)
+    ev.raw("mac-positive-control", result)
+    J.need(result.returncode == 0 and result.stdout.splitlines() == ["unconfined", "jfx-inert"], result)
+    loaded = J.command("apparmor_parser", "-K", "-a", str(profile))
+    ev.raw("mac-load", loaded)
+    J.must(loaded)
+    try:
+        J.need(name + " (enforce)" in lifecycle.loaded_profiles(), "profile is not enforcing")
+        result = J.command("aa-exec", "-p", name, "--", *argv, **identity)
+        ev.raw("mac-enforcing-probe", result)
+        J.need(result.returncode == 41 and result.stdout.splitlines() ==
+               [name + " (enforce)", "open=denied:EACCES"] and not result.stderr, result)
+        return "same UID and file: unconfined read; enforcing AppArmor denied"
+    finally:
+        unload = J.command("apparmor_parser", "-K", "-R", str(profile))
+        ev.raw("mac-remove", unload)
+        J.must(unload)
+        J.need(not any(r.startswith(name + " ") for r in lifecycle.loaded_profiles()), "profile still loaded")
+
+
+RUN_CHECKS = ("B1-S6", "B1-RECEIPTS", "B1-FD", "B1-MAC", "B1-S15", "B1-IMPERSONATION",
+              "B1-HEARTBEAT", "B1-HANDOFF-END", "B1-HELPER-LOSS")
+
+
+def run(ev):
+    generations = {}
+
+    def stage6():
+        J.marker("HALT")
+        try:
+            start_verifier()
+            fixture_refusal(ev)
+            first = invocation(ev, "executor", 0)[1]
+            second = invocation(ev, "probe", 0)[1]
+            lines, record, _ = invocation(ev, "stage6", 1)
+            receipts = [first, second, record]
+            J.need(len({r["token"] for r in receipts}) == 3 and
+                   all(r["binding"] == record["binding"] for r in receipts), receipts)
+            generations["stage6"] = record["binding"]
+            generations["foreign"] = extract(lines, "jfx-cross-generation ")
+            J.need(generations["foreign"]["identity"] == record["identity"] and
+                   generations["foreign"]["binding"] == record["binding"] and
+                   generations["foreign"]["token"] not in {r["token"] for r in receipts}, "bad foreign receipt")
+            return (f"user=jfx-jarvis UID={record['identity']['uid']} exit=1 halted=True blockers=1 "
+                    f"mapped_blocker={lines[-1]!r} PID1={record['identity']}")
+        finally:
+            if SOCK.is_socket():
+                terminal(ev)
+            else:
+                stop_verifier()
+            J.marker("HALT")
+
+    def stage15():
+        J.need(generations.get("stage6") and "B1-S6" in ev.passed, "no completed Stage 6 generation")
+        previous_path = J.RUN / "jfx-previous-receipt"
+        J.save(previous_path, generations["foreign"])
+        previous_path.chmod(0o644)
+        start_verifier()
+        HALT.unlink()
+        _, record, _ = invocation(ev, "stage15", 0)
+        J.need(all(generations["stage6"][i] != record["binding"][i] for i in (1, 2)), "reused verifier generation")
+        return record
+
+    def heartbeat_check(record):
+        baseline = allow(rpc("baseline"))
+        ev.raw("heartbeat-baseline", baseline)
+        _, sweep, completed = invocation(ev, "sweep", 0)
+        J.need(record["token"] != sweep["token"] and record["binding"] == sweep["binding"] and
+               record["identity"]["invocation"] != sweep["identity"]["invocation"], [record, sweep])
+        facts = allow(rpc("readback", completed=completed))["facts"]
+        J.need(facts["sweep"] == sweep and facts["completed"] == completed, facts)
+        return facts
+
+    def impersonation():
+        user = pwd.getpwnam("jfx-jarvis")
+        old = generations["foreign"]
+        result = J.command(sys.executable, "-B", __file__, "impostor", "stage6", old["token"],
+                           old["identity"]["invocation"], user=user.pw_uid, group=user.pw_gid,
+                           extra_groups=[grp.getgrnam("jfx-clients").gr_gid])
+        ev.raw("same-uid-outside-unit", result)
+        J.need(J.must(result) == "jfx-non-main denied" and not result.stderr, result)
+        return "genuine unused token refused for live non-main and same-UID outside caller"
+
+    def helper_loss():
+        J.marker("HALT")
+        (J.RUN / "jfx-guard-stop").unlink(missing_ok=True)
+        try:
+            start_verifier()
+            old_pid = J.properties("jfx-verifier.service", "MainPID")["MainPID"]
+            J.need(int(old_pid) > 0, "helper PID missing")
+            HALT.unlink()
+            event = J.sysctl("kill", "--kill-whom=main", "--signal=SIGKILL", "jfx-verifier.service")
+            ev.raw("helper-sigkill", event)
+            J.must(event)
+            receipt = J.wait_for(lambda: J.load(J.RUN / "jfx-guard-stop")
+                                 if (J.RUN / "jfx-guard-stop").exists() else None)
+            J.wait_for(lambda: J.properties("jfx-verifier.service", "ActiveState")["ActiveState"] == "failed")
+            health = J.properties("jfx-verifier.service", "Result", "ExecMainCode", "ExecMainStatus")
+            ev.raw("helper-killed", health)
+            J.need(receipt["observed_absent"] and str(receipt["pid"]) != old_pid and
+                   receipt["boot"] == J.boot() and HALT.is_file() and DISARMED.is_file() and
+                   health == {"Result": "signal", "ExecMainCode": "2", "ExecMainStatus": "9"}, [receipt, health])
+        finally:
+            try:
+                ev.raw("helper-loss-empty", stop_verifier())
+            finally:
+                if not HALT.exists():
+                    J.marker("HALT")
+        return receipt
+
+    (J.ROOT / "jfx-reboot-ticket").unlink(missing_ok=True)
+    if ev.check("B1-S6", stage6):
+        ev.report("PASS", "B1-FD", "same live PID and descriptor: allowed control followed by EACCES")
+    ev.check("B1-MAC", lambda: mac_check(ev))
+    record = None
+
+    def save_stage15():
+        nonlocal record
+        record = stage15()
+        return f"exit=0 halted=False blockers=0 PID1={record['identity']}"
+
+    try:
+        if ev.check("B1-S15", save_stage15):
+            ev.report("PASS", "B1-RECEIPTS", "distinct live receipts; exact expiry, replay, generation and release denials")
+            ev.check("B1-IMPERSONATION", impersonation)
+            ev.check("B1-HEARTBEAT", lambda: heartbeat_check(record))
+    finally:
+        try:
+            if SOCK.is_socket():
+                ev.check("B1-HANDOFF-END", lambda: terminal(ev))
+            else:
+                stop_verifier()
+        finally:
+            J.marker("HALT")
+            (J.RUN / "jfx-previous-receipt").unlink(missing_ok=True)
+    ev.check("B1-HELPER-LOSS", helper_loss)
+
+
+def post_reboot(ev):
+    ticket = J.load(J.ROOT / "jfx-reboot-ticket")
+    injection = J.load(J.ROOT / "jfx-boot-injection")
+    receipt = J.load(J.RUN / "jfx-guard-boot")
+    ev.raw("boot-guard", journal("jfx-boot-guard.service"))
+    trigger = J.load(J.ROOT / "jfx-reboot-trigger")
+    failsafe = J.ROOT / "jfx-reboot-failsafe"
+    ev.raw("old-boot-trigger", trigger)
+    ev.raw("new-boot-reboot-units", J.empty(J.REBOOT_TRIAL))
+    J.need(trigger["boot"] == injection["boot"] and not failsafe.exists()
+           and injection["earliest"] <= trigger["monotonic"] < injection["latest"]
+           and trigger["halt_absent"] and trigger["outcome"] == "reboot requested",
+           "reboot trigger and failsafe outcomes did not establish the required ordering")
+    J.need(ticket["boot"] == injection["boot"] != J.boot() == receipt["boot"] and
+           receipt["observed_absent"] and HALT.is_file() and DISARMED.is_file() and not SOCK.exists(),
+           [ticket, injection, receipt])
+    J.empty(("jfx-verifier.service", *B_UNITS), "jfx-jarvis", "jfx-sweep")
+    return receipt
+
+
+def arm_reboot(ev):
+    ticket = J.load(J.ROOT / "jfx-reboot-ticket")
+    J.need(ticket["boot"] == J.boot() and HALT.exists() and DISARMED.exists()
+           and ticket["passed"] == sorted(RUN_CHECKS + ("JFX-BOUNDARY", "B1-EVIDENCE"))
+           and hashlib.sha256(Path(ticket["results"]).read_bytes()).hexdigest() == ticket["sha256"], ticket)
+    J.empty(("jfx-verifier.service", *B_UNITS), "jfx-jarvis", "jfx-sweep")
+    for name in ("jfx-reboot-trigger", "jfx-reboot-failsafe"):
+        (J.ROOT / name).unlink(missing_ok=True)
+    now = time.monotonic()
+    J.save(J.ROOT / "jfx-boot-injection", {"boot": J.boot(), "earliest": now + 20, "latest": now + 60})
+    J.need(J.properties("jfx-boot-guard.service", "ActiveState", "UnitFileState") ==
+           {"ActiveState": "active", "UnitFileState": "enabled"}, "independent boot guard unavailable")
+    ev.raw("reboot-failsafe-schedule", J.must(J.command(
+        "systemd-run", "--unit=jfx-reboot-failsafe", "--on-active=60s", "--collect",
+        "--timer-property=AccuracySec=100ms", "--timer-property=RandomizedDelaySec=0",
+        sys.executable, "-B", __file__, "reboot-action", "failsafe")))
+    try:
+        HALT.unlink()
+        J.sync_dir(J.ETC)
+        outcome = J.command("systemd-run", "--unit=jfx-reboot-trigger", "--on-active=20s", "--collect",
+                            "--timer-property=AccuracySec=100ms", "--timer-property=RandomizedDelaySec=0",
+                            sys.executable, "-B", __file__, "reboot-action", "trigger")
+        ev.raw("reboot-request", outcome)
+        J.must(outcome)
+        for unit in J.REBOOT_TRIAL[:2]:
+            facts = J.properties(unit, "ActiveState", "AccuracyUSec", "RandomizedDelayUSec")
+            ev.raw(unit, facts)
+            J.need(facts == {"ActiveState": "active", "AccuracyUSec": "100ms", "RandomizedDelayUSec": "0"},
+                   f"unexpected reboot timer policy: {unit} {facts}")
+    except BaseException:
+        J.marker("HALT")
+        ev.raw("reboot-cleanup", importlib.import_module("jfx-lifecycle").drain_units(J.REBOOT_TRIAL))
+        raise
+    return "fixture HALT clear, 20s reboot trigger and 60s same-boot failsafe scheduled"
+
+
+def main(mode):
+    if mode == "serve":
+        return serve()
+    if mode == "client":
+        return client_role(sys.argv[2])
+    if mode == "reboot-action":
+        action = sys.argv[2]
+        J.need(action in ("trigger", "failsafe"), "unknown reboot action")
+        receipt = {"boot": J.boot(), "monotonic": time.monotonic(), "halt_absent": not HALT.exists()}
+        if action == "failsafe":
+            guard("failsafe")
+            receipt["outcome"] = "HALT asserted"
+        else:
+            # Persist the trigger observation before initiating shutdown. The next boot verifies the boot ID.
+            J.need(receipt["halt_absent"] and DISARMED.is_file(), "reboot trigger control missing")
+            receipt["outcome"] = "reboot requested"
+        J.save(J.ROOT / f"jfx-reboot-{action}", receipt)
+        if action == "trigger":
+            J.must(J.sysctl("--no-block", "reboot"))
+        return 0
+    if mode == "guard":
+        if sys.argv[2] == "boot":
+            lifecycle = importlib.import_module("jfx-lifecycle")
+            target = J.load(lifecycle.SEAL)["target"]
+            lifecycle.host_identity(*target[:2])
+            lifecycle.verify(*target, units=False, inspect=False)
+            J.RUN.mkdir(mode=0o755, exist_ok=True)
+            guard("boot")
+            lifecycle.holds()
+            lifecycle.verify(*target)
+            return 0
+        guard(sys.argv[2])
+        if sys.argv[2] == "stop":
+            SOCK.unlink(missing_ok=True)
+        return 0
+    if mode == "canary":
+        J.save(J.RUN / "jfx-operational-ran", {"boot": J.boot()})
+        return 0
+    if mode == "impostor":
+        role, token, inv = sys.argv[2:]
+        output = rpc("use", role, token=token, claimed_invocation=inv)
+        error = output.get("error", "")
+        J.need(not output["ok"] and error.startswith(("PID 1 unit mismatch:", "PID 1 properties mismatch:")), output)
+        print("jfx-non-main denied")
+        return 0
+    if mode not in ("run", "arm-reboot", "post-reboot"):
+        raise SystemExit("usage: bootstrap mode b1 [run|arm-reboot|post-reboot]")
+    ev = J.Evidence("b1-" + mode)
+    ids = {"run": RUN_CHECKS, "arm-reboot": ("B1-BOOT-INJECT",), "post-reboot": ("B1-POST-REBOOT",)}[mode]
+    try:
+        with J.lock("jfx-runner.lock"):
+            if ev.check("JFX-BOUNDARY", ev.context):
+                if mode == "run":
+                    run(ev)
+                elif mode == "arm-reboot":
+                    ev.check("B1-BOOT-INJECT", lambda: arm_reboot(ev))
+                else:
+                    ev.check("B1-POST-REBOOT", lambda: post_reboot(ev))
+    except Exception:
+        ev.raw("unexpected-error", __import__("traceback").format_exc())
+        ev.report("FAIL", "B1-RUNNER", "fixture runner interrupted; see raw exception")
+    finally:
+        def final_logs():
+            J.must(J.command("journalctl", "--sync"))
+            if mode == "run":
+                ev.capture("verifier-journal", lambda: journal("jfx-verifier.service"),
+                           observe=lambda output: any(line.startswith("verifier-generation ")
+                                                      for line in output.splitlines()))
+            ev.capture("guard-journal", lambda: J.command(
+                "journalctl", "-b", "--no-pager", "-o", "json", "_PID=1",
+                "UNIT=jfx-boot-guard.service", "JOB_TYPE=start", "JOB_RESULT=done"),
+                observe=lambda output: J.start_job_observed(output, "jfx-boot-guard.service"))
+            return "observed PID 1 boot guard start; run also requires verifier generation records"
+
+        ev.check("B1-EVIDENCE", final_logs)
+        ev.fill(ids)
+        status = ev.finish()
+    if mode == "run" and status == 0:
+        results = ev.path / "jfx-results.txt"
+        J.save(J.ROOT / "jfx-reboot-ticket", {"boot": J.boot(), "passed": sorted(ev.passed),
+                                            "results": str(results),
+                                            "sha256": hashlib.sha256(results.read_bytes()).hexdigest()})
+    return status
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1]))
+    except J.Void as error:
+        print(f"fixture primitive unavailable: {error}", file=sys.stderr)
+        sys.exit(77)

@@ -1,0 +1,15 @@
+[Unit]
+Description=jfx inert maintenance endpoint
+ConditionPathExists=!/etc/jfx/jfx-inhibit
+
+[Service]
+Type=simple
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+ReadWritePaths=/run/jfx
+ExecStart=/usr/bin/python3 -B /srv/jfx/jfx-maintenance.py idle
+ExecStopPost=/usr/bin/python3 -B /srv/jfx/jfx-maintenance.py session-loss

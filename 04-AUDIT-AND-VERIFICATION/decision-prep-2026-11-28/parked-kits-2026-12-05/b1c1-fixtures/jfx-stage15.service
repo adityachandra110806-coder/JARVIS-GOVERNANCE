@@ -1,0 +1,22 @@
+[Unit]
+Description=jfx stage15
+BindsTo=jfx-verifier.service
+After=jfx-verifier.service
+ConditionPathExists=!/etc/jfx/jfx-inhibit
+ConditionPathExists=!/etc/jfx/HALT
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+UMask=0077
+WorkingDirectory=/srv/jfx
+TimeoutStartSec=20
+User=jfx-jarvis
+ExecStart=/usr/bin/python3 -B /srv/jfx/jfx-verifier client stage15
+ReadWritePaths=/var/lib/jfx/jfx-diagnostic

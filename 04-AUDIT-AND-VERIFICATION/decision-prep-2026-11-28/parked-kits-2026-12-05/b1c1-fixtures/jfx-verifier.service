@@ -1,0 +1,16 @@
+[Unit]
+ConditionPathExists=!/etc/jfx/jfx-inhibit
+Description=jfx root verification-only interlock
+After=jfx-boot-guard.service
+Requires=jfx-boot-guard.service
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/bin/python3 -B /srv/jfx/jfx-verifier serve
+ExecStopPost=/usr/bin/python3 -B /srv/jfx/jfx-verifier guard stop
+KillMode=control-group
+Restart=no
+TimeoutStartSec=15
+TimeoutStopSec=10
+UMask=0077
