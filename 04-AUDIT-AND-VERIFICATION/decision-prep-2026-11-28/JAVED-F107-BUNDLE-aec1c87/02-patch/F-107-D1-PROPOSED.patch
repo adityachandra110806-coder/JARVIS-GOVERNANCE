@@ -1,0 +1,424 @@
+diff --git a/core/audit_log.py b/core/audit_log.py
+index 47c1c4d..d44ec00 100644
+--- a/core/audit_log.py
++++ b/core/audit_log.py
+@@ -39,6 +39,7 @@ from __future__ import annotations
+ 
+ import hashlib
+ import json
++import math
+ import os
+ import sqlite3
+ import threading
+@@ -94,6 +95,16 @@ class ActionStatus(str, Enum):
+     DENIED = "denied"
+ 
+ 
++class AuditWriteError(RuntimeError):
++    """A failed write requires admission hold and independent reconciliation."""
++
++    def __init__(self, stage: str, outcome: str, detail: str):
++        self.stage = stage
++        self.outcome = outcome  # rolled_back, uncertain, or commit_ambiguous
++        self.admission_hold = True
++        super().__init__(f"audit {stage} failed ({outcome}); admission hold: {detail}")
++
++
+ @dataclass(frozen=True)
+ class Reconstruction:
+     correlation_id: str
+@@ -295,6 +306,44 @@ class AuditLog:
+             checkpoint.flush()
+             os.fsync(checkpoint.fileno())
+ 
++    def _require_terminated_checkpoint_tail(self) -> int:
++        """Refuse an unterminated witness; return preappend length for diagnosis."""
++        try:
++            with open(self.checkpoint_path, "rb") as checkpoint:
++                checkpoint.seek(0, os.SEEK_END)
++                length = checkpoint.tell()
++                if length:
++                    checkpoint.seek(-1, os.SEEK_END)
++                    if checkpoint.read(1) != b"\n":
++                        raise AuditWriteError(
++                            "witness-tail", "uncertain", "unterminated checkpoint tail"
++                        )
++                return length
++        except FileNotFoundError:
++            return 0
++
++    @staticmethod
++    def _validate_append_fields(f: Dict[str, Any]) -> None:
++        for name in ("correlation_id", "phase", "actor", "payload_json"):
++            value = f[name]
++            if type(value) is not str:
++                raise TypeError(f"audit {name} must be str")
++            value.encode("utf-8")
++        for name in ("tool", "decision", "reason"):
++            value = f.get(name)
++            if value is not None:
++                if type(value) is not str:
++                    raise TypeError(f"audit {name} must be str or None")
++                value.encode("utf-8")
++        tier = f.get("risk_tier")
++        if tier is not None and (
++            type(tier) is not int or not -(1 << 63) <= tier < (1 << 63)
++        ):
++            raise TypeError("audit risk_tier must be a signed 64-bit int or None")
++        stamp = f["recorded_at"]
++        if type(stamp) is not float or not math.isfinite(stamp):
++            raise TypeError("audit recorded_at must be a finite float")
++
+     @staticmethod
+     def _checkpoint_orphans(
+         db_rows: list[tuple[int, str]], checkpoints: list[Dict[str, Any]],
+@@ -384,7 +433,7 @@ class AuditLog:
+             lock_file.close()
+ 
+     def _append(self, **f: Any) -> str:
+-        """Durably checkpoint a row before committing it to SQLite.
++        """Prepare the DB row, witness it, then commit under the writer lock.
+ 
+         The cross-process checkpoint lock serializes the tip read, checkpoint,
+         and DB commit.  If execution stops after fsync but before COMMIT, the
+@@ -394,8 +443,11 @@ class AuditLog:
+         with self._append_lock, self._checkpoint_lock():
+             conn = self._conn()
+             f.setdefault("recorded_at", time.time())
++            self._validate_append_fields(f)
+             canon = self._canonical(f)
+ 
++            preappend_size = self._require_terminated_checkpoint_tail()
++
+             try:
+                 checkpoints = self._read_checkpoints()
+             except FileNotFoundError:
+@@ -418,8 +470,6 @@ class AuditLog:
+             prev = db_rows[-1][1] if db_rows else GENESIS
+             row_hash = self._hash(prev, canon)
+             seq = checkpoint_count + 1
+-            self._append_checkpoint(seq, row_hash, f["recorded_at"])
+-
+             for attempt in range(6):
+                 try:
+                     conn.execute("BEGIN IMMEDIATE")
+@@ -443,13 +493,45 @@ class AuditLog:
+                         "ON CONFLICT(id) DO UPDATE SET rows=excluded.rows, tip=excluded.tip",
+                         (n, row_hash),
+                     )
+-                    conn.execute("COMMIT")
+-                except Exception:
++                    stored = conn.execute(
++                        "SELECT correlation_id, phase, actor, tool, payload_json, "
++                        "decision, reason, risk_tier, recorded_at, prev_hash, row_hash "
++                        "FROM audit_log WHERE seq = ?", (seq,)
++                    ).fetchone()
++                    if stored is None or stored[9] != prev or stored[10] != row_hash or self._hash(
++                        prev, self._canonical(dict(zip(
++                            ("correlation_id", "phase", "actor", "tool", "payload_json",
++                             "decision", "reason", "risk_tier", "recorded_at"),
++                            stored[:9],
++                        )))
++                    ) != row_hash:
++                        raise AuditWriteError(
++                            "stored-value", "rolled_back", "inserted row differs from witness hash"
++                        )
++                    try:
++                        self._append_checkpoint(seq, row_hash, f["recorded_at"])
++                    except Exception as exc:
++                        raise AuditWriteError(
++                            "witness-publication", "uncertain",
++                            f"preappend bytes={preappend_size}; witness bytes preserved; "
++                            f"{type(exc).__name__}: {exc}"
++                        ) from exc
++                except BaseException as exc:
+                     try:
+                         conn.execute("ROLLBACK")
+-                    except sqlite3.Error:
+-                        pass
++                    except sqlite3.Error as rollback_exc:
++                        raise AuditWriteError(
++                            "rollback", "uncertain",
++                            f"rollback failed after {type(exc).__name__}: {rollback_exc}"
++                        ) from exc
+                     raise
++                try:
++                    conn.execute("COMMIT")
++                except Exception as exc:
++                    raise AuditWriteError(
++                        "commit", "commit_ambiguous",
++                        f"witness bytes preserved; {type(exc).__name__}: {exc}"
++                    ) from exc
+                 return row_hash
+             raise sqlite3.OperationalError("audit log busy; refusing to proceed unlogged")
+ 
+diff --git a/tests/test_f107_writer_order.py b/tests/test_f107_writer_order.py
+new file mode 100644
+index 0000000..d097693 100644
+--- /dev/null
++++ b/tests/test_f107_writer_order.py
+@@ -0,0 +1,264 @@
++"""F-107 D1 proposal tests; run only against a disposable HEAD extract."""
++import json
++import os
++import sqlite3
++import subprocess
++import sys
++
++import pytest
++
++from core.audit_log import AuditLog, AuditWriteError, GENESIS
++
++
++def make_log(tmp_path):
++    return AuditLog(str(tmp_path / "audit.db"))
++
++
++def rows(log):
++    return log.conn.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]
++
++
++def witness(log):
++    try:
++        return open(log.checkpoint_path, "rb").read()
++    except FileNotFoundError:
++        return b""
++
++
++def checkpoint_bytes(log):
++    fields = log._checkpoint_fields(1, "a" * 64, 1.0)
++    entry = {**fields, "checkpoint_prev_hash": GENESIS,
++             "checkpoint_hash": log._hash(GENESIS, fields)}
++    return (json.dumps(entry, sort_keys=True, separators=(",", ":")) + "\n").encode()
++
++
++@pytest.mark.parametrize("state", ["S0", "S1", "S2", "S3"])
++def test_witness_fault_states(tmp_path, monkeypatch, state):
++    log = make_log(tmp_path)
++    encoded = checkpoint_bytes(log)
++    residue = {"S0": b"", "S1": encoded, "S2": encoded[:10],
++               "S3": encoded[:-1]}[state]
++
++    def fail(*args):
++        with open(log.checkpoint_path, "ab") as output:
++            output.write(residue)
++            output.flush()
++            os.fsync(output.fileno())
++        raise OSError("injected witness fault")
++
++    monkeypatch.setattr(log, "_append_checkpoint", fail)
++    with pytest.raises(AuditWriteError) as fault:
++        log.record_intent("first", "agent", "tool", {})
++    assert fault.value.stage == "witness-publication"
++    assert fault.value.outcome == "uncertain"
++    assert rows(log) == 0
++    assert log.conn.execute("SELECT COUNT(*) FROM chain_head").fetchone()[0] == 0
++    assert witness(log) == residue
++    verdict = log.verify_chain()
++    if state == "S0":
++        assert verdict["intact"]
++    elif state == "S2":
++        assert "checkpoint corrupt" in verdict["reason"]
++    else:
++        assert "uncommitted checkpoint" in verdict["reason"]
++    monkeypatch.undo()
++    if state in ("S2", "S3"):
++        with pytest.raises((ValueError, AuditWriteError)):
++            log.record_intent("next", "agent", "tool", {})
++        assert witness(log) == residue
++    else:
++        log.record_intent("next", "agent", "tool", {})
++        assert log.verify_chain()["intact"]
++
++
++def test_seeded_unterminated_tail_refused_before_write(tmp_path):
++    log = make_log(tmp_path)
++    original = checkpoint_bytes(log)[:-1]
++    with open(log.checkpoint_path, "wb") as output:
++        output.write(original)
++    with pytest.raises(AuditWriteError, match="unterminated") as fault:
++        log.record_intent("next", "agent", "tool", {})
++    assert fault.value.stage == "witness-tail"
++    assert rows(log) == 0 and witness(log) == original
++
++
++def test_fsync_failure_preserves_complete_visible_line(tmp_path, monkeypatch):
++    log = make_log(tmp_path)
++    def fail_fsync(fd):
++        raise OSError("injected fsync failure")
++    monkeypatch.setattr("core.audit_log.os.fsync", fail_fsync)
++    with pytest.raises(AuditWriteError) as fault:
++        log.record_intent("first", "agent", "tool", {})
++    assert fault.value.stage == "witness-publication"
++    assert rows(log) == 0 and witness(log).endswith(b"\n")
++    assert "uncommitted checkpoint" in log.verify_chain()["reason"]
++
++
++class ConnectionProxy:
++    def __init__(self, conn, mode):
++        self.conn, self.mode = conn, mode
++
++    def execute(self, sql, *args):
++        if sql == "BEGIN IMMEDIATE" and self.mode == "busy":
++            raise sqlite3.OperationalError("database is locked")
++        if sql == "ROLLBACK" and self.mode == "rollback":
++            raise sqlite3.OperationalError("injected rollback failure")
++        if sql.startswith("INSERT INTO audit_log") and self.mode == "insert_failure":
++            raise sqlite3.IntegrityError("injected constraint failure")
++        if sql == "COMMIT" and self.mode == "rollback_commit":
++            self.conn.execute("ROLLBACK")
++            raise sqlite3.OperationalError("commit failed before durability")
++        if sql == "COMMIT" and self.mode == "commit_then_error":
++            self.conn.execute("COMMIT")
++            raise sqlite3.OperationalError("commit returned error after durability")
++        return self.conn.execute(sql, *args)
++
++
++def test_two_consecutive_busy_failures_leave_no_witness(tmp_path, monkeypatch):
++    log = make_log(tmp_path)
++    real = log.conn
++    monkeypatch.setattr("core.audit_log.time.sleep", lambda _: None)
++    log._local.conn = ConnectionProxy(real, "busy")
++    for _ in range(2):
++        with pytest.raises(sqlite3.OperationalError, match="audit log busy"):
++            log.record_intent("busy", "agent", "tool", {})
++        assert rows(log) == 0 and witness(log) == b""
++    log._local.conn = real
++    log.record_intent("good", "agent", "tool", {})
++    assert log.verify_chain()["intact"]
++
++
++def test_two_busy_failures_after_existing_checkpoint(tmp_path, monkeypatch):
++    log = make_log(tmp_path)
++    existing = checkpoint_bytes(log)
++    with open(log.checkpoint_path, "wb") as output:
++        output.write(existing)
++    real = log.conn
++    monkeypatch.setattr("core.audit_log.time.sleep", lambda _: None)
++    log._local.conn = ConnectionProxy(real, "busy")
++    for _ in range(2):
++        with pytest.raises(sqlite3.OperationalError, match="audit log busy"):
++            log.record_intent("busy", "agent", "tool", {})
++        assert rows(log) == 0 and witness(log) == existing
++        assert "uncommitted checkpoint" in log.verify_chain()["reason"]
++    log._local.conn = real
++
++
++def test_insert_failure_before_publication(tmp_path):
++    log = make_log(tmp_path)
++    real = log.conn
++    log._local.conn = ConnectionProxy(real, "insert_failure")
++    with pytest.raises(sqlite3.IntegrityError):
++        log.record_intent("bad", "agent", "tool", {})
++    log._local.conn = real
++    assert rows(log) == 0 and witness(log) == b""
++    log.record_intent("good", "agent", "tool", {})
++    assert log.verify_chain()["intact"]
++
++
++def test_rollback_failure_reports_uncertainty(tmp_path):
++    log = make_log(tmp_path)
++    real = log.conn
++    log._local.conn = ConnectionProxy(real, "rollback")
++    log._append_checkpoint = lambda *args: (_ for _ in ()).throw(OSError("publish"))
++    with pytest.raises(AuditWriteError) as fault:
++        log.record_intent("bad", "agent", "tool", {})
++    assert fault.value.stage == "rollback" and fault.value.outcome == "uncertain"
++    assert witness(log) == b""
++    real.execute("ROLLBACK")
++    log._local.conn = real
++
++
++@pytest.mark.parametrize("mode,committed", [("rollback_commit", False),
++                                           ("commit_then_error", True)])
++def test_both_commit_outcomes(tmp_path, mode, committed):
++    log = make_log(tmp_path)
++    real = log.conn
++    log._local.conn = ConnectionProxy(real, mode)
++    with pytest.raises(AuditWriteError) as fault:
++        log.record_intent("first", "agent", "tool", {})
++    assert fault.value.stage == "commit" and fault.value.outcome == "commit_ambiguous"
++    log._local.conn = real
++    log.close()
++    reopened = make_log(tmp_path)
++    assert bool(rows(reopened)) is committed
++    assert witness(reopened).endswith(b"\n")
++    verdict = reopened.verify_chain()
++    assert verdict["intact"] is committed
++    if not committed:
++        assert "uncommitted checkpoint" in verdict["reason"]
++        reopened.record_intent("second", "agent", "tool", {})
++        assert reopened.verify_chain()["intact"]
++
++
++@pytest.mark.parametrize("field,value", [
++    ("actor", 7), ("actor", True), ("correlation_id", 7),
++    ("phase", 7), ("tool", 7), ("payload_json", 7),
++    ("decision", 7), ("reason", 7), ("risk_tier", True),
++    ("risk_tier", 1.0), ("risk_tier", "2"),
++    ("risk_tier", 1 << 63), ("recorded_at", 5),
++    ("recorded_at", float("nan")), ("recorded_at", float("inf")),
++    ("actor", "\ud800"),
++])
++def test_v1_coercion_table(tmp_path, field, value):
++    log = make_log(tmp_path)
++    fields = dict(correlation_id="c", phase="intent", actor="agent", tool="tool",
++                  payload_json="{}", recorded_at=1.0)
++    fields[field] = value
++    with pytest.raises((TypeError, UnicodeError)):
++        log._append(**fields)
++    assert rows(log) == 0 and witness(log) == b""
++
++
++def test_v2_detects_stored_value_change_before_witness(tmp_path, monkeypatch):
++    log = make_log(tmp_path)
++    monkeypatch.setattr(log, "_validate_append_fields", lambda f: None)
++    with pytest.raises(AuditWriteError) as fault:
++        log._append(correlation_id="c", phase="intent", actor=7,
++                    payload_json="{}", recorded_at=1.0)
++    assert fault.value.stage == "stored-value"
++    assert rows(log) == 0 and witness(log) == b""
++
++
++def test_v2_detects_stored_hash_change_before_witness(tmp_path):
++    log = make_log(tmp_path)
++    log.conn.execute(
++        "CREATE TRIGGER alter_hash AFTER INSERT ON audit_log "
++        "BEGIN UPDATE audit_log SET row_hash = 'bad' WHERE seq = NEW.seq; END"
++    )
++    with pytest.raises(AuditWriteError) as fault:
++        log.record_intent("c", "agent", "tool", {})
++    assert fault.value.stage == "stored-value"
++    assert rows(log) == 0 and witness(log) == b""
++
++
++def test_positive_chain(tmp_path):
++    log = make_log(tmp_path)
++    log.record_intent("c", "agent", "tool", {"a": 1})
++    log.record_authorization("c", "allow", "ok", risk_tier=2)
++    log.record_approval("c", "approve", "ok")
++    log.record_outcome("c", result={"ok": True})
++    assert rows(log) == 4 and log.verify_chain()["intact"]
++
++
++def test_post_crash_inspection(tmp_path):
++    script = """
++import os, sys
++from core.audit_log import AuditLog
++log = AuditLog(sys.argv[1])
++original = log._append_checkpoint
++def crash(*args):
++    original(*args)
++    os._exit(73)
++log._append_checkpoint = crash
++log.record_intent('crash', 'agent', 'tool', {})
++"""
++    db = str(tmp_path / "audit.db")
++    result = subprocess.run([sys.executable, "-c", script, db],
++                            cwd=os.getcwd(), check=False)
++    assert result.returncode == 73
++    log = AuditLog(db)
++    assert rows(log) == 0
++    assert "uncommitted checkpoint" in log.verify_chain()["reason"]
++    log.record_intent("recovered", "agent", "tool", {})
++    assert log.verify_chain()["intact"]

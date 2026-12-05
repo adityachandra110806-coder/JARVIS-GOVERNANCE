@@ -1,0 +1,144 @@
+........................................................................ [  3%]
+..............F..randomized temp-name polling race wins: 24/25, fail-closed rejections: 1/25
+....................................................... [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 24%]
+...............F...............................................F........ [ 27%]
+........................................................................ [ 30%]
+sssss.F........................................xxxxxxxxxxxxxxxxxxxxx.... [ 34%]
+.ss...s...................................................x............. [ 37%]
+.....................................sssssssssssssssssssssssssssssssssss [ 41%]
+sssssssssss.........x................................................... [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+............................ss.s...sss..ss.............................. [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 82%]
+.......................................................................s [ 85%]
+..........................................................ssssssssss.ss. [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+...............................................s.......................F [ 99%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+__________ test_temp_descriptor_hardlink_check_rejects_and_cleans_up ___________
+
+self = <contextlib._GeneratorContextManager object at 0x78850e7ce540>
+typ = None, value = None, traceback = None
+
+    def __exit__(self, typ, value, traceback):
+        if typ is None:
+            try:
+>               next(self.gen)
+E               AttributeError: 'UnexpectedMultipleLinks' object has no attribute 'st_size'
+
+/usr/lib/python3.12/contextlib.py:144: AttributeError
+______________ test_a5_slow_body_has_a_total_server_side_deadline ______________
+
+    def test_a5_slow_body_has_a_total_server_side_deadline():
+        with running_server() as env:
+            client, record = connect(env, "a5", [("Content-Length", "65536")], b"x")
+            assert record.entered.wait(1)
+            # More than one successful read must not restart the one-second budget.
+            for _ in range(3):
+                time.sleep(0.2)
+                client.sendall(b"x")
+            receive(client, record)
+>           assert 1.0 <= record.sent - record.started <= 1.2
+E           AssertionError: assert (8689.36536064 - 8685.719515468) <= 1.2
+E            +  where 8689.36536064 = Observation(fault='', disconnect=False, started=8685.719515468, sent=8689.36536064, consumed=3, sizes=[4096, 4096, 409...8dd30: set>, reading_remainder=<threading.Event at 0x78850df8da00: set>, done=<threading.Event at 0x78850df8e060: set>).sent
+E            +  and   8685.719515468 = Observation(fault='', disconnect=False, started=8685.719515468, sent=8689.36536064, consumed=3, sizes=[4096, 4096, 409...8dd30: set>, reading_remainder=<threading.Event at 0x78850df8da00: set>, done=<threading.Event at 0x78850df8e060: set>).started
+
+01-CORE-ENGINE/tests/test_f092_unauth_drain.py:380: AssertionError
+__________________________ test_post_crash_inspection __________________________
+
+tmp_path = PosixPath('/tmp/f107-patched/test_post_crash_inspection0')
+
+    def test_post_crash_inspection(tmp_path):
+        script = """
+    import os, sys
+    from core.audit_log import AuditLog
+    log = AuditLog(sys.argv[1])
+    original = log._append_checkpoint
+    def crash(*args):
+        original(*args)
+        os._exit(73)
+    log._append_checkpoint = crash
+    log.record_intent('crash', 'agent', 'tool', {})
+    """
+        db = str(tmp_path / "audit.db")
+        result = subprocess.run([sys.executable, "-c", script, db],
+                                cwd=os.getcwd(), check=False)
+>       assert result.returncode == 73
+E       assert 1 == 73
+E        +  where 1 = CompletedProcess(args=['/srv/jarvis/venv/bin/python', '-c', "\nimport os, sys\nfrom core.audit_log import AuditLog\nlo...ecord_intent('crash', 'agent', 'tool', {})\n", '/tmp/f107-patched/test_post_crash_inspection0/audit.db'], returncode=1).returncode
+
+01-CORE-ENGINE/tests/test_f107_writer_order.py:259: AssertionError
+----------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+ModuleNotFoundError: No module named 'core'
+______ test_write_file_through_a_regular_file_raises_the_dispatcher_error ______
+[XPASS(strict)] F-122 POSIX variant (unverified in the register): the stat pre-check (local_dispatcher.py:839-842) catches only FileNotFoundError, so a raw NotADirectoryError escapes instead of LocalDispatchError
+_____________ test_scan_completes_without_error_and_returns_a_list _____________
+
+    def test_scan_completes_without_error_and_returns_a_list():
+        """Does not assert any devices are found — this environment genuinely
+        has none reachable (verified live, see CAMPAIGN_REPORT). Asserts only
+        that the real socket/multicast code path runs and returns cleanly."""
+>       result = scan_for_devices(timeout=1.5)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+01-CORE-ENGINE/capabilities/tests/test_smart_home.py:8: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+timeout = 1.5
+
+    def scan_for_devices(timeout: float = 3.0) -> List[DiscoveredDevice]:
+        """A real, bounded, read-only UDP multicast discovery scan. No control
+        action is ever sent to anything this finds."""
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+        sock.settimeout(timeout)
+        sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
+        found: List[DiscoveredDevice] = []
+        try:
+>           sock.sendto(_SSDP_MSEARCH, (_SSDP_ADDR, _SSDP_PORT))
+E           PermissionError: [Errno 1] Operation not permitted
+
+01-CORE-ENGINE/capabilities/smart_home.py:53: PermissionError
+=========================== short test summary info ============================
+SKIPPED [2] 01-CORE-ENGINE/tests/test_fable_periph_capabilities_validation.py:218: Windows device-name syntax
+SKIPPED [3] 01-CORE-ENGINE/tests/test_fable_periph_capabilities_validation.py:230: Windows device-name syntax
+SKIPPED [1] 01-CORE-ENGINE/tests/test_fable_periph_path_containment.py:69: Windows separator normalisation
+SKIPPED [1] 01-CORE-ENGINE/tests/test_fable_periph_path_containment.py:76: UNC semantics are Windows-only
+SKIPPED [1] 01-CORE-ENGINE/tests/test_fable_periph_path_containment.py:115: directory junctions are Windows-only
+SKIPPED [38] 01-CORE-ENGINE/tests/test_fable_periph_scope_guard.py:66: NTFS is case-insensitive; ext4 is not
+SKIPPED [4] 01-CORE-ENGINE/tests/test_fable_periph_scope_guard.py:85: NTFS name normalisation
+SKIPPED [3] 01-CORE-ENGINE/tests/test_fable_periph_scope_guard.py:97: NTFS name normalisation
+SKIPPED [1] 01-CORE-ENGINE/tests/test_fable_periph_scope_guard.py:113: NTFS name normalisation
+SKIPPED [1] 01-CORE-ENGINE/tests/test_path_containment.py:55: Windows drive semantics
+SKIPPED [1] 01-CORE-ENGINE/tests/test_path_containment.py:61: normcase is identity on POSIX
+SKIPPED [1] 01-CORE-ENGINE/tests/test_path_containment.py:75: UNC semantics are Windows-only
+SKIPPED [1] 01-CORE-ENGINE/tests/test_path_containment.py:118: extended-length prefix is Windows-only
+SKIPPED [1] 01-CORE-ENGINE/tests/test_path_containment.py:130: extended-length prefix is Windows-only
+SKIPPED [1] 01-CORE-ENGINE/tests/test_path_containment.py:139: extended-length prefix is Windows-only
+SKIPPED [1] 01-CORE-ENGINE/tests/test_path_containment.py:169: extended-length prefix is Windows-only
+SKIPPED [1] 01-CORE-ENGINE/tests/test_path_containment.py:180: extended-length prefix is Windows-only
+SKIPPED [1] 01-CORE-ENGINE/capabilities/tests/test_documents.py:29: pdftotext not installed
+SKIPPED [7] 01-CORE-ENGINE/capabilities/tests/test_local_dispatcher.py:700: Windows-only reserved device names
+SKIPPED [2] 01-CORE-ENGINE/capabilities/tests/test_local_dispatcher.py:707: Windows-only device-name syntax
+SKIPPED [1] 01-CORE-ENGINE/capabilities/tests/test_local_dispatcher.py:716: Windows-only reserved device names
+SKIPPED [1] 01-CORE-ENGINE/capabilities/tests/test_local_dispatcher.py:742: "\\?\" is a Windows-only path convention
+SKIPPED [1] 01-CORE-ENGINE/capabilities/tests/test_local_dispatcher.py:751: "\\?\" is a Windows-only path convention
+SKIPPED [1] 01-CORE-ENGINE/capabilities/tests/test_research.py:627: host resolver rejects 'fe80::1%eth0': [Errno -2] Name or service not known; resolved-address SSRF coverage remains unverified here; rerun on Ubuntu/glibc
+5 failed, 1995 passed, 76 skipped, 21 deselected, 23 xfailed in 300.95s (0:05:00)
+exit=1

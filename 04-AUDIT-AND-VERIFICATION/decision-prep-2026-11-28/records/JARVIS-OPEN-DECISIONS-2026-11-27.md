@@ -321,3 +321,16 @@ Kept limits: Council never merges or pushes; master is never touched; money, acc
 - **B6 systemd proofs on a disposable VM: APPROVED** (privileged install of B6 draft deploy artifacts on a throwaway clone only; never the official VM). Scope set by Claude: P1 real identity/permission checks, P2 SQLite VFS trace + substitution, P3 exit-78/restart-block/marker, P4 HALT-then-F1-F4 incl. failed F4 fsync; B0-B3 ceremony, off-host alert delivery, HP-only release, G5 shutdown hook, B4 marked NOT TESTED. **Decided by: Aditya (owner) 2026-12-05. Second-person check: pending (Javed).**
 - **B6 systemd proof kit PARKED (2026-12-05)** under COUNCIL-b6-proof-kit-disposition-1205-r1 (a): final review R-b6-proof-kit-1205-r3 FAIL on all five gates (e.g. outbound deny installed only after SSH/upload/staging; staging-path probe incomplete; non-root drivers not bound to script digest or live clone identity; effective-unit and cleanup gaps). No clone created, nothing run. PR #49 stays DRAFT with the systemd-proof gap recorded; a further attempt needs a new Council ruling (or Aditya). Kit kept at D:\jarvis-work\b6-proofs (guest e6bae115..., host 63fda030...).
 - 2026-12-06 (record only, no decision): all 19 open PRs combine cleanly in the merge order (only the expected #34/#39 conflict); Windows full suite 0 failed / 2108 passed. A5 trace clone: Council's precondition for deletion met (20 repeat logs exported, hash verified); deletion still waits for Aditya.
+- **Laptop sleep (plugged in): keep at Never** so long or overnight runs are not interrupted. **Decided by: Aditya (owner) 2026-12-06.**
+## Owner decisions 2026-12-06 (Aditya accepted Claude's suggestions 1-5 and 7-12; item 6 decided separately: keep sleep at Never). Decided by: Aditya (owner) 2026-12-06. Second-person check: pending (Javed).
+- **1. APPROVE** handing Javed the 12-06 message and the F-107 packet. Aditya also directed: interact with Javed through GitHub only.
+- **2. APPROVE #49** for Javed's security review; keep it DRAFT until the disposable-VM systemd proofs exist (M1, H3/L3). Reason: both independent reviews passed; Windows and Linux suites pass; the remaining gaps can only be closed on a VM.
+- **3. APPROVE #50** for review; merge after #49.
+- **4. B6 systemd proofs: stay PARKED**; later run P1 and P3 by hand with Aditya watching.
+- **5. APPROVE deleting the trace clone jarvis-a5trace** (evidence and the 20 repeat logs already exported and hash-verified).
+- **7. H3 APPROVE**: protect master on GitHub (no direct pushes; PRs required).
+- **8. A5 APPROVE**: SSH key for signing commits.
+- **9. I4 APPROVE**: the approved scratch cleanup, evidence folders excluded, after a dry-run listing.
+- **10. I2 DROP** the reviewer letter.
+- **11. A8/A9/I3 APPROVE**, no rush (needs Aditya at the pen drive).
+- **12. Windows protections (VBS/HVCI)**: turn back on in one restart after Javed merges #45-#47.
