@@ -1,0 +1,2 @@
+SMOKE OK
+# CLAUDE.md
