@@ -334,3 +334,15 @@ Kept limits: Council never merges or pushes; master is never touched; money, acc
 - **10. I2 DROP** the reviewer letter.
 - **11. A8/A9/I3 APPROVE**, no rush (needs Aditya at the pen drive).
 - **12. Windows protections (VBS/HVCI)**: turn back on in one restart after Javed merges #45-#47.
+
+## 2026-12-06 record corrections (Claude, record-only; no decision is made or changed here)
+Earlier rows are left unedited; read them with these corrections:
+- **H2** (table row "private"): superseded. JARVIS has been PUBLIC since 2026-12-01 (owner overrule, 2026-12-03 section). JARVIS-GOVERNANCE is also PUBLIC (A6/A7 EDIT 2026-12-04). Never put personal details in records.
+- **H3** (table row "not set"): done. Master protection is on (PRs required, enforce admins, 0 required approvals, no required checks), per item 7 of the 2026-12-06 owner decisions.
+- **A5** (table row "no keys exist"): done. A repo-local SSH signing key was created and registered on GitHub on 2026-12-06 (items 8 above and 2026-12-04).
+- **A6/A7** (section A shows deferred): decided on 2026-12-04, then edited the same day (see the 2026-12-04 section).
+- **Section E counts** (75 open) are from 2026-11-27. The 2026-12-06 state audit on b42e31e counted 137 registered and 81 still open (2 P0, 19 High), with about 15 fixed in code but still OPEN in the register.
+- **Master state:** origin/master aec1c87 is RED (stale strict F-122 xfail). PRs #37/#38 fix it. There have been no merges since 2026-12-03.
+
+## Wave4 (2026-12-06, Claude-only work; owner approved the plan in chat 2026-12-06: worktrees "remove safe ones", CI "add as a draft PR", scope WP4+WP5+WP6)
+Tracker: followups\wave4-2026-12-06\WAVE4-TRACKER.md. No decisions are made here. New PRs carry pending Decision sections where required.

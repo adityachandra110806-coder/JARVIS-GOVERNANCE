@@ -28,3 +28,15 @@
 **Fastest path forward:** Javed merges and reviews; then a new F-093/F-094 design route; then the daemon entry point; then the B6 systemd proofs and integration; then the host, live tests and arming.
 
 Sources: `JARVIS-OPEN-DECISIONS-2026-11-27.md`, `followups\wave3-2026-12-04\WAVE3-TRACKER.md`, `FINDINGS.md` (#39/#48), `HARDWARE_RUNBOOK.md`.
+
+## Update 2026-12-06 (later the same day; Claude, record-only)
+- **Owner actions listed above as pending that are now done:** the #49/#50 Decision sections are written; the trace clone is deleted; the A5 signing key is created and registered; the F-107 packet is in JARVIS-GOVERNANCE; Javed is contacted through GitHub issue #51; master protection is on. Laptop sleep is kept at Never (owner decision 12-06), so the "restore sleep" item is dropped.
+- **Master is RED** at aec1c87 (stale strict F-122 xfail). Step 0 must start with #37/#38.
+- **Wave4 (Claude-only), added in parallel to the steps above, needs no one else:**
+  - Housekeeping: local master fast-forwarded; 30 stale worktrees removed.
+  - Cross-drive test fix PR.
+  - Findings register dedupe PR, stacked on #48.
+  - interpreter_trace blind-spot PR (draft).
+  - CI workflow PR (draft).
+  - F-093 paper-only "no reachable tool-image launch" proposal, for Council/Aditya, which may give step 1 a design route.
+  - Tracker: followups\wave4-2026-12-06\WAVE4-TRACKER.md.
