@@ -118,3 +118,4 @@ Done in this window (verified):
 - 12-05: A5 repeat (idle host) 50/50 + 20/20, 0 late; COUNCIL-f092-a5-repeat-result-1205-r1 INSUFFICIENT EVIDENCE (provisional TEST-TIMING); #48 note pushed 3fdeb4c. Clone jarvis-a5trace powered off; deletion waits for Aditya (export the 20 repeat-plain-*.log first). Memory pressure on host (1.2 GB free) killed one watcher. Running: W-f093-b1c1-fixtures-1205-r4 (final bounded).
 - 12-05: fixture kit r4 final review FAIL (gate 2) -> kit PARKED per ruling (a). B1/C1 not run.
 - 12-05: COUNCIL-b6-harness-scope-1205-r1 (b) -> follow-up branch fix/b6-followup-harness-refusal 4cb03d2 (Claude worker; Director full suite 2 F-122 / 2080 passed) pushed; draft PR stacked on #49. #49 commented: Javed's security review may start.
+- 12-05: B6 proof kit: r1 FAIL, r2 FAIL -> Council (a) final revision -> r3 FAIL (all 5 gates) -> PARKED. No clone created. #49 stays draft.
