@@ -17,7 +17,11 @@ the HALT refusal test (test 1), and test 4 passed on the VM. Owner decision 2026
 | 6 | **#40**–**#44** | Documentation only; any order. |
 | 7 | **#48** | Register closures ruled by Council (F-092, F-017 dispositions; F-138/F-139/F-140 rows). Stacked on #39: merge after #39, then set its base to master. |
 
-17 open PRs in total: #31–#34 and #36–#48.
+| 8 | **#49**, then **#50** | B6 KillSwitch (DRAFT) and its follow-up (DRAFT, stacked on #49). Merge only after Javed's security review and Aditya's Decision sections; #49 still has an open gate (disposable-VM systemd proofs, parked). |
+
+19 open PRs in total: #31–#34 and #36–#50 (updated 2026-12-06).
+
+**Combined check 2026-12-06:** all 19 merged in this order onto aec1c87 in a throwaway local copy (never pushed). Only conflict: the expected #34/#39 F-134 hunks, resolved by keeping #39's side (it already carries #34's wording; one finding row + one summary row; the 2026-11-28 F-134 changelog entry appears once). Windows full-suite result (all 19 PRs combined, laptop kept awake): **0 failed, 2108 passed, 17 skipped, 22 deselected, 22 xfailed** (exit 0; the two F-122 baseline failures are fixed by #37 in this combination). No VM rerun (owner hold).
 
 Notes:
 - If a test named `test_parent_deadline_with_independent_blocked_process` fails once on a slow machine, rerun it; it is a load-timing test already on master (passed 10/10 alone on the VM).
