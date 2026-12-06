@@ -348,3 +348,10 @@ Earlier rows are left unedited; read them with these corrections:
 Tracker: followups\wave4-2026-12-06\WAVE4-TRACKER.md. No decisions are made here. New PRs carry pending Decision sections where required.
 ## Owner decision 2026-12-06 (Aditya, chat: "APPROVE"; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
 - **PR #55 APPROVE**: close the 21 pinned interpreter_trace blind spots as implemented, including the F-110 BOM fix in code. No FINDINGS.md register change is made by this decision. PR marked ready for review; Javed reviews and merges.
+## Owner decision 2026-12-06 (Aditya, chat; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **EDIT to 12-06 item 4 (B6 systemd proofs):** Javed runs the P1 and P3 proofs for PR #49 by hand, replacing "with Aditya watching". #49 and #50 stay DRAFT until the proof evidence is in and accepted. Claude writes a manual checklist (not the parked scripted kit), has it reviewed by a fresh Council agent, and posts it on #49. Javed is told through GitHub (#49 and issue #51).
+- Open point flagged to Aditya: COUNCIL-b6-proof-kit-disposition-1205-r1 makes all 74 P1-P4 rows the draft-exit condition for #49. P1+P3 alone does not meet it unless Aditya overrules or extends the scope to P2/P4.
+- Also 2026-12-06: Aditya directed posting the PR #56 CI findings as a comment for Javed (done).
+## Owner decision 2026-12-06 (Aditya, chat: option (a) 'Yes, extend'; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **B6 proofs scope EXTENDED to P1-P4:** Javed runs all four proof sets (all 74 required rows) by hand, which meets the COUNCIL-b6-proof-kit-disposition-1205-r1 draft-exit condition. The manual checklist covers P1-P4.
+- Clarification 2026-12-06: Aditya's later chat messages agreeing to options (b) 'overrule' and (c) 'decide later' were resolved by a direct question. Aditya chose **(a) Javed runs P1-P4**. (b) and (c) are NOT decisions.
