@@ -44,3 +44,16 @@ Not fixed, noted for Council/Aditya:
     - experiments X1-X5b on a VM clone
     - the P1 dependency
     - how to record the findings ("resolved for NTI profile only", never closed)
+## 2026-12-06 later
+- WP7: draft PR #56 is open. First CI run: Windows 6 failed / 2028 passed; Ubuntu 3 failed / 1966 passed.
+  - All failures are either known (fixed by #37/#38, #45, #52) or caused by the CI environment:
+    - test_h0 8.3 short-path test bug
+    - f108 non-root Python, refused by exec_verify by design
+  - Findings were posted on #56.
+- #55: Aditya APPROVE, recorded in the PR; marked ready.
+- B6 proofs:
+  - Aditya EDIT: Javed runs them; scope extended to P1-P4 (all 74 rows).
+  - The conflicting (b)/(c) messages were resolved by a direct question; the answer was (a).
+  - Manual checklist W-b6-manual-checklist-1206-r1. Council COUNCIL-b6-manual-checklist-1206-r1: POSTABLE WITH REQUIRED EDITS. Both edits applied (fusectl, alerts/journal), plus 3 recommended ones. Driver hash d5850b1c... re-verified.
+  - Published at JARVIS-GOVERNANCE c119376. File sha256 22c5995e... verified against the raw download.
+  - Posted on #49 and issue #51. #49/#50 stay draft.
