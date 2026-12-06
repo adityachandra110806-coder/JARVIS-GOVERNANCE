@@ -346,3 +346,5 @@ Earlier rows are left unedited; read them with these corrections:
 
 ## Wave4 (2026-12-06, Claude-only work; owner approved the plan in chat 2026-12-06: worktrees "remove safe ones", CI "add as a draft PR", scope WP4+WP5+WP6)
 Tracker: followups\wave4-2026-12-06\WAVE4-TRACKER.md. No decisions are made here. New PRs carry pending Decision sections where required.
+## Owner decision 2026-12-06 (Aditya, chat: "APPROVE"; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **PR #55 APPROVE**: close the 21 pinned interpreter_trace blind spots as implemented, including the F-110 BOM fix in code. No FINDINGS.md register change is made by this decision. PR marked ready for review; Javed reviews and merges.
