@@ -376,3 +376,13 @@ Tracker: followups\wave4-2026-12-06\WAVE4-TRACKER.md. No decisions are made here
   - Conditional rows (F-092, F-113, F-130, F-114) are recorded as 'approved, effective on <condition>' and the cell stays OPEN until the condition is evidenced.
   - F-115 and F-116 severity set to Low (as ruled in batchI).
   - Record-only, as one register PR stacked on #53.
+
+## Owner decisions 2026-12-07 on the F-102 design (Aditya, chat; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- Design: W-f102-design-1207-r1a; Council review: COUNCIL-f102-design-review-1207-r1 (ACCEPT WITH REQUIRED EDITS; E1-E5 applied and verified).
+- **Hold:** ACCEPT the Council ruling that the WAVE3:43 hold does not cover this narrower design. The hold still covers CP-05 r2.
+- **Trust root (Q2):** FIDO2 key (pam_u2f) plus password, with no cached sudo.
+- **Windows (Q3):** Tier-3 /route steps are always denied on Windows. No fallback.
+- **TTL (Q5):** 15 minutes, the design default.
+- Still open: Q4 enrollment, Q6 stdlib vs cryptography, Q7 RAISE path; whether to commission r2 plus protected-scope rulings. No implementation is authorized. F-102 stays OPEN.
+
+- 2026-12-07 (Aditya, chat): **#55 is superseded by a new PR #59**, rebased onto #33. Aditya chose this over a force-push. The #55 APPROVE carries over to #59. #55 is left for Javed to close.

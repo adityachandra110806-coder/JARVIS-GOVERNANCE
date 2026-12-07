@@ -23,3 +23,16 @@ Owner decisions 2026-12-07 (Aditya, chat; recorded in JARVIS-OPEN-DECISIONS-2026
 - #57 CI: both targeted fixes confirmed (test_h0 gone; f108 skips with its reason).
 - Register reconciliation sheet DONE (COUNCIL-register-reconciliation-1207-r1); awaiting Aditya's per-row or batch Decision.
 - F-102 design written; Council review running.
+
+- CANDIDATE (not registered): JARVIS_AUDIT_DB=':memory:' on Linux can give preflight GO with non-persistent rows (same class as F-109; outside the r7 scope). Found by the F-109 adversarial review (emulated). For Council/Aditya.
+- #55 superseded by #59 (rebased on #33). Register reconciliation PR #58. F-109 draft PR (see gh). F-102 r1a final; owner answers recorded.
+
+## Status 2026-12-07 late
+- PRs this wave:
+  - #57: CI-env test fixes; both targeted fixes confirmed in CI.
+  - #58: register reconciliation of 19 rows, stacked on #53; review PASS; batch APPROVE recorded.
+  - #59: supersedes #55; rebased on #33; rebase review PASS; APPROVE carried over; force-push was blocked, so a new PR was opened instead.
+  - #60 (draft): F-109; two reviews PASS WITH EDITS; Decision APPROVE recorded.
+- F-102 design: r1a final (E1-E5 verified). Owner answers: hold ruling accepted; FIDO2 plus password; Windows always denies; TTL 15 min. Still open: Q4, Q6, Q7, and whether to commission r2 plus scope rulings.
+- Merge-day guide written: Downloads\JARVIS-MERGE-GUIDE-FOR-JAVED-2026-12-21.md. Trial merge on Windows: 0 failed, 2047 passed. Needs refreshing to include #58-#60 and to swap #55 for #59.
+- B6 run: VM jarvis-b6proof ready 23:30. Snapshot pre-b6-manual is its only snapshot. Operator agent running the checklist. Evidence goes to D:\jarvis-work\wave5-2026-12-07\b6-evidence\ (PROGRESS.md).
