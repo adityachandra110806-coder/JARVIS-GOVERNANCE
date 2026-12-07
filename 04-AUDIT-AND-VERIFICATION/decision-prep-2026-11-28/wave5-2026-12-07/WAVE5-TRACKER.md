@@ -1,0 +1,25 @@
+# Wave5 tracker (2026-12-07 onward): Claude-only work while Javed is away (until about 2026-12-21)
+
+Owner decisions 2026-12-07 (Aditya, chat; recorded in JARVIS-OPEN-DECISIONS-2026-11-27.md):
+- Claude runs the B6 P1-P4 checklist on a disposable VM.
+- Scope: F-109/F-103/F-096 implementations (Council scope first), F-102 design, NTI experiments, and the trace re-triage.
+- #53 and #56 APPROVE.
+- F-109 implementation APPROVE.
+
+| Item | Location | State |
+|---|---|---|
+| #53 / #56 Decisions | PR bodies | APPROVE recorded; #56 marked ready |
+| CI-env test fixes | PR #57 (stacked on #56) | Open. Short-path bug reproduced and fixed locally; f108 precondition skip; the CI run is the check |
+| Protected scope | COUNCIL-protected-scope-f109-f103-f096-1207-r1 | F-109 SCOPE GRANTED WITH CONDITIONS; F-103 and F-096 NOT YET (Javed's answers and other preconditions) |
+| F-109 implementation | fix/f109-blank-audit-path (D:\jarvis-work\wave5-2026-12-07\wt-f109) | Worker running; independent review next; then a draft PR |
+| F-102 design | W-f102-design-1207-r1 | Worker running; then a Council review |
+| Trace HIGH re-triage | R-trace-high-retriage-1207-r1 | DONE: agrees with all 10 verdicts of 10-20; none exploitable; none reachable in production; new Low candidates R1 (LocalDispatcher workdir vs JARVIS_DATA) and R2 (voice '-' args) |
+| Register reconciliation | COUNCIL-register-reconciliation-1207-r1 | Council agent running, producing the decision sheet for Aditya |
+| Merge-day guide | Downloads\JARVIS-MERGE-GUIDE-FOR-JAVED-2026-12-21.md | Worker running, with a trial merge and suite run |
+| B6 P1-P4 proofs | new VM jarvis-b6proof (fresh unattended Ubuntu 24.04.5, 2 GB/2 vCPU, NAT, 127.0.0.1:2222->22, no shares/clipboard/DnD) | Installing. Not a clone, per checklist precondition 1. Official VM jarvis-gateb2 stays off |
+| NTI experiments X1-X5 | later, on a separate disposable VM, after the B6 run | Not started |
+
+- CANDIDATE (not registered): test_patch::test_processes_get_exactly_one_shared_recovery_admission can produce ZERO winners under CI contention ('database is locked' escapes, then BrokenBarrierError). Fail-closed, but a robustness gap. CI run 47880292139 on #57. For Council/Aditya.
+- #57 CI: both targeted fixes confirmed (test_h0 gone; f108 skips with its reason).
+- Register reconciliation sheet DONE (COUNCIL-register-reconciliation-1207-r1); awaiting Aditya's per-row or batch Decision.
+- F-102 design written; Council review running.

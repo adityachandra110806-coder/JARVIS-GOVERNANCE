@@ -367,3 +367,12 @@ Tracker: followups\wave4-2026-12-06\WAVE4-TRACKER.md. No decisions are made here
 - **#53 APPROVE**: register cleanup.
 - **#56 APPROVE**: CI workflow, informational only; marked ready.
 - The conflicting "Decide later" selection was resolved by a direct question: the answer was APPROVE both.
+
+## Owner decision 2026-12-07 (Aditya, chat: APPROVE; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **F-109 APPROVE (implementation):** implement the accepted r7 design within exactly the scope in COUNCIL-protected-scope-f109-f103-f096-1207-r1. Allowed: core/bootstrap.py (protected; typed config exception, early blank-audit-path guard, CLI diagnostic only), core/f108_supervision.py, core/reconciliation_sweep.py, and new tests in tests/test_bootstrap.py. It lands as a DRAFT PR on fix/f109-blank-audit-path. Javed's review is the merge precondition. F-103 and F-096 are NOT YET per the same ruling.
+
+## Owner decision 2026-12-07 (Aditya, chat: 'APPROVE all as recommended'; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **Register reconciliation: batch APPROVE** of every row recommended in COUNCIL-register-reconciliation-1207-r1 (19 findings).
+  - Conditional rows (F-092, F-113, F-130, F-114) are recorded as 'approved, effective on <condition>' and the cell stays OPEN until the condition is evidenced.
+  - F-115 and F-116 severity set to Low (as ruled in batchI).
+  - Record-only, as one register PR stacked on #53.
