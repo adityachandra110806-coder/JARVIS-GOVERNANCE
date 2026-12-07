@@ -36,3 +36,24 @@ Owner decisions 2026-12-07 (Aditya, chat; recorded in JARVIS-OPEN-DECISIONS-2026
 - F-102 design: r1a final (E1-E5 verified). Owner answers: hold ruling accepted; FIDO2 plus password; Windows always denies; TTL 15 min. Still open: Q4, Q6, Q7, and whether to commission r2 plus scope rulings.
 - Merge-day guide written: Downloads\JARVIS-MERGE-GUIDE-FOR-JAVED-2026-12-21.md. Trial merge on Windows: 0 failed, 2047 passed. Needs refreshing to include #58-#60 and to swap #55 for #59.
 - B6 run: VM jarvis-b6proof ready 23:30. Snapshot pre-b6-manual is its only snapshot. Operator agent running the checklist. Evidence goes to D:\jarvis-work\wave5-2026-12-07\b6-evidence\ (PROGRESS.md).
+
+## PAUSED 2026-12-08 at Aditya's request ('pause all agents until I tell you otherwise')
+Paused by message, not killed. Each agent saves partial work marked 'PARTIAL - PAUSED'.
+- B6 operator: stops at a safe checklist point. Progress is in D:\jarvis-work\wave5-2026-12-07\b6-evidence\PROGRESS.md. VM jarvis-b6proof is left RUNNING. Its only snapshot is pre-b6-manual.
+- Council scope rulings for fixes 9/10/11/13: COUNCIL-scope-four-fixes-1208-r1 (partial).
+- NOT_DONE_YET reconciliation: W-notdoneyet-reconciliation-1208-r1 (partial).
+- Candidate write-ups CAND-A..D: W-candidates-1208-r1 (partial).
+- Merge guide refresh and review briefs: D:\jarvis-work\wave5-2026-12-07\MERGEGUIDE2-PROGRESS.md; throwaway worktree wt-mergetest2 left in place.
+- Not started (queued): scanner FP fixes; code fixes 9/10/11/13 (after scope); Linux queue check and NTI experiments (after the B6 run frees the VM).
+Resume only on Aditya's word.
+
+## RESUMED 2026-12-08 (Aditya: 'You can continue now')
+All 5 paused agents were resumed from their saved points: the B6 operator (Section 3.4), Council scope rulings for fixes 9/10/11/13, NOT_DONE_YET reconciliation, candidate write-ups, and the merge-guide refresh plus briefs.
+
+- Scope rulings done (COUNCIL-scope-four-fixes-1208-r1): 9 granted with conditions (absolute path; addendum first); 10 granted (worker running, built on #36); 11 needs a design first (Aditya lifted the deferral for a clock-only design); 13 granted. QUEUED for free slots: fix-9 addendum, F-115 clock-only design, fix-13 worker, scanner FP fixes; Linux queue check and NTI experiments after the B6 VM.
+- NOT_DONE_YET reconciliation DONE (3 resolved / 2 superseded / 8 partial / 8 open of 21); Council review running. B-6 World Model has no deferral, so it needs an owner/Council decision.
+
+- Merge guide refreshed and review briefs written. Trial merge of 24 PRs on Windows: 0 failed / 2098 passed; #49/#50/#60 merge-tree clean onto the tip (#49 vs #60 conflict in bootstrap.py, expected). #61 added as an addendum.
+- PR #61: NOT_DONE_YET reconciliation docs (stacked on #54).
+- Candidates write-up DONE; Council ruling running.
+- Owner rule 12-08: NO CODEX.

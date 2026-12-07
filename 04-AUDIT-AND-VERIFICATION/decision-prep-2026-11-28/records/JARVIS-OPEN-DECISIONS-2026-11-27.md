@@ -386,3 +386,23 @@ Tracker: followups\wave4-2026-12-06\WAVE4-TRACKER.md. No decisions are made here
 - Still open: Q4 enrollment, Q6 stdlib vs cryptography, Q7 RAISE path; whether to commission r2 plus protected-scope rulings. No implementation is authorized. F-102 stays OPEN.
 
 - 2026-12-07 (Aditya, chat): **#55 is superseded by a new PR #59**, rebased onto #33. Aditya chose this over a force-push. The #55 APPROVE carries over to #59. #55 is left for Javed to close.
+
+## Owner decisions 2026-12-08 (Aditya, chat; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **APPROVE prep work while Javed is away:**
+  - Linux (Ubuntu VM) check of the combined merge queue, and per-PR review briefs for Javed.
+  - NOT_DONE_YET reconciliation of the 21 unverified items (record plus docs PR).
+  - Write-ups of 4 candidate findings for Council/Aditya (`:memory:` audit DB, zero-winner recovery admission, LocalDispatcher workdir vs JARVIS_DATA, voice '-' args).
+  - Interpreter-trace false-positive fixes (non-protected PR).
+- **APPROVE code fixes as reviewed draft PRs, each subject to a Council-ruled scope first:**
+  - (9) F-109 follow-up rejecting `:memory:`/`file:` audit paths.
+  - (10) recovery-admission robustness (lock contention loses cleanly; no zero-winner).
+  - (11) F-115 code fix.
+  - (13) deployment files extracted from the runbook into the repo.
+
+## Owner decisions 2026-12-08 on COUNCIL-scope-four-fixes-1208-r1 (Aditya, chat; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **Fix 9: APPROVE "JARVIS_AUDIT_DB must be an absolute path"** (on Windows, drive or UNC prefix).
+  - This deliberately changes F-109 r7's accepted "outer whitespace passes verbatim" behaviour: values with leading or trailing whitespace are refused.
+  - A design addendum to r7 must pass independent review before the code PR (stacked on #60) leaves draft.
+- **Fix 11 (F-115): deferral lifted for a CLOCK-ONLY design.** Claude writes a paper design covering parent, launcher and worker. Council reviews it. Code only after a later Decision. The quorum/key parts of r5 stay deferred.
+- Fix 10 (built on #36) and fix 13 (deploy files, runbook stays authoritative) proceed per their granted scopes.
+- Council's note for later: JARVIS_SAFETY_DB, JARVIS_AUTONOMY_DB and JARVIS_DATA likely share the fix-9 hazard; a candidate for a separate finding.
