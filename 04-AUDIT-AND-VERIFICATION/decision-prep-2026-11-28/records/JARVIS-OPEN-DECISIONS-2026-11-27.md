@@ -355,3 +355,15 @@ Tracker: followups\wave4-2026-12-06\WAVE4-TRACKER.md. No decisions are made here
 ## Owner decision 2026-12-06 (Aditya, chat: option (a) 'Yes, extend'; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
 - **B6 proofs scope EXTENDED to P1-P4:** Javed runs all four proof sets (all 74 required rows) by hand, which meets the COUNCIL-b6-proof-kit-disposition-1205-r1 draft-exit condition. The manual checklist covers P1-P4.
 - Clarification 2026-12-06: Aditya's later chat messages agreeing to options (b) 'overrule' and (c) 'decide later' were resolved by a direct question. Aditya chose **(a) Javed runs P1-P4**. (b) and (c) are NOT decisions.
+
+## Owner decisions 2026-12-07 (Aditya, chat; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- Context: Javed is away until 2026-12-21 (exams). Work continues Claude-only.
+- **B6 proofs: EDIT.** Claude runs the reviewed P1-P4 manual checklist on a fresh disposable linked clone of jarvis-gateb2, with the official VM kept off. The evidence is attached to #49 for Javed to review on his return. This replaces "Javed runs them" from 2026-12-06. #49/#50 stay draft until Aditya accepts the evidence.
+- **APPROVE: work Claude prepares while Javed is away:**
+  - F-109/F-103/F-096 implementations: each needs a Council-ruled protected-file scope, then Aditya's Decision before code.
+  - F-102 design (paper, Council-reviewed).
+  - NTI experiments X1-X5 on a disposable VM clone (evidence only).
+  - Independent re-triage of the 10 HIGH interpreter_trace findings.
+- **#53 APPROVE**: register cleanup.
+- **#56 APPROVE**: CI workflow, informational only; marked ready.
+- The conflicting "Decide later" selection was resolved by a direct question: the answer was APPROVE both.
