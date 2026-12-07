@@ -1,0 +1,8 @@
+1:8981  20:53:09.581471 execve("/usr/bin/env", ["env", "-i", "PATH=/usr/bin:/bin", "LANG=C.UTF-8", "INVOCATION_ID=07016670f88020646e"..., "/usr/local/libexec/jarvis-death-"...], 0x7ffdc2322090 /* 28 vars */) = 0
+5:8981  20:53:09.607803 execve("/usr/local/libexec/jarvis-death-check", ["/usr/local/libexec/jarvis-death-"...], 0x57c275892520 /* 3 vars */) = 0
+591:8982  20:53:10.522557 setgroups(1, [988]) = 0
+592:8982  20:53:10.523640 setuid(999)       = 0
+834:8983  20:53:11.043075 execve("/proc/self/fd/4", ["/proc/self/fd/4"], 0x7a63d9778a10 /* 1 var */) = 0
+840:8984  20:53:11.058265 execve("/usr/bin/cat", ["cat"], 0x5b0994a1c5b8 /* 2 vars */) = 0
+---
+849

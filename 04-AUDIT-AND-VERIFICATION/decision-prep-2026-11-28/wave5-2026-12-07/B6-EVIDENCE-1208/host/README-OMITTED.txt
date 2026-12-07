@@ -1,0 +1,1 @@
+﻿Raw VirtualBox showvminfo / snapshot-list dumps are kept locally only (they contain host paths and hardware identifiers). The hypervisor precondition results are recorded in EVIDENCE-TABLE.md and PROGRESS.md.

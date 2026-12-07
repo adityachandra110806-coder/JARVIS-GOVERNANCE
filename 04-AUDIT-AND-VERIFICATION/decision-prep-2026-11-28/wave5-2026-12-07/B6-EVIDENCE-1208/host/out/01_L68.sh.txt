@@ -1,0 +1,96 @@
+##### TRANSPORT BLOCK 01_L68.sh mode=pre start=2026-12-07T18:38:55+00:00 sha256=d9fd1ed424fed36b9f4c09f1f0167b69400508eda031666e13e1220b7777de17
+sudo apt-get update
+Hit:1 http://security.ubuntu.com/ubuntu noble-security InRelease
+Hit:2 http://archive.ubuntu.com/ubuntu noble InRelease
+Hit:3 http://archive.ubuntu.com/ubuntu noble-updates InRelease
+Hit:4 http://archive.ubuntu.com/ubuntu noble-backports InRelease
+Reading package lists...
+sudo apt-get install -y openssh-server acl strace python3.12-venv git nftables
+Reading package lists...
+Building dependency tree...
+Reading state information...
+openssh-server is already the newest version (1:9.6p1-3ubuntu13.20).
+strace is already the newest version (6.8-0ubuntu2).
+strace set to manually installed.
+git is already the newest version (1:2.43.0-1ubuntu7.5).
+git set to manually installed.
+Suggested packages:
+  firewalld
+The following NEW packages will be installed:
+  acl python3-pip-whl python3-setuptools-whl python3.12-venv
+The following packages will be upgraded:
+  libnftables1 nftables
+2 upgraded, 4 newly installed, 0 to remove and 32 not upgraded.
+Need to get 2,897 kB of archives.
+After this operation, 2,974 kB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 nftables amd64 1.0.9-1ubuntu0.2 [69.8 kB]
+Get:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libnftables1 amd64 1.0.9-1ubuntu0.2 [359 kB]
+Get:3 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 acl amd64 2.3.2-1build1.1 [39.4 kB]
+Get:4 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 python3-pip-whl all 24.0+dfsg-1ubuntu1.3 [1,707 kB]
+Get:5 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 python3-setuptools-whl all 68.1.2-2ubuntu1.2 [716 kB]
+Get:6 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 python3.12-venv amd64 3.12.3-1ubuntu0.18 [5,682 B]
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+dpkg-preconfigure: unable to re-open stdin: 
+Fetched 2,897 kB in 2s (1,209 kB/s)
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 88495 files and directories currently installed.)
+Preparing to unpack .../0-nftables_1.0.9-1ubuntu0.2_amd64.deb ...
+Unpacking nftables (1.0.9-1ubuntu0.2) over (1.0.9-1ubuntu0.1) ...
+Preparing to unpack .../1-libnftables1_1.0.9-1ubuntu0.2_amd64.deb ...
+Unpacking libnftables1:amd64 (1.0.9-1ubuntu0.2) over (1.0.9-1ubuntu0.1) ...
+Selecting previously unselected package acl.
+Preparing to unpack .../2-acl_2.3.2-1build1.1_amd64.deb ...
+Unpacking acl (2.3.2-1build1.1) ...
+Selecting previously unselected package python3-pip-whl.
+Preparing to unpack .../3-python3-pip-whl_24.0+dfsg-1ubuntu1.3_all.deb ...
+Unpacking python3-pip-whl (24.0+dfsg-1ubuntu1.3) ...
+Selecting previously unselected package python3-setuptools-whl.
+Preparing to unpack .../4-python3-setuptools-whl_68.1.2-2ubuntu1.2_all.deb ...
+Unpacking python3-setuptools-whl (68.1.2-2ubuntu1.2) ...
+Selecting previously unselected package python3.12-venv.
+Preparing to unpack .../5-python3.12-venv_3.12.3-1ubuntu0.18_amd64.deb ...
+Unpacking python3.12-venv (3.12.3-1ubuntu0.18) ...
+Setting up python3-setuptools-whl (68.1.2-2ubuntu1.2) ...
+Setting up libnftables1:amd64 (1.0.9-1ubuntu0.2) ...
+Setting up nftables (1.0.9-1ubuntu0.2) ...
+Setting up python3-pip-whl (24.0+dfsg-1ubuntu1.3) ...
+Setting up acl (2.3.2-1build1.1) ...
+Setting up python3.12-venv (3.12.3-1ubuntu0.18) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+debconf: unable to initialize frontend: Dialog
+debconf: (Dialog frontend will not work on a dumb terminal, an emacs shell buffer, or without a controlling terminal.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Teletype
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+command -v strace setfacl getfacl setpriv git findmnt mount umount systemctl journalctl install nft sha256sum script
+/usr/bin/strace
+/usr/bin/setfacl
+/usr/bin/getfacl
+/usr/bin/setpriv
+/usr/bin/git
+/usr/bin/findmnt
+/usr/bin/mount
+/usr/bin/umount
+/usr/bin/systemctl
+/usr/bin/journalctl
+/usr/bin/install
+/usr/sbin/nft
+/usr/bin/sha256sum
+/usr/bin/script
+##### TRANSPORT END 01_L68.sh rc=0 end=2026-12-07T18:39:40+00:00

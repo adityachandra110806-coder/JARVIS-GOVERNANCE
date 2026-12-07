@@ -57,3 +57,11 @@ All 5 paused agents were resumed from their saved points: the B6 operator (Secti
 - PR #61: NOT_DONE_YET reconciliation docs (stacked on #54).
 - Candidates write-up DONE; Council ruling running.
 - Owner rule 12-08: NO CODEX.
+
+- B6 P1-P4 RUN COMPLETE (2026-12-08). VERDICT FAIL: 66 PASS / 8 FAIL of 74, plus 6 NOT_TESTED.
+  - Predicted fails: ACL x2, CLEAN-1/2.
+  - Unexpected fails: P3-SD-EXIT78, P3-MARKER-RECORD, P3-SD-EXIT1 (the death-check refuses under the runbook sandbox; passes without it); P4-F3 (checker regex vs strace padding).
+  - Archive sha256 177ffd5c...ceece, verified by the Director. Scanned clean (no password, no personal data). Copied to followups\wave5-2026-12-07\B6-EVIDENCE-1208.
+  - VM jarvis-b6proof powered off.
+- PR #62: register F-141..F-143; CAND-A merged into F-109.
+- F-109 addendum: Council ACCEPT WITH EDITS (E1-E4); author applying them.

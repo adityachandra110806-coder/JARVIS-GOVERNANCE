@@ -1,0 +1,9 @@
+0000000   #   !   /
+0000003
+97fbb55590ad4db83d4f1eb9a7f17ba4ec3a017819c9495c6671a451aa1e20e8  run.sh
+-rw-rw-r-- 1 jarvisadmin jarvisadmin 1194 Dec  7 18:38 run.sh
+
+blocks:
+total 8
+drwxrwxr-x 2 jarvisadmin jarvisadmin 4096 Dec  7 18:38 .
+drwxr-x--- 5 jarvisadmin jarvisadmin 4096 Dec  7 18:38 ..

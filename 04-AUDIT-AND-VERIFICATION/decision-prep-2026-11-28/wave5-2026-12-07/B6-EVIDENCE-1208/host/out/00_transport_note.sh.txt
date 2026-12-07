@@ -1,0 +1,5 @@
+##### TRANSPORT BLOCK 00_transport_note.sh mode=sess start=2026-12-07T18:40:14+00:00 sha256=3446602da63d6839158bd3a2ddf1d5326ad921cb9c43ac5fbc508f0178ede1de
+# OPERATOR TRANSPORT NOTE (not checklist text)
+echo 'B6 manual checklist r1 session log. Operator: Claude (owner decision 2026-12-07). Transport adaptation: each checklist block is delivered as a file and run by /home/jarvisadmin/run.sh as bash -v, output tee -a to this log; replaces sudo -i + script -f. After 3.5 each block runs with BASH_ENV=/root/b6m/env.sh (3.1 re-entry rule). Block copies in /root/b6m/blocks/.'
+B6 manual checklist r1 session log. Operator: Claude (owner decision 2026-12-07). Transport adaptation: each checklist block is delivered as a file and run by /home/jarvisadmin/run.sh as bash -v, output tee -a to this log; replaces sudo -i + script -f. After 3.5 each block runs with BASH_ENV=/root/b6m/env.sh (3.1 re-entry rule). Block copies in /root/b6m/blocks/.
+##### TRANSPORT END 00_transport_note.sh rc=0 end=2026-12-07T18:40:14+00:00

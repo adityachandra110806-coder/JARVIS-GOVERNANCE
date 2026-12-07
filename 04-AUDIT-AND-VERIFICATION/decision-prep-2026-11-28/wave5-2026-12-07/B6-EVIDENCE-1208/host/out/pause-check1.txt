@@ -1,0 +1,34 @@
+9a6503544fdc80ebad997e6019c3ea1da48e8fc8
+git -C /root/b6m/src status --porcelain | wc -l
+0
+##### TRANSPORT END 05_L132_url.sh rc=0 end=2026-12-07T18:40:22+00:00
+##### TRANSPORT BLOCK 06_L146.sh mode=sess start=2026-12-07T18:40:29+00:00 sha256=c50d460a15ba10ae1473614e1b20d9e3ec701605a184b811a1df8250291e51bf
+nft -f - <<'EOF'
+table inet b6proof {
+  chain out {
+    type filter hook output priority 0; policy drop;
+    oif "lo" accept
+    ct state established,related accept
+  }
+}
+EOF
+nft list table inet b6proof
+table inet b6proof {
+	chain out {
+		type filter hook output priority filter; policy drop;
+		oif "lo" accept
+		ct state established,related accept
+	}
+}
+timeout 5 bash -c 'exec 3<>/dev/tcp/1.1.1.1/443' 2>/dev/null && echo REACHABLE || echo BLOCKED
+BLOCKED
+##### TRANSPORT END 06_L146.sh rc=0 end=2026-12-07T18:40:34+00:00
+---PROCS
+---RULES
+table inet b6proof {
+	chain out {
+		type filter hook output priority filter; policy drop;
+		oif "lo" accept
+		ct state established,related accept
+	}
+}

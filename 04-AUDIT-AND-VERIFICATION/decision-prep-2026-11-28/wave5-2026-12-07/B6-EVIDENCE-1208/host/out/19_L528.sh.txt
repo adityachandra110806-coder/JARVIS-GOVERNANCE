@@ -1,0 +1,63 @@
+##### TRANSPORT BLOCK 19_L528.sh mode=env start=2026-12-07T20:46:26+00:00 sha256=ee9cbeaea2651b21bf3956dd5d263b6f1e29934f3f05a95c51b7ec17cd36490b
+##### BASH_ENV=/root/b6m/env.sh (re-entry: env.sh sourced, checklist 3.1)
+export PINNED=9a6503544fdc80ebad997e6019c3ea1da48e8fc8
+export JU=$(id -u jarvis) JG=$(id -g jarvis)
+export PY=/srv/jarvis/venv/bin/python DRV=/usr/local/lib/b6manual/drv.py EV=/root/b6m
+export DB=/srv/jarvis/safety/jarvis_safety.db WIT=/srv/jarvis/safety/jarvis_safety.db.witness
+export RECORD=/var/lib/jarvis-interlock/last-invocation BLOCK=/etc/jarvis/RESTART_BLOCK
+export ALERTS=/var/log/b6proof-alerts.jsonl
+cd /   # same working directory as the kit's runs
+# Root route of the driver, system python (the kit's root orchestrator interpreter).
+R()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/python3 -I -B "$DRV" "$@"; }
+# Root route of the driver, venv python (the kit's root driver interpreter, P1 root probes).
+RV() { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 "$PY" -I -B "$DRV" "$@"; }
+# [AS JARVIS]: jarvis UID and primary GID, supplementary groups cleared, no capabilities.
+J()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 setpriv --reuid="$JU" --regid="$JG" --clear-groups -- "$PY" -I -B "$DRV" "$@"; }
+# [AS JARVIS] under strace, P2 trace set (kit drv(trace=...)).
+JT() { local name=$1; shift; strace -f -yy -tt -o "$EV/strace/$name.strace" -e trace=open,openat,close,dup,dup2,dup3,fcntl \
+       env -i PATH=/usr/bin:/bin LANG=C.UTF-8 setpriv --reuid="$JU" --regid="$JG" --clear-groups -- "$PY" -I -B "$DRV" "$@"; }
+# One check row: prints a header, runs the command, saves output and exit code.
+row() { local id=$1; shift; echo "===== $id $(date -Is)"; "$@" 2>&1 | tee -a "$EV/rows/$id.txt"; local rc=${PIPESTATUS[0]}; echo "rc=$rc" | tee -a "$EV/rows/$id.txt"; }
+# Receipts (kit receipt()).
+rcpt() { stat -c '%n|%F|%U:%G|%u:%g|%a|ino=%i|nlink=%h|dev=%d' "$@" 2>&1; getfacl -p -n "$@" 2>&1; }
+cur()  { journalctl -n 1 --show-cursor -o cat --no-pager | sed -n 's/^-- cursor: //p'; }
+jrn()  { sleep 2; journalctl --after-cursor "$1" -u jarvis.service -u jarvis-halt-alert@jarvis.service.service -o short-precise --no-pager; }
+props(){ systemctl show jarvis.service -p ActiveState,SubState,Result,NRestarts,ExecMainStatus,ExecMainCode,InvocationID; }
+settle_unit() { for i in $(seq 60); do s=$(systemctl show -p ActiveState --value jarvis.service); case "$s" in inactive|failed) echo "settled: $s"; return 0;; esac; sleep 2; done; echo "NOT SETTLED after 120 s"; }
+rbc()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/local/libexec/jarvis-restart-block-check; }
+dc()   { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 INVOCATION_ID="$1" /usr/local/libexec/jarvis-death-check; }
+# P4: death-check as root under strace (kit p4_case trace set); extra strace args (inject) go before env.
+p4run(){ local id=$1 inv=$2; shift 2; strace -f -yy -tt -o "$EV/strace/$id.strace" \
+         -e trace=execve,openat,newfstatat,statx,rename,renameat,renameat2,fsync,unlinkat,setuid,setresuid,setgroups "$@" \
+         env -i PATH=/usr/bin:/bin LANG=C.UTF-8 INVOCATION_ID="$inv" /usr/local/libexec/jarvis-death-check 2> "$EV/rows/$id.err"
+         local rc=$?; echo "$rc" > "$EV/rows/$id.rc"; echo "rc=$rc"; cat "$EV/rows/$id.err"; }
+p4obs(){ R p4-observe "$EV/strace/$1.strace" "$EV/rows/$1.err" "$(cat "$EV/rows/$1.rc")" "$2" "$3" | tee "$EV/rows/$1.json"; }
+install -o root -g root -m 0755 /root/b6m/b6proof-fixture /usr/local/libexec/b6proof-fixture
+printf 'exit78\n' > /root/b6m/mode && install -o root -g root -m 0644 /root/b6m/mode /etc/b6proof-mode
+install -o root -g root -m 0644 /root/b6m/20-b6proof-fixture.conf /etc/systemd/system/jarvis.service.d/20-b6proof-fixture.conf
+install -o root -g root -m 0700 /root/b6m/alert-transport /etc/jarvis/alert-transport
+install -o root -g root -m 0600 /dev/null /var/log/b6proof-alerts.jsonl
+test ! -e /srv/jarvis/safety && install -d -o root -g jarvis -m 1770 /srv/jarvis/safety
+chown root:jarvis /srv/jarvis/data && chmod 1770 /srv/jarvis/data
+install -d -o root -g root -m 0700 /var/lib/jarvis-interlock
+printf 'RELEASED\n' > /root/b6m/released && install -o root -g root -m 0600 /root/b6m/released /var/lib/jarvis-interlock/last-invocation
+stat -c '%n %U:%G %a %F' /usr/local/libexec /usr/local/libexec/jarvis-* /usr/local/libexec/b6proof-fixture \
+  /etc/systemd/system/jarvis.service.d/* /etc/systemd/system/jarvis-halt-alert@.service /etc/b6proof-mode \
+  /etc/jarvis/alert-transport /var/log/b6proof-alerts.jsonl /srv/jarvis/safety /srv/jarvis/data \
+  /var/lib/jarvis-interlock /var/lib/jarvis-interlock/last-invocation
+/usr/local/libexec root:root 755 directory
+/usr/local/libexec/jarvis-death-check root:root 755 regular file
+/usr/local/libexec/jarvis-restart-block-check root:root 755 regular file
+/usr/local/libexec/jarvis-safety-maintenance root:root 755 regular file
+/usr/local/libexec/b6proof-fixture root:root 755 regular file
+/etc/systemd/system/jarvis.service.d/10-cp0708-interlock.conf root:root 644 regular file
+/etc/systemd/system/jarvis.service.d/20-b6proof-fixture.conf root:root 644 regular file
+/etc/systemd/system/jarvis-halt-alert@.service root:root 644 regular file
+/etc/b6proof-mode root:root 644 regular file
+/etc/jarvis/alert-transport root:root 700 regular file
+/var/log/b6proof-alerts.jsonl root:root 600 regular empty file
+/srv/jarvis/safety root:jarvis 1770 directory
+/srv/jarvis/data root:jarvis 1770 directory
+/var/lib/jarvis-interlock root:root 700 directory
+/var/lib/jarvis-interlock/last-invocation root:root 600 regular file
+##### TRANSPORT END 19_L528.sh rc=0 end=2026-12-07T20:46:26+00:00

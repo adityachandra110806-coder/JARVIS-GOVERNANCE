@@ -1,0 +1,9 @@
+0000000   h   o   s
+##### BLOCK 02_L86.sh (as jarvisadmin)
+hostnamectl --static; systemd-detect-virt
+b6proof
+oracle
+test ! -e /srv/jarvis && ! getent passwd jarvis >/dev/null && ! getent group jarvis >/dev/null \
+  && ! systemctl cat jarvis.service >/dev/null 2>&1 && echo FRESH || echo NOT-FRESH
+FRESH
+rc=0

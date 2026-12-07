@@ -1,0 +1,14 @@
+jarvis passwd: none
+jarvis group: none
+ls: cannot access '/etc/jarvis': No such file or directory
+ls: cannot access '/srv/jarvis': No such file or directory
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+To show all installed unit files use 'systemctl list-unit-files'.
+no-unit
+mounts-checked
+1
+no-runner
+Recv-Q Send-Q Local Address:Port Peer Address:Port Process
+0      0          10.0.2.15:22       10.0.2.2:61997 users:(("sshd",pid=3071,fd=4),("sshd",pid=3023,fd=4))

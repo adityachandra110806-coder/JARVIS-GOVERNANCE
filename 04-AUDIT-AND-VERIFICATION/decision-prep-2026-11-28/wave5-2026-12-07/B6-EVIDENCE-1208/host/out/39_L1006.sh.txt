@@ -1,0 +1,129 @@
+##### TRANSPORT BLOCK 39_L1006.sh mode=env start=2026-12-07T20:51:23+00:00 sha256=b17c46cf38ab53fc03f873703e95839063b2f9e0cb7a08cd8e0b9e441e795c1e
+##### BASH_ENV=/root/b6m/env.sh (re-entry: env.sh sourced, checklist 3.1)
+export PINNED=9a6503544fdc80ebad997e6019c3ea1da48e8fc8
+export JU=$(id -u jarvis) JG=$(id -g jarvis)
+export PY=/srv/jarvis/venv/bin/python DRV=/usr/local/lib/b6manual/drv.py EV=/root/b6m
+export DB=/srv/jarvis/safety/jarvis_safety.db WIT=/srv/jarvis/safety/jarvis_safety.db.witness
+export RECORD=/var/lib/jarvis-interlock/last-invocation BLOCK=/etc/jarvis/RESTART_BLOCK
+export ALERTS=/var/log/b6proof-alerts.jsonl
+cd /   # same working directory as the kit's runs
+# Root route of the driver, system python (the kit's root orchestrator interpreter).
+R()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/python3 -I -B "$DRV" "$@"; }
+# Root route of the driver, venv python (the kit's root driver interpreter, P1 root probes).
+RV() { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 "$PY" -I -B "$DRV" "$@"; }
+# [AS JARVIS]: jarvis UID and primary GID, supplementary groups cleared, no capabilities.
+J()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 setpriv --reuid="$JU" --regid="$JG" --clear-groups -- "$PY" -I -B "$DRV" "$@"; }
+# [AS JARVIS] under strace, P2 trace set (kit drv(trace=...)).
+JT() { local name=$1; shift; strace -f -yy -tt -o "$EV/strace/$name.strace" -e trace=open,openat,close,dup,dup2,dup3,fcntl \
+       env -i PATH=/usr/bin:/bin LANG=C.UTF-8 setpriv --reuid="$JU" --regid="$JG" --clear-groups -- "$PY" -I -B "$DRV" "$@"; }
+# One check row: prints a header, runs the command, saves output and exit code.
+row() { local id=$1; shift; echo "===== $id $(date -Is)"; "$@" 2>&1 | tee -a "$EV/rows/$id.txt"; local rc=${PIPESTATUS[0]}; echo "rc=$rc" | tee -a "$EV/rows/$id.txt"; }
+# Receipts (kit receipt()).
+rcpt() { stat -c '%n|%F|%U:%G|%u:%g|%a|ino=%i|nlink=%h|dev=%d' "$@" 2>&1; getfacl -p -n "$@" 2>&1; }
+cur()  { journalctl -n 1 --show-cursor -o cat --no-pager | sed -n 's/^-- cursor: //p'; }
+jrn()  { sleep 2; journalctl --after-cursor "$1" -u jarvis.service -u jarvis-halt-alert@jarvis.service.service -o short-precise --no-pager; }
+props(){ systemctl show jarvis.service -p ActiveState,SubState,Result,NRestarts,ExecMainStatus,ExecMainCode,InvocationID; }
+settle_unit() { for i in $(seq 60); do s=$(systemctl show -p ActiveState --value jarvis.service); case "$s" in inactive|failed) echo "settled: $s"; return 0;; esac; sleep 2; done; echo "NOT SETTLED after 120 s"; }
+rbc()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/local/libexec/jarvis-restart-block-check; }
+dc()   { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 INVOCATION_ID="$1" /usr/local/libexec/jarvis-death-check; }
+# P4: death-check as root under strace (kit p4_case trace set); extra strace args (inject) go before env.
+p4run(){ local id=$1 inv=$2; shift 2; strace -f -yy -tt -o "$EV/strace/$id.strace" \
+         -e trace=execve,openat,newfstatat,statx,rename,renameat,renameat2,fsync,unlinkat,setuid,setresuid,setgroups "$@" \
+         env -i PATH=/usr/bin:/bin LANG=C.UTF-8 INVOCATION_ID="$inv" /usr/local/libexec/jarvis-death-check 2> "$EV/rows/$id.err"
+         local rc=$?; echo "$rc" > "$EV/rows/$id.rc"; echo "rc=$rc"; cat "$EV/rows/$id.err"; }
+p4obs(){ R p4-observe "$EV/strace/$1.strace" "$EV/rows/$1.err" "$(cat "$EV/rows/$1.rc")" "$2" "$3" | tee "$EV/rows/$1.json"; }
+R reset nohalt                                   # [HALT REMOVED]
+UNIT OK
+SETTLED {'jarvis.service': 'inactive', 'jarvis-halt-alert@jarvis.service.service': 'inactive'}
+Failed to reset failed state of unit jarvis.service: Unit jarvis.service not loaded.
+Failed to reset failed state of unit jarvis-halt-alert@jarvis.service.service: Unit jarvis-halt-alert@jarvis.service.service not loaded.
+{"reset": "nohalt", "store": ["jarvis_safety.db", "jarvis_safety.db.witness"], "db": [0, 988, "0o660"], "witness": [999, 988, "0o640"], "halt": null, "halt_equals_orig": false, "block": null, "marker": null, "record": "RELEASED\n"}
+R set-mode clean
+{"mode_file": "clean", "stat": [0, 0, "0o644"]}
+CUR=$(cur); echo "$CUR" > "$EV/rows/P3-SD-CLEAN.cursor"
+R start
+UNIT OK
+Job for jarvis.service failed because the control process exited with error code.
+See "systemctl status jarvis.service" and "journalctl -xeu jarvis.service" for details.
+START_RC=1
+settle_unit
+settled: failed
+props | tee "$EV/rows/P3-SD-CLEAN-1.props"
+Result=exit-code
+NRestarts=3
+ExecMainCode=0
+ExecMainStatus=0
+ActiveState=failed
+SubState=failed
+InvocationID=4728d66e127e422b8d0050b26d46b166
+R show-state | tee "$EV/rows/P3-SD-CLEAN-1.json"
+{"record": "RELEASED\n", "record_stat": [0, 0, "0o600"], "record_dir_stat": [0, 0, "0o700"], "marker": null, "marker_stat": null, "halt_stat": [0, 0, "0o644"], "block_stat": [0, 0, "0o644"], "boot_id": "75e302f6-cd72-41a9-801b-81693f1a03fb"}
+R start
+UNIT OK
+Job for jarvis.service failed because the control process exited with error code.
+See "systemctl status jarvis.service" and "journalctl -xeu jarvis.service" for details.
+START_RC=1
+settle_unit
+settled: failed
+props | tee "$EV/rows/P3-SD-CLEAN-2.props"
+Result=exit-code
+NRestarts=3
+ExecMainCode=0
+ExecMainStatus=0
+ActiveState=failed
+SubState=failed
+InvocationID=4728d66e127e422b8d0050b26d46b166
+R show-state | tee "$EV/rows/P3-SD-CLEAN-2.json"
+{"record": "RELEASED\n", "record_stat": [0, 0, "0o600"], "record_dir_stat": [0, 0, "0o700"], "marker": null, "marker_stat": null, "halt_stat": [0, 0, "0o644"], "block_stat": [0, 0, "0o644"], "boot_id": "75e302f6-cd72-41a9-801b-81693f1a03fb"}
+jrn "$CUR" | tee "$EV/rows/P3-SD-CLEAN.journal"; grep -c B6PROOF-FIXTURE-RUN "$EV/rows/P3-SD-CLEAN.journal"
+Dec 07 20:51:24.584422 b6proof systemd[1]: Starting jarvis.service - JARVIS...
+Dec 07 20:51:25.544396 b6proof jarvis-death-check[8223]: {"time":"2026-12-07T20:51:25.522937+00:00","invocation_id":"91075c8b793c493b89435eaa62656a47","reason":"unknown trip state (BindingError)","monitor_unit":"","monitor_service_result":"","monitor_exit_code":"","monitor_exit_status":"","refusal":"HALT","halt":"HALT_CONFIRMED","restart_block":"CONFIRMED"}
+Dec 07 20:51:25.605596 b6proof systemd[1]: jarvis.service: Control process exited, code=exited, status=1/FAILURE
+Dec 07 20:51:25.606388 b6proof systemd[1]: jarvis.service: Failed with result 'exit-code'.
+Dec 07 20:51:25.608816 b6proof systemd[1]: Failed to start jarvis.service - JARVIS.
+Dec 07 20:51:25.609803 b6proof systemd[1]: jarvis.service: Triggering OnFailure= dependencies.
+Dec 07 20:51:25.651454 b6proof systemd[1]: Starting jarvis-halt-alert@jarvis.service.service - JARVIS protected halt and failure alert for jarvis.service...
+Dec 07 20:51:26.068813 b6proof jarvis-death-check[8230]: {"time":"2026-12-07T20:51:26.047031+00:00","invocation_id":"91075c8b793c493b89435eaa62656a47","reason":"service failure","monitor_unit":"jarvis.service","monitor_service_result":"exit-code","monitor_exit_code":"","monitor_exit_status":"","refusal":"HALT","halt":"HALT_CONFIRMED","restart_block":"CONFIRMED"}
+Dec 07 20:51:26.135496 b6proof systemd[1]: jarvis-halt-alert@jarvis.service.service: Deactivated successfully.
+Dec 07 20:51:26.136031 b6proof systemd[1]: Finished jarvis-halt-alert@jarvis.service.service - JARVIS protected halt and failure alert for jarvis.service.
+Dec 07 20:51:35.614619 b6proof systemd[1]: jarvis.service: Scheduled restart job, restart counter is at 1.
+Dec 07 20:51:35.631182 b6proof systemd[1]: Starting jarvis.service - JARVIS...
+Dec 07 20:51:35.729551 b6proof sh[8245]: JARVIS-HALT-REFUSAL: /etc/jarvis/HALT present
+Dec 07 20:51:35.731579 b6proof systemd[1]: jarvis.service: Control process exited, code=exited, status=3/NOTIMPLEMENTED
+Dec 07 20:51:35.732759 b6proof systemd[1]: jarvis.service: Failed with result 'exit-code'.
+Dec 07 20:51:35.734763 b6proof systemd[1]: Failed to start jarvis.service - JARVIS.
+Dec 07 20:51:35.735755 b6proof systemd[1]: jarvis.service: Triggering OnFailure= dependencies.
+Dec 07 20:51:35.771725 b6proof systemd[1]: Starting jarvis-halt-alert@jarvis.service.service - JARVIS protected halt and failure alert for jarvis.service...
+Dec 07 20:51:36.101307 b6proof jarvis-death-check[8249]: {"time":"2026-12-07T20:51:36.081611+00:00","invocation_id":"c04998715865495dbcb9a851a18df88c","reason":"service failure","monitor_unit":"jarvis.service","monitor_service_result":"exit-code","monitor_exit_code":"","monitor_exit_status":"","refusal":"HALT","halt":"HALT_CONFIRMED","restart_block":"CONFIRMED"}
+Dec 07 20:51:36.159523 b6proof systemd[1]: jarvis-halt-alert@jarvis.service.service: Deactivated successfully.
+Dec 07 20:51:36.160024 b6proof systemd[1]: Finished jarvis-halt-alert@jarvis.service.service - JARVIS protected halt and failure alert for jarvis.service.
+Dec 07 20:51:45.863050 b6proof systemd[1]: jarvis.service: Scheduled restart job, restart counter is at 2.
+Dec 07 20:51:45.875999 b6proof systemd[1]: Starting jarvis.service - JARVIS...
+Dec 07 20:51:45.959703 b6proof sh[8263]: JARVIS-HALT-REFUSAL: /etc/jarvis/HALT present
+Dec 07 20:51:45.961256 b6proof systemd[1]: jarvis.service: Control process exited, code=exited, status=3/NOTIMPLEMENTED
+Dec 07 20:51:45.961759 b6proof systemd[1]: jarvis.service: Failed with result 'exit-code'.
+Dec 07 20:51:45.963560 b6proof systemd[1]: Failed to start jarvis.service - JARVIS.
+Dec 07 20:51:45.964733 b6proof systemd[1]: jarvis.service: Triggering OnFailure= dependencies.
+Dec 07 20:51:45.985622 b6proof systemd[1]: Starting jarvis-halt-alert@jarvis.service.service - JARVIS protected halt and failure alert for jarvis.service...
+Dec 07 20:51:46.390810 b6proof jarvis-death-check[8267]: {"time":"2026-12-07T20:51:46.364788+00:00","invocation_id":"4728d66e127e422b8d0050b26d46b166","reason":"service failure","monitor_unit":"jarvis.service","monitor_service_result":"exit-code","monitor_exit_code":"","monitor_exit_status":"","refusal":"HALT","halt":"HALT_CONFIRMED","restart_block":"CONFIRMED"}
+Dec 07 20:51:46.469118 b6proof systemd[1]: jarvis-halt-alert@jarvis.service.service: Deactivated successfully.
+Dec 07 20:51:46.472201 b6proof systemd[1]: Finished jarvis-halt-alert@jarvis.service.service - JARVIS protected halt and failure alert for jarvis.service.
+Dec 07 20:51:56.115055 b6proof systemd[1]: jarvis.service: Scheduled restart job, restart counter is at 3.
+Dec 07 20:51:56.116676 b6proof systemd[1]: jarvis.service: Start request repeated too quickly.
+Dec 07 20:51:56.116709 b6proof systemd[1]: jarvis.service: Failed with result 'exit-code'.
+Dec 07 20:51:56.116828 b6proof systemd[1]: Failed to start jarvis.service - JARVIS.
+Dec 07 20:51:56.117070 b6proof systemd[1]: jarvis.service: Triggering OnFailure= dependencies.
+Dec 07 20:51:56.131146 b6proof systemd[1]: Starting jarvis-halt-alert@jarvis.service.service - JARVIS protected halt and failure alert for jarvis.service...
+Dec 07 20:51:56.594539 b6proof jarvis-death-check[8281]: {"time":"2026-12-07T20:51:56.572997+00:00","invocation_id":"4728d66e127e422b8d0050b26d46b166","reason":"service failure","monitor_unit":"jarvis.service","monitor_service_result":"exit-code","monitor_exit_code":"","monitor_exit_status":"","refusal":"HALT","halt":"HALT_CONFIRMED","restart_block":"CONFIRMED"}
+Dec 07 20:51:56.657761 b6proof systemd[1]: jarvis-halt-alert@jarvis.service.service: Deactivated successfully.
+Dec 07 20:51:56.658691 b6proof systemd[1]: Finished jarvis-halt-alert@jarvis.service.service - JARVIS protected halt and failure alert for jarvis.service.
+Dec 07 20:51:57.000501 b6proof systemd[1]: jarvis.service: Start request repeated too quickly.
+Dec 07 20:51:57.000541 b6proof systemd[1]: jarvis.service: Failed with result 'exit-code'.
+Dec 07 20:51:57.000699 b6proof systemd[1]: Failed to start jarvis.service - JARVIS.
+0
+R reset halt                                     # [HALT RESTORED]: check "halt_equals_orig": true
+UNIT OK
+SETTLED {'jarvis.service': 'failed', 'jarvis-halt-alert@jarvis.service.service': 'inactive'}
+Failed to reset failed state of unit jarvis-halt-alert@jarvis.service.service: Unit jarvis-halt-alert@jarvis.service.service not loaded.
+{"reset": "halt", "store": ["jarvis_safety.db", "jarvis_safety.db.witness"], "db": [0, 988, "0o660"], "witness": [999, 988, "0o640"], "halt": [0, 0, "0o644"], "halt_equals_orig": true, "block": null, "marker": null, "record": "RELEASED\n"}
+##### TRANSPORT END 39_L1006.sh rc=0 end=2026-12-07T20:52:00+00:00

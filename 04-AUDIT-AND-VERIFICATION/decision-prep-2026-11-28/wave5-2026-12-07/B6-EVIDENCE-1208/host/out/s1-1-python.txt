@@ -1,0 +1,7 @@
+Python 3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2        25G  2.8G   21G  12% /
+2
+               total        used        free      shared  buff/cache   available
+Mem:            1967         297        1609           0         206        1670
+Swap:              0           0           0

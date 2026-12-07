@@ -1,0 +1,2 @@
+# OPERATOR TRANSPORT NOTE (not checklist text)
+echo 'B6 manual checklist r1 session log. Operator: Claude (owner decision 2026-12-07). Transport adaptation: each checklist block is delivered as a file and run by /home/jarvisadmin/run.sh as bash -v, output tee -a to this log; replaces sudo -i + script -f. After 3.5 each block runs with BASH_ENV=/root/b6m/env.sh (3.1 re-entry rule). Block copies in /root/b6m/blocks/.'

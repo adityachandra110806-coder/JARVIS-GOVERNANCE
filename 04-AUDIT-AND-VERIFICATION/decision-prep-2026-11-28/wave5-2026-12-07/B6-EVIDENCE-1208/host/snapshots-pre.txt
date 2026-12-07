@@ -1,0 +1,6 @@
+﻿SnapshotName="pre-b6-manual"
+SnapshotUUID="536a5feb-de17-4025-ac3b-bf69df920e3f"
+SnapshotDescription="Fresh Ubuntu 24.04.5 unattended install (rebuild 2026-12-07/08, clean password file), VM-only SSH key; taken before any checklist step. B6 P1-P4 manual checklist precondition 2."
+CurrentSnapshotName="pre-b6-manual"
+CurrentSnapshotUUID="536a5feb-de17-4025-ac3b-bf69df920e3f"
+CurrentSnapshotNode="SnapshotName"

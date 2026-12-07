@@ -1,0 +1,4 @@
+##### TRANSPORT BLOCK 04a_L118_adapted.sh mode=pre start=2026-12-07T18:40:04+00:00 sha256=bf23fe9b16c522f1b52331d6fcf85192879453700908b833c97d041cf0b68bdc
+umask 022
+mkdir -m 0700 /root/b6m /root/b6m/strace /root/b6m/pristine /root/b6m/rows
+##### TRANSPORT END 04a_L118_adapted.sh rc=0 end=2026-12-07T18:40:04+00:00
