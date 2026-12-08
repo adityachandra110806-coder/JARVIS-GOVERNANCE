@@ -77,3 +77,10 @@ Paused by message: #49 sandbox-fix scope Council (COUNCIL-b6-sandbox-fix-scope-1
   - #65 (fix 9, absolute audit path, draft, stacked on #60): review PASS (mutation: 21 tests fail).
   - #49 sandbox-fix Council ruling done. Aditya APPROVED option B plus B+ACL; implementation running in D:\jarvis-work\b6.
   - F-115 r1a final.
+
+- ORDER (Aditya 2026-12-08, strictly in order): 1 #49 fix -> 2 checklist r2 + Council -> 3 clean base VM -> 4 B6 re-run -> 5 scanner FP -> 6 sibling env probe -> 7 Linux queue check -> 8 NTI X1-X5 -> 9 refresh guide/briefs/tracker/memory.
+
+- VM DELETION LOG: jarvis-b6proof (B6 r1 run VM) was deleted 2026-12-08 after its evidence was archived, hash-verified (177ffd5c...ceece) and published (JARVIS-GOVERNANCE 70b08e3). Owner permission recorded 2026-12-08.
+- STEP 1 DONE: #49 fix 80c9f5c pushed; #50 merged with it (b4a6a1e) and pushed. NEXT: step 2, checklist r2.
+
+- STEP 2 DONE: checklist r2 (W-b6-manual-checklist-1208-r2, sha256 79830689...292c, 89 required IDs, driver 78ac06ff...8cf4). Council delta review: RUNNABLE, no edits (file verified final). NEXT: step 3, clean base VM.

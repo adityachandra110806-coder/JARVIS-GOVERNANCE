@@ -429,3 +429,23 @@ Tracker: followups\wave4-2026-12-06\WAVE4-TRACKER.md. No decisions are made here
   - Then checklist r2, a Council delta review, and a full P1-P4 re-run plus the new rows on a fresh disposable VM.
   - Draft-exit conditions as ruled.
 - **B+ACL: APPROVE.** Also refuse any POSIX ACL on safety files and directories, so the two P1 ACL rows can pass.
+
+## Owner decision 2026-12-08 (Aditya, chat; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **APPROVE building a reusable clean base VM.** It is installed once and never runs JARVIS. Each proof, Linux or NTI run uses a fresh linked clone of it, which keeps checklist precondition 1 ('never a machine that held JARVIS') because the base never runs anything.
+- **Order fixed by Aditya:**
+  1. #49 fix (security review, then commits on #49, then a merge into #50).
+  2. Checklist r2 and a Council delta review.
+  3. Clean base VM.
+  4. B6 re-run.
+  5. Scanner FP fixes.
+  6. Sibling env var probe.
+  7. Linux queue check.
+  8. NTI X1-X5.
+  9. Merge guide, briefs, tracker and memory refresh.
+
+## Owner permissions 2026-12-08 while Aditya is away (chat; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **Commits, pushes and DRAFT PRs on non-master branches**, without asking each time, for reviewed work in the agreed order. Only after an independent review passes. Decision sections only where Aditya already decided. Never master, never merge.
+- **Delete disposable VMs** once their evidence is archived and hash-verified (the used jarvis-b6proof now, each clone after its run). jarvis-gateb2 is never touched; the clean base VM is kept. Each deletion is logged.
+- **After a usage-limit reset:** continue the agreed order automatically from the saved progress.
+- **New candidate findings or design questions:** record them (Council ruling if cheap), register nothing, change no design, continue, and list them for Aditya.
+- Step 1 done: #49 fix committed 80c9f5c (normal push); merged into #50 as b4a6a1e (suite 2150 passed, 2 F-122 failures); pushed.
