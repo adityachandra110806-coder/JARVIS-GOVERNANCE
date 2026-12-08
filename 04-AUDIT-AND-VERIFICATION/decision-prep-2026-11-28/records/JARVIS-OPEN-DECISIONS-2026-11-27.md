@@ -449,3 +449,31 @@ Tracker: followups\wave4-2026-12-06\WAVE4-TRACKER.md. No decisions are made here
 - **After a usage-limit reset:** continue the agreed order automatically from the saved progress.
 - **New candidate findings or design questions:** record them (Council ruling if cheap), register nothing, change no design, continue, and list them for Aditya.
 - Step 1 done: #49 fix committed 80c9f5c (normal push); merged into #50 as b4a6a1e (suite 2150 passed, 2 F-122 failures); pushed.
+
+## Owner decisions 2026-12-08, evening (Aditya, chat Q&A; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **F-144: REGISTER as High.** Per COUNCIL-env-sibling-1208-r1: a relative or file: JARVIS_SAFETY_DB / AUTONOMY_DB / DATA makes halt and autonomy cwd-dependent, which is fail-open across processes. Record-only register PR, stacked on #62.
+- **F-144 fix: APPROVE preparing it** (refuse non-absolute values at bootstrap, plus a preflight blocker) as a reviewed draft PR. A Council protected-file scope ruling comes first.
+- **Scanner severity raises (run_python, schtasks /tr -> CRITICAL): KEEP HELD.** Both sinks are already gated.
+- **B-6 (World Model): DEFER explicitly**, with a reopen trigger, in the NOT_DONE_YET record.
+- **F-102:**
+  - Initial approver: Aditya via a named operator account (not the model's account); enrollment/revocation admin: Aditya for now.
+  - stdlib only.
+  - The RAISE path comes later as a separate design.
+  - Do NOT implement F-102 yet.
+- **F-115: APPROVE implementation** of the accepted clock-only design (r1a). A Council scope ruling comes first; reviewed draft PR, rebase-compatible with #60.
+- **Step 7: RESUME now**, with the tests launched detached on the VM.
+- **#49 evidence: ACCEPT the B6 proof evidence (89/89) once the Linux suite and a clean-clone interpreter trace pass.** Javed's review is still required before #49 leaves draft.
+
+## Owner decisions 2026-12-08, late (Aditya, chat Q&A; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **APPROVE prep work, after the approved steps:**
+  - answer sheets for Javed's open questions, plus one-page decision summaries per accepted design;
+  - keep the PRs mergeable (trial merges, prepared rebases);
+  - register hygiene, plus a dated continuity summary for the HANDOVER 10-05..11-27 gap;
+  - scanner audit of all open PR heads (record only).
+- **APPROVE small code fixes**, each Council-scoped and reviewed, as draft PRs:
+  - fix 10 follow-up (typed release() lock errors plus the persistent_guards pending claim row);
+  - the scanner gap Path(open(f).read()).unlink();
+  - the HALT-path sibling check (only if Council finds the same hazard);
+  - a 20-run CI soak for fix 10.
+- **Pacing:** steady, at most 2-3 agents, one VM at a time.
+- **When everything approved is done:** message Aditya with a short menu of next options.

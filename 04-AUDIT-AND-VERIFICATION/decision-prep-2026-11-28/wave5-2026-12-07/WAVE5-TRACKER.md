@@ -98,3 +98,51 @@ Paused by message: #49 sandbox-fix scope Council (COUNCIL-b6-sandbox-fix-scope-1
 - Checklist r3 (sha256 4b9e74f2...fa4a; propagation fix) ruled RUNNABLE by Council (file verified FINAL). Fresh linked clone jarvis-b6r3 made from clean-base, snapshot pre-b6-manual, started. r3 run starting.
 
 - STEP 4 DONE (2026-12-08): B6 checklist r3 on fresh clone jarvis-b6r3: 89/89 PASS (S 6, P1 40, P2 13, P3 20, P4 7, FINAL 3), no STOP. Archive 66c963b4...726c verified by the Director (241 members; scan clean). Published as B6R3-EVIDENCE-1208; the r2 partial record as B6R2-PARTIAL-EVIDENCE-1208.
+
+- Evidence comment posted on #49. VM DELETION LOG: jarvis-b6r3 clone deleted after its evidence was verified; the clean base is intact. NEXT: step 5, scanner FP fixes.
+
+- STEP 5: scanner FP fixes done (precision: content no longer taints delete sinks; label fixes). 15 -> 14 findings (812 os.remove, a re-triaged FP). Review running.
+- FOR ADITYA (design/governance question, recorded per away-mode): severity raises for run_python (local_dispatcher.py:788) and schtasks /tr (scheduling.py:128) to CRITICAL were built but HELD. They would make the repo scan exit 1 (runbook Stage 7 STOP) and break test_security_assistant's zero-CRITICAL assertion. Patch: D:\jarvis-work\wave5-2026-12-07\SCANFP-with-severity-raise.patch.
+
+- STEP 5 DONE: scanner FP fixes as a draft PR stacked on #59 (review FAIL -> fixed -> delta PASS). NEXT: step 6, sibling env var probe.
+
+- STEP 6 DONE: sibling env probe (W-env-sibling-probe-1208-r1). A relative or file: JARVIS_SAFETY_DB / AUTONOMY_DB makes halt and autonomy state cwd-dependent: a trip is invisible to another cwd (reports armed) and preflight shows emulated GO (fail-open). Blank and :memory: fail closed. Proposed High; NOT registered (away-mode rule). Council ruling running (COUNCIL-env-sibling-1208-r1) - FOR ADITYA.
+- STEP 7 RUNNING: Linux merge-queue check on linked clone jarvis-linuxq (combined tree plus #49 @80c9f5c).
+
+- FOR ADITYA: Council (COUNCIL-env-sibling-1208-r1, FINAL) recommends REGISTER F-144 High (relative/file: SAFETY_DB/AUTONOMY_DB/DATA make halt/autonomy cwd-dependent, fail-open across processes). trip() never writes the HALT file; the pinned cwd is not enforced. A fix needs its own protected scope (bootstrap.py). NOT registered, awaiting a Decision.
+
+- STEP 7 ON HOLD (2026-12-08):
+  - Combined merge of 26 non-draft PRs is clean (tip 2573112; only the documented conflicts). Bundles combined.bundle and b6.bundle are on the clone jarvis-linuxq (powered off, kept).
+  - Both Linux suites were killed mid-run when Claude Code reaped the ssh launcher for low host memory (~1.4 GB). No results.
+  - Per the harness rule, not restarted without Aditya.
+  - Resume: free memory, start jarvis-linuxq, run D:\jarvis-work\wave5-2026-12-07\linuxq\run_q.sh detached (nohup) on the VM, copy ~/q/out back, delete the clone.
+  - Steps 8 (NTI, also VM) and 9 wait behind step 7 (strict order).
+
+- Owner decisions recorded (2026-12-08 evening): F-144 register High plus prepare fix; severity raises held; B-6 defer; F-102 answers, no implementation; F-115 implement; step 7 resume; #49 evidence accepted conditional on Linux suite plus clean-clone trace.
+- EXTENDED ORDER: 7 Linux suites -> 8 NTI -> 9 refresh docs -> 10 F-144 register PR plus B-6 deferral record -> 11 F-144 fix (scope, then code) -> 12 F-115 implementation (scope, then code) -> 13 #49 clean-clone interpreter trace (if not covered in 7).
+
+- FULL QUEUE (Aditya 2026-12-08 late; steady, max 2-3 agents):
+  - 7 Linux check (running) -> 8 NTI -> 9 refresh docs -> 10 F-144 register plus B-6 deferral -> 11 F-144 fix -> 12 F-115 impl
+  - -> 13 answer sheets plus decision summaries -> 14 keep PRs mergeable -> 15 register hygiene plus HANDOVER gap summary -> 16 scanner audit of PR heads
+  - -> 17 fix-10 follow-up -> 18 scanner unlink gap -> 19 HALT-path sibling check -> 20 CI soak for fix 10
+  - -> then message Aditya with a menu.
+
+- MASTER PLAN approved 2026-12-08: C:\Users\DELL\.claude\plans\pasted-content-id-563f-jarvis-graceful-gray-of-b10e5d28-c7c3-4f24-b7a8-29adc7c5f8c8.md (steps 7-20 in strict order, then a menu for Aditya). Step 7 running.
+
+- STEP 17: Council scope GRANTED WITH CONDITIONS (COUNCIL-fix10-followup-scope-1208-r1, FINAL): guards.py release/active/may_recover plus persistent_guards begin_attempt claim-failure path; stack on #64. Worker waits for a free slot (max 2 agents).
+- STEP 19: Council HAZARD (COUNCIL-halt-path-1208-r1, FINAL). Relative JARVIS_HALT_FILE makes an operator halt invisible to another cwd (reproduced on Windows); a blank value can never trigger (inferred). Proposed High, candidate F-145. FOR ADITYA: registration needs a Decision.
+  - Fix (approved conditionally: 'if yes, small fix') needs bootstrap.py (protected), stacked on the F-144 fix branch, which does not exist yet (step 11 not done). Plan: fold the HALT check into the F-144 fix as Council suggests, once step 11 runs.
+- STEP 20: CI soak running (background script, scratch/ci-soak-fix10).
+
+- STEP 7 DONE: combined 26-PR tree on Linux: 0 failed / 2042 passed. #49 @80c9f5c on Linux: 2 failed (F-138 fstat fake, fixed by #45; F-122 POSIX XPASS, fixed by #38), 2091 passed. #49 clean-clone trace: exit 0, CRITICAL 0, HIGH 12 (master 10), so 2 new HIGH to triage before Aditya's conditional acceptance applies. Clone deleted. Outputs in linuxq\out.
+
+- STEP 18 DONE: scanner read-back taint, draft PR (stacked on #66). Review PASS (33 probes). Baseline unchanged at 14.
+
+- STEP 20 DONE: CI soak of 20 runs x 2 OSes on scratch/ci-soak-fix10. 0 contention-test failures. Overall failures are known base-master ones only. Summary: D:\jarvis-work\wave5-2026-12-07\soak\SOAK-SUMMARY.md.
+- STEP 17: review A PASS; review B interrupted by the usage limit (resuming). STEP 19: review A PASS (plus a missing-attribute test added, 71 pass); review B interrupted by the usage limit (resuming). STEP 18 DONE (#67).
+
+- STEP 19 DONE: F-144 plus HALT fix as a draft PR stacked on #65 (reviews A and B PASS; #49 conflict recipe in the PR body).
+- NEW CANDIDATE (record only, FOR ADITYA): a mistyped HALT parent dir or dangling symlink reads 'armed', and os_enforced misreports ENFORCED (core/safety.py:127-139, 202-213). Found by step 19 review B.
+
+- STEP 17 DONE: fix-10 follow-up as a draft PR stacked on #64 (reviews A PASS, B PASS WITH EDITS applied). Soak result commented on #64.
+- GOAL STEPS 17-20 COMPLETE.
