@@ -414,3 +414,18 @@ Tracker: followups\wave4-2026-12-06\WAVE4-TRACKER.md. No decisions are made here
   - Update F-131's reopen trigger with CAND-C.
   - **APPROVE a probe** of JARVIS_SAFETY_DB, JARVIS_AUTONOMY_DB and JARVIS_DATA ('', :memory:, relative, file:, across two cwds) before deciding whether to register a finding for them.
   - Record-only register PR.
+
+## Owner decision 2026-12-08 on the B6 proof result (Aditya, chat; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- The B6 P1-P4 run gave 66 PASS / 8 FAIL; the evidence is posted on #49.
+- **APPROVE 'investigate + fix, then re-run':**
+  1. Claude diagnoses why #49's death-check refuses under the runbook sandbox.
+  2. Claude proposes a fix to #49 and the runbook unit, via a Council scope ruling and an owner Decision before code.
+  3. Claude fixes the P4-F3 checker regex in a reviewed checklist r2.
+  4. Claude re-runs P1-P4 on a fresh disposable VM.
+- #49 and #50 stay draft.
+
+## Owner decisions 2026-12-08 on COUNCIL-b6-sandbox-fix-scope-1208-r1 (Aditya, chat; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **#49 fix: APPROVE option B (with Council's conditions)**, delivered as new commits on #49's branch (no force-push; Javed reviews the delta from 9a65035; #50 picks it up by merge).
+  - Then checklist r2, a Council delta review, and a full P1-P4 re-run plus the new rows on a fresh disposable VM.
+  - Draft-exit conditions as ruled.
+- **B+ACL: APPROVE.** Also refuse any POSIX ACL on safety files and directories, so the two P1 ACL rows can pass.

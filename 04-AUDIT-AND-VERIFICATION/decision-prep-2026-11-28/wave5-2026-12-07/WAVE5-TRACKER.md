@@ -65,3 +65,15 @@ All 5 paused agents were resumed from their saved points: the B6 operator (Secti
   - VM jarvis-b6proof powered off.
 - PR #62: register F-141..F-143; CAND-A merged into F-109.
 - F-109 addendum: Council ACCEPT WITH EDITS (E1-E4); author applying them.
+
+- F-115 clock-only design: Council ACCEPT WITH EDITS at G0; r1a final (5 edits applied, verified). No code is authorized; code needs a later owner Decision plus scope.
+- Fix 10 done (stress errors 44 -> 0); two reviews running. Fix 13 = draft PR #63 (review PASS). B6 diagnosis: mount-policy vs sandbox self-binds; Council scope ruling running.
+
+## PAUSED again 2026-12-08 (Aditya: credits low; pause, don't kill)
+Paused by message: #49 sandbox-fix scope Council (COUNCIL-b6-sandbox-fix-scope-1208-r1, partial); fix 9 worker (FIX9-WORKER-REPORT.md, partial; worktree wt-fix9); fix 10 reviews A and B (FIX10-REVIEW-A/B-PARTIAL.md). Done before the pause: F-115 r1a final; fix 10 code (uncommitted, wt-fix10); PRs #61, #62, #63. Not started: scanner FP fixes, the #49 fix and checklist r2, the B6 re-run, the Linux queue check, NTI experiments. Resume only on Aditya's word.
+
+- RESUMED 2026-12-08. Done since:
+  - #64 (fix 10 / F-141, draft, stacked on #36): reviews PASS and PASS WITH EDITS. Residual: release() untyped.
+  - #65 (fix 9, absolute audit path, draft, stacked on #60): review PASS (mutation: 21 tests fail).
+  - #49 sandbox-fix Council ruling done. Aditya APPROVED option B plus B+ACL; implementation running in D:\jarvis-work\b6.
+  - F-115 r1a final.
