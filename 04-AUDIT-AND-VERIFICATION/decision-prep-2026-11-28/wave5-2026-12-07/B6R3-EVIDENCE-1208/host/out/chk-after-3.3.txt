@@ -1,0 +1,24 @@
+##### TRANSPORT END 06_L154.sh rc=0 end=2026-12-08T12:34:30+00:00
+##### TRANSPORT BLOCK 07_L166.sh mode=sess start=2026-12-08T12:34:38+00:00 sha256=c50d460a15ba10ae1473614e1b20d9e3ec701605a184b811a1df8250291e51bf
+nft -f - <<'EOF'
+table inet b6proof {
+  chain out {
+    type filter hook output priority 0; policy drop;
+    oif "lo" accept
+    ct state established,related accept
+  }
+}
+EOF
+nft list table inet b6proof
+table inet b6proof {
+	chain out {
+		type filter hook output priority filter; policy drop;
+		oif "lo" accept
+		ct state established,related accept
+	}
+}
+timeout 5 bash -c 'exec 3<>/dev/tcp/1.1.1.1/443' 2>/dev/null && echo REACHABLE || echo BLOCKED
+BLOCKED
+##### TRANSPORT END 07_L166.sh rc=0 end=2026-12-08T12:34:43+00:00
+---PROCS
+no-runner

@@ -1,0 +1,2 @@
+# OPERATOR TRANSPORT NOTE (not checklist text)
+echo 'B6 manual checklist r2 session log (checklist sha256 79830689...292c). Operator: Claude (owner approval 2026-12-08). VM jarvis-b6r2 = linked clone of jarvis-cleanbase snapshot clean-base. Transport adaptation: each checklist block is delivered as a file and run by /home/jarvisadmin/run.sh as bash -v, output tee -a to this log; replaces sudo -i + script -f. After 3.5 each block runs with BASH_ENV=/root/b6m/env.sh (3.1 re-entry rule). Block copies in /root/b6m/blocks/.'

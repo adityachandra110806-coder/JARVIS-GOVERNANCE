@@ -84,3 +84,17 @@ Paused by message: #49 sandbox-fix scope Council (COUNCIL-b6-sandbox-fix-scope-1
 - STEP 1 DONE: #49 fix 80c9f5c pushed; #50 merged with it (b4a6a1e) and pushed. NEXT: step 2, checklist r2.
 
 - STEP 2 DONE: checklist r2 (W-b6-manual-checklist-1208-r2, sha256 79830689...292c, 89 required IDs, driver 78ac06ff...8cf4). Council delta review: RUNNABLE, no edits (file verified final). NEXT: step 3, clean base VM.
+
+- STEP 3 ON HOLD (2026-12-08): the jarvis-cleanbase VM install was started and the VM is running. Claude Code killed the host-side wait loop (install watcher plus sudo test) because the system was critically low on memory (about 1.4 GB available). Per the harness rule it is NOT restarted until Aditya says so. To resume: confirm the install finished (SSH key login, record the host key in known_hosts_cleanbase), test sudo via cmd redirect from vm-password-cleanbase.txt, shut down, take the clean-base snapshot, keep it powered off.
+
+- STEP 3 DONE (2026-12-08): jarvis-cleanbase installed. Login and sudo OK. Verified clean (no jarvis user, no /etc/jarvis, empty /srv). Powered off; single snapshot 'clean-base' (never runs JARVIS). NEXT: step 4, a linked clone plus the B6 r2 run.
+
+- STEP 4 IN PROGRESS (2026-12-08): linked clone jarvis-b6r2 made from jarvis-cleanbase snapshot clean-base. Single snapshot pre-b6-manual. Running. Operator agent running checklist r2. Progress: D:\jarvis-work\wave5-2026-12-07\b6r2-evidence\PROGRESS.md.
+
+- B6 r2 run: PARTIAL / FAIL by STOP in 5.1. Checklist fixture defect: mount propagation gave 17 lines vs 13. Not a code fail. 6 setup PASS, 83 NOT EXECUTED. Archive 74d02806...ae00b verified by the Director.
+- VM DELETION LOG: jarvis-b6r2 linked clone deleted after its evidence was verified; base jarvis-cleanbase and its clean-base snapshot are intact.
+- Checklist r3 (propagation fix) in progress.
+
+- Checklist r3 (sha256 4b9e74f2...fa4a; propagation fix) ruled RUNNABLE by Council (file verified FINAL). Fresh linked clone jarvis-b6r3 made from clean-base, snapshot pre-b6-manual, started. r3 run starting.
+
+- STEP 4 DONE (2026-12-08): B6 checklist r3 on fresh clone jarvis-b6r3: 89/89 PASS (S 6, P1 40, P2 13, P3 20, P4 7, FINAL 3), no STOP. Archive 66c963b4...726c verified by the Director (241 members; scan clean). Published as B6R3-EVIDENCE-1208; the r2 partial record as B6R2-PARTIAL-EVIDENCE-1208.

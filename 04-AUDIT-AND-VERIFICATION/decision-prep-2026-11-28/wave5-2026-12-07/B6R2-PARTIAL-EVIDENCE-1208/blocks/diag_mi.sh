@@ -1,0 +1,1 @@
+awk '$5 ~ /^\/srv\/b6p1/ || $5 == "/"' /proc/self/mountinfo

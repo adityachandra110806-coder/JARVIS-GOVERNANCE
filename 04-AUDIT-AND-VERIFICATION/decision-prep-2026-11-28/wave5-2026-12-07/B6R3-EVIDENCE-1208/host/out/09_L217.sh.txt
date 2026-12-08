@@ -1,0 +1,39 @@
+##### TRANSPORT BLOCK 09_L217.sh mode=sess start=2026-12-08T12:35:01+00:00 sha256=f99926ba245eca963c1fc786c9991fc70ea64666e19c29d10cdb92b034a8a1da
+( set -euo pipefail
+# Governance directory: root owns it, jarvis may read, jarvis may NOT write.
+sudo mkdir -p /etc/jarvis
+sudo chown root:root /etc/jarvis
+sudo chmod 755 /etc/jarvis
+
+# Secure the ancestors first; never recursively give /srv/jarvis to jarvis.
+sudo install -d -o root -g root -m 0755 /srv /srv/jarvis
+stat -c '%U:%G %a %n' / /srv /srv/jarvis
+# Expect root:root 755 for all three. STOP on any mismatch (including /).
+for d in / /srv /srv/jarvis; do
+  if sudo -u jarvis test -w "$d"; then
+    echo "STOP: jarvis can write $d" >&2
+    exit 1
+  fi
+done
+
+# Only runtime storage is jarvis-owned. Workspace is created in Stage 3.
+sudo install -d -o jarvis -g jarvis -m 0750 /srv/jarvis/data /srv/jarvis/backups
+
+# Start HALTED. HALT is an application gate, not writer quiescence (Stage 12).
+# Stage 15 remains blocked by F-093/F-094.
+sudo touch /etc/jarvis/HALT
+sudo chown root:root /etc/jarvis/HALT
+)
+root:root 755 /
+root:root 755 /srv
+root:root 755 /srv/jarvis
+sudo -u jarvis rm -f /etc/jarvis/HALT      # must print "Permission denied"
+rm: cannot remove '/etc/jarvis/HALT': Permission denied
+sudo -u jarvis touch /etc/jarvis/TEST      # must print "Permission denied"
+touch: cannot touch '/etc/jarvis/TEST': Permission denied
+chmod 0644 /etc/jarvis/HALT
+cp /etc/jarvis/HALT /root/b6m/HALT.orig
+stat -c '%n %U:%G %a %s' /etc/jarvis/HALT /root/b6m/HALT.orig
+/etc/jarvis/HALT root:root 644 0
+/root/b6m/HALT.orig root:root 644 0
+##### TRANSPORT END 09_L217.sh rc=0 end=2026-12-08T12:35:02+00:00

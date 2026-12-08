@@ -1,0 +1,16 @@
+97fbb55590ad4db83d4f1eb9a7f17ba4ec3a017819c9495c6671a451aa1e20e8  run.sh
+0000000   #   !   /   b   i   n   /   b   a   s   h  \n   #       B   6
+ 12:32:23 up  2:48,  1 user,  load average: 0.09, 0.08, 0.03
+.
+..
+.bash_logout
+.bashrc
+blocks
+.cache
+.profile
+run.sh
+.ssh
+.sudo_as_admin_successful
+sudo: a password is required
+no-srv-jarvis
+no-jarvis-user

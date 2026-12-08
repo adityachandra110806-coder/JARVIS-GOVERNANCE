@@ -1,0 +1,14 @@
+##### TRANSPORT BLOCK 05_L140_url.sh mode=sess start=2026-12-08T12:34:24+00:00 sha256=b8f67598aca5f70d6c7faff60075b724f7db5a04be292eef3f5ea51ac1ce58c1
+export PINNED=80c9f5cffd5081e3c153b892594c08546220d861
+git clone --no-checkout https://github.com/adityachandra110806-coder/JARVIS.git /root/b6m/src
+Cloning into '/root/b6m/src'...
+git -C /root/b6m/src fetch origin fix/b6-killswitch-cp0708
+From https://github.com/adityachandra110806-coder/JARVIS
+ * branch            fix/b6-killswitch-cp0708 -> FETCH_HEAD
+git -C /root/b6m/src checkout --detach "$PINNED"
+HEAD is now at 80c9f5c fix(b6): accept systemd identity self-binds; refuse POSIX ACLs (option B + ACL)
+git -C /root/b6m/src rev-parse HEAD
+80c9f5cffd5081e3c153b892594c08546220d861
+git -C /root/b6m/src status --porcelain | wc -l
+0
+##### TRANSPORT END 05_L140_url.sh rc=0 end=2026-12-08T12:34:29+00:00

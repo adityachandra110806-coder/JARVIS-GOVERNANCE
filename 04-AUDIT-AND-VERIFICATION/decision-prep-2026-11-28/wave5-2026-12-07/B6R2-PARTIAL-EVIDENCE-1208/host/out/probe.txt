@@ -1,0 +1,12 @@
+cleanbase
+uid=1000(jarvisadmin) gid=1000(jarvisadmin) groups=1000(jarvisadmin),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),101(lxd)
+total 32
+drwxr-x--- 5 jarvisadmin jarvisadmin 4096 Dec  8 09:32 .
+drwxr-xr-x 3 root        root        4096 Dec  8 09:15 ..
+-rw-r--r-- 1 jarvisadmin jarvisadmin  220 Mar 31  2024 .bash_logout
+-rw-r--r-- 1 jarvisadmin jarvisadmin 3771 Mar 31  2024 .bashrc
+drwxrwxr-x 2 jarvisadmin jarvisadmin 4096 Dec  8 09:32 blocks
+drwx------ 2 jarvisadmin jarvisadmin 4096 Dec  8 09:29 .cache
+-rw-r--r-- 1 jarvisadmin jarvisadmin  807 Mar 31  2024 .profile
+drwx------ 2 jarvisadmin jarvisadmin 4096 Dec  8 09:27 .ssh
+-rw-r--r-- 1 jarvisadmin jarvisadmin    0 Dec  8 09:29 .sudo_as_admin_successful

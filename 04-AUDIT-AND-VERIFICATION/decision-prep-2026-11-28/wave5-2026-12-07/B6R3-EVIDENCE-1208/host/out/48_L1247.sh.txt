@@ -1,0 +1,107 @@
+##### TRANSPORT BLOCK 48_L1247.sh mode=env start=2026-12-08T12:41:28+00:00 sha256=910ba7d30c2082c2287b56ebc180d9fcf84dc02313defa3c289122e50dc7536e
+##### BASH_ENV=/root/b6m/env.sh (re-entry: env.sh sourced, checklist 3.1)
+export PINNED=80c9f5cffd5081e3c153b892594c08546220d861
+export JU=$(id -u jarvis) JG=$(id -g jarvis)
+export PY=/srv/jarvis/venv/bin/python DRV=/usr/local/lib/b6manual/drv.py EV=/root/b6m
+export DB=/srv/jarvis/safety/jarvis_safety.db WIT=/srv/jarvis/safety/jarvis_safety.db.witness
+export RECORD=/var/lib/jarvis-interlock/last-invocation BLOCK=/etc/jarvis/RESTART_BLOCK
+export ALERTS=/var/log/b6proof-alerts.jsonl
+cd /   # same working directory as the kit's runs
+# Root route of the driver, system python (the kit's root orchestrator interpreter).
+R()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/python3 -I -B "$DRV" "$@"; }
+# Root route of the driver, venv python (the kit's root driver interpreter, P1 root probes).
+RV() { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 "$PY" -I -B "$DRV" "$@"; }
+# [AS JARVIS]: jarvis UID and primary GID, supplementary groups cleared, no capabilities.
+J()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 setpriv --reuid="$JU" --regid="$JG" --clear-groups -- "$PY" -I -B "$DRV" "$@"; }
+# [AS JARVIS] under strace, P2 trace set (kit drv(trace=...)).
+JT() { local name=$1; shift; strace -f -yy -tt -o "$EV/strace/$name.strace" -e trace=open,openat,close,dup,dup2,dup3,fcntl \
+       env -i PATH=/usr/bin:/bin LANG=C.UTF-8 setpriv --reuid="$JU" --regid="$JG" --clear-groups -- "$PY" -I -B "$DRV" "$@"; }
+# One check row: prints a header, runs the command, saves output and exit code.
+row() { local id=$1; shift; echo "===== $id $(date -Is)"; "$@" 2>&1 | tee -a "$EV/rows/$id.txt"; local rc=${PIPESTATUS[0]}; echo "rc=$rc" | tee -a "$EV/rows/$id.txt"; }
+# Receipts (kit receipt()).
+rcpt() { stat -c '%n|%F|%U:%G|%u:%g|%a|ino=%i|nlink=%h|dev=%d' "$@" 2>&1; getfacl -p -n "$@" 2>&1; }
+cur()  { journalctl -n 1 --show-cursor -o cat --no-pager | sed -n 's/^-- cursor: //p'; }
+jrn()  { sleep 2; journalctl --after-cursor "$1" -u jarvis.service -u jarvis-halt-alert@jarvis.service.service -o short-precise --no-pager; }
+props(){ systemctl show jarvis.service -p ActiveState,SubState,Result,NRestarts,ExecMainStatus,ExecMainCode,InvocationID; }
+settle_unit() { for i in $(seq 60); do s=$(systemctl show -p ActiveState --value jarvis.service); case "$s" in inactive|failed) echo "settled: $s"; return 0;; esac; sleep 2; done; echo "NOT SETTLED after 120 s"; }
+rbc()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/local/libexec/jarvis-restart-block-check; }
+dc()   { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 INVOCATION_ID="$1" /usr/local/libexec/jarvis-death-check; }
+# P4: death-check as root under strace (kit p4_case trace set); extra strace args (inject) go before env.
+p4run(){ local id=$1 inv=$2; shift 2; strace -f -yy -tt -o "$EV/strace/$id.strace" \
+         -e trace=execve,openat,newfstatat,statx,rename,renameat,renameat2,fsync,unlinkat,setuid,setresuid,setgroups "$@" \
+         env -i PATH=/usr/bin:/bin LANG=C.UTF-8 INVOCATION_ID="$inv" /usr/local/libexec/jarvis-death-check 2> "$EV/rows/$id.err"
+         local rc=$?; echo "$rc" > "$EV/rows/$id.rc"; echo "rc=$rc"; cat "$EV/rows/$id.err"; }
+p4obs(){ R p4-observe "$EV/strace/$1.strace" "$EV/rows/$1.err" "$(cat "$EV/rows/$1.rc")" "$2" "$3" | tee "$EV/rows/$1.json"; }
+R reset nohalt                                   # [HALT REMOVED]
+UNIT OK (MI variant: only a fourth ExecStartPre +/usr/bin/cat /proc/self/mountinfo is added)
+SETTLED {'jarvis.service': 'inactive', 'jarvis-halt-alert@jarvis.service.service': 'inactive'}
+Failed to reset failed state of unit jarvis.service: Unit jarvis.service not loaded.
+Failed to reset failed state of unit jarvis-halt-alert@jarvis.service.service: Unit jarvis-halt-alert@jarvis.service.service not loaded.
+{"reset": "nohalt", "store": ["jarvis_safety.db", "jarvis_safety.db.witness"], "db": [0, 988, "0o660"], "witness": [999, 988, "0o640"], "halt": null, "halt_equals_orig": false, "block": null, "marker": null, "record": "RELEASED\n"}
+R set-mode clean
+{"mode_file": "clean", "stat": [0, 0, "0o644"]}
+CUR=$(cur); echo "$CUR" > "$EV/rows/P3-SD-MOUNTINFO.cursor"
+R start
+UNIT OK (MI variant: only a fourth ExecStartPre +/usr/bin/cat /proc/self/mountinfo is added)
+START_RC=0
+settle_unit
+settled: inactive
+props | tee "$EV/rows/P3-SD-MOUNTINFO.props"
+Result=success
+NRestarts=0
+ExecMainCode=0
+ExecMainStatus=0
+ActiveState=inactive
+SubState=dead
+InvocationID=
+jrn "$CUR" | tee "$EV/rows/P3-SD-MOUNTINFO.journal"
+Dec 08 12:41:29.637510 cleanbase systemd[1]: Starting jarvis.service - JARVIS...
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 338 86 8:2 / / rw,relatime shared:279 master:1 - ext4 /dev/sda2 rw
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 339 338 0:5 / /dev rw,nosuid,relatime shared:280 master:2 - devtmpfs udev rw,size=965596k,nr_inodes=241399,mode=755,inode64
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 340 339 0:23 / /dev/pts rw,nosuid,noexec,relatime shared:281 master:3 - devpts devpts rw,gid=5,mode=620,ptmxmode=000
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 341 339 0:25 / /dev/shm rw,nosuid,nodev shared:282 master:4 - tmpfs tmpfs rw,inode64
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 342 339 0:31 / /dev/hugepages rw,nosuid,nodev,relatime shared:283 master:14 - hugetlbfs hugetlbfs rw,pagesize=2M
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 343 339 0:19 / /dev/mqueue rw,nosuid,nodev,noexec,relatime shared:284 master:15 - mqueue mqueue rw
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 344 338 0:24 / /run rw,nosuid,nodev,noexec,relatime shared:285 master:5 - tmpfs tmpfs rw,size=201492k,mode=755,inode64
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 345 344 0:26 / /run/lock rw,nosuid,nodev,noexec,relatime shared:286 master:6 - tmpfs tmpfs rw,size=5120k,inode64
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 346 344 0:43 / /run/user/1000 rw,nosuid,nodev,relatime shared:287 master:249 - tmpfs tmpfs rw,size=201488k,nr_inodes=50372,mode=700,uid=1000,gid=1000,inode64
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 347 338 0:21 / /sys rw,nosuid,nodev,noexec,relatime shared:290 master:7 - sysfs sysfs rw
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 348 347 0:6 / /sys/kernel/security rw,nosuid,nodev,noexec,relatime shared:291 master:8 - securityfs securityfs rw
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 349 347 0:27 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:292 master:9 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 350 347 0:28 / /sys/fs/pstore rw,nosuid,nodev,noexec,relatime shared:294 master:10 - pstore pstore rw
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 351 347 0:29 / /sys/fs/bpf rw,nosuid,nodev,noexec,relatime shared:295 master:11 - bpf bpf rw,mode=700
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 352 347 0:7 / /sys/kernel/debug rw,nosuid,nodev,noexec,relatime shared:296 master:16 - debugfs debugfs rw
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 353 347 0:12 / /sys/kernel/tracing rw,nosuid,nodev,noexec,relatime shared:297 master:17 - tracefs tracefs rw
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 354 347 0:32 / /sys/fs/fuse/connections rw,nosuid,nodev,noexec,relatime shared:298 master:18 - fusectl fusectl rw
+Dec 08 12:41:30.929137 cleanbase cat[9342]: 355 347 0:20 / /sys/kernel/config rw,nosuid,nodev,noexec,relatime shared:299 master:19 - configfs configfs rw
+Dec 08 12:41:30.936075 cleanbase cat[9342]: 356 338 0:22 / /proc rw,nosuid,nodev,noexec,relatime shared:300 master:12 - proc proc rw
+Dec 08 12:41:30.936075 cleanbase cat[9342]: 357 356 0:30 / /proc/sys/fs/binfmt_misc rw,relatime shared:301 master:13 - autofs systemd-1 rw,fd=32,pgrp=1,timeout=0,minproto=5,maxproto=5,direct,pipe_ino=3646
+Dec 08 12:41:30.936075 cleanbase cat[9342]: 358 357 0:33 / /proc/sys/fs/binfmt_misc rw,nosuid,nodev,noexec,relatime shared:302 master:29 - binfmt_misc binfmt_misc rw
+Dec 08 12:41:30.936075 cleanbase cat[9342]: 359 344 0:24 /systemd/inaccessible/dir /run/credentials ro,nosuid,nodev,noexec,relatime shared:288 master:5 - tmpfs tmpfs rw,size=201492k,mode=755,inode64
+Dec 08 12:41:30.936075 cleanbase cat[9342]: 360 344 0:24 /systemd/propagate/jarvis.service /run/systemd/incoming ro,nosuid,nodev,noexec,relatime master:5 - tmpfs tmpfs rw,size=201492k,mode=755,inode64
+Dec 08 12:41:30.936075 cleanbase cat[9342]: 361 338 8:2 /srv/jarvis/app/workspace /srv/jarvis/app/workspace rw,relatime shared:303 master:1 - ext4 /dev/sda2 rw
+Dec 08 12:41:30.936075 cleanbase cat[9342]: 362 338 8:2 /srv/jarvis/backups /srv/jarvis/backups rw,relatime shared:304 master:1 - ext4 /dev/sda2 rw
+Dec 08 12:41:30.936075 cleanbase cat[9342]: 363 338 8:2 /srv/jarvis/data /srv/jarvis/data rw,relatime shared:305 master:1 - ext4 /dev/sda2 rw
+Dec 08 12:41:30.936075 cleanbase cat[9342]: 364 338 8:2 /srv/jarvis/safety /srv/jarvis/safety rw,relatime shared:306 master:1 - ext4 /dev/sda2 rw
+Dec 08 12:41:30.936075 cleanbase cat[9342]: 365 349 0:27 /system.slice/jarvis.service/memory.pressure /sys/fs/cgroup/system.slice/jarvis.service/memory.pressure rw,nosuid,nodev,noexec,relatime shared:293 master:9 - cgroup2 cgroup2 rw,nsdelegate,memory_recursiveprot
+Dec 08 12:41:30.936075 cleanbase cat[9342]: 366 338 8:2 /var/lib/jarvis-interlock /var/lib/jarvis-interlock rw,relatime shared:307 master:1 - ext4 /dev/sda2 rw
+Dec 08 12:41:30.950940 cleanbase systemd[1]: Started jarvis.service - JARVIS.
+Dec 08 12:41:31.080113 cleanbase b6proof-fixture[9345]: B6PROOF-FIXTURE-RUN mode=clean invocation=4b1511677c3945b7b8d44f1126ae4147 uid=999 gid=988
+Dec 08 12:41:31.722943 cleanbase systemd[1]: jarvis.service: Deactivated successfully.
+Dec 08 12:41:31.724265 cleanbase systemd[1]: jarvis.service: Consumed 1.856s CPU time, 11.2M memory peak, 0B memory swap peak.
+R mountinfo "$CUR" | tee "$EV/rows/P3-SD-MOUNTINFO.json"
+{"journalctl_rc": 0, "lines": 29, "unparsed": 0, "malformed": 0, "root": {"mount_id": "338", "device": "8:2", "root": "/"}, "entries": {"/srv/jarvis/app/workspace": {"mount_id": "361", "device": "8:2", "root": "/srv/jarvis/app/workspace"}, "/srv/jarvis/data": {"mount_id": "363", "device": "8:2", "root": "/srv/jarvis/data"}, "/srv/jarvis/backups": {"mount_id": "362", "device": "8:2", "root": "/srv/jarvis/backups"}, "/srv/jarvis/safety": {"mount_id": "364", "device": "8:2", "root": "/srv/jarvis/safety"}, "/var/lib/jarvis-interlock": {"mount_id": "366", "device": "8:2", "root": "/var/lib/jarvis-interlock"}}, "identity_self_bind": {"/srv/jarvis/app/workspace": true, "/srv/jarvis/data": true, "/srv/jarvis/backups": true, "/srv/jarvis/safety": true, "/var/lib/jarvis-interlock": true}, "etc_jarvis_separate_mount": false, "predicate_ok": true}
+R stop                                           # verifies the MI variant, then stops
+UNIT OK (MI variant: only a fourth ExecStartPre +/usr/bin/cat /proc/self/mountinfo is added)
+SETTLED {'jarvis.service': 'inactive', 'jarvis-halt-alert@jarvis.service.service': 'inactive'}
+rm /etc/systemd/system/jarvis.service.d/50-b6proof-mountinfo.conf
+systemctl daemon-reload
+R verify-units                                   # must print plain "UNIT OK"
+UNIT OK
+R reset halt                                     # [HALT RESTORED]: check "halt_equals_orig": true
+UNIT OK
+SETTLED {'jarvis.service': 'inactive', 'jarvis-halt-alert@jarvis.service.service': 'inactive'}
+Failed to reset failed state of unit jarvis.service: Unit jarvis.service not loaded.
+Failed to reset failed state of unit jarvis-halt-alert@jarvis.service.service: Unit jarvis-halt-alert@jarvis.service.service not loaded.
+{"reset": "halt", "store": ["jarvis_safety.db", "jarvis_safety.db.witness"], "db": [0, 988, "0o660"], "witness": [999, 988, "0o640"], "halt": [0, 0, "0o644"], "halt_equals_orig": true, "block": null, "marker": null, "record": "RELEASED\n"}
+##### TRANSPORT END 48_L1247.sh rc=0 end=2026-12-08T12:41:38+00:00

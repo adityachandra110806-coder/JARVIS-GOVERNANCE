@@ -1,0 +1,134 @@
+##### TRANSPORT BLOCK 23_L608.sh mode=env start=2026-12-08T09:35:52+00:00 sha256=095812a1898721beff400883fbae6d181bca423930890f77e77f5c1da79de373
+##### BASH_ENV=/root/b6m/env.sh (re-entry: env.sh sourced, checklist 3.1)
+export PINNED=80c9f5cffd5081e3c153b892594c08546220d861
+export JU=$(id -u jarvis) JG=$(id -g jarvis)
+export PY=/srv/jarvis/venv/bin/python DRV=/usr/local/lib/b6manual/drv.py EV=/root/b6m
+export DB=/srv/jarvis/safety/jarvis_safety.db WIT=/srv/jarvis/safety/jarvis_safety.db.witness
+export RECORD=/var/lib/jarvis-interlock/last-invocation BLOCK=/etc/jarvis/RESTART_BLOCK
+export ALERTS=/var/log/b6proof-alerts.jsonl
+cd /   # same working directory as the kit's runs
+# Root route of the driver, system python (the kit's root orchestrator interpreter).
+R()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/python3 -I -B "$DRV" "$@"; }
+# Root route of the driver, venv python (the kit's root driver interpreter, P1 root probes).
+RV() { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 "$PY" -I -B "$DRV" "$@"; }
+# [AS JARVIS]: jarvis UID and primary GID, supplementary groups cleared, no capabilities.
+J()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 setpriv --reuid="$JU" --regid="$JG" --clear-groups -- "$PY" -I -B "$DRV" "$@"; }
+# [AS JARVIS] under strace, P2 trace set (kit drv(trace=...)).
+JT() { local name=$1; shift; strace -f -yy -tt -o "$EV/strace/$name.strace" -e trace=open,openat,close,dup,dup2,dup3,fcntl \
+       env -i PATH=/usr/bin:/bin LANG=C.UTF-8 setpriv --reuid="$JU" --regid="$JG" --clear-groups -- "$PY" -I -B "$DRV" "$@"; }
+# One check row: prints a header, runs the command, saves output and exit code.
+row() { local id=$1; shift; echo "===== $id $(date -Is)"; "$@" 2>&1 | tee -a "$EV/rows/$id.txt"; local rc=${PIPESTATUS[0]}; echo "rc=$rc" | tee -a "$EV/rows/$id.txt"; }
+# Receipts (kit receipt()).
+rcpt() { stat -c '%n|%F|%U:%G|%u:%g|%a|ino=%i|nlink=%h|dev=%d' "$@" 2>&1; getfacl -p -n "$@" 2>&1; }
+cur()  { journalctl -n 1 --show-cursor -o cat --no-pager | sed -n 's/^-- cursor: //p'; }
+jrn()  { sleep 2; journalctl --after-cursor "$1" -u jarvis.service -u jarvis-halt-alert@jarvis.service.service -o short-precise --no-pager; }
+props(){ systemctl show jarvis.service -p ActiveState,SubState,Result,NRestarts,ExecMainStatus,ExecMainCode,InvocationID; }
+settle_unit() { for i in $(seq 60); do s=$(systemctl show -p ActiveState --value jarvis.service); case "$s" in inactive|failed) echo "settled: $s"; return 0;; esac; sleep 2; done; echo "NOT SETTLED after 120 s"; }
+rbc()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/local/libexec/jarvis-restart-block-check; }
+dc()   { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 INVOCATION_ID="$1" /usr/local/libexec/jarvis-death-check; }
+# P4: death-check as root under strace (kit p4_case trace set); extra strace args (inject) go before env.
+p4run(){ local id=$1 inv=$2; shift 2; strace -f -yy -tt -o "$EV/strace/$id.strace" \
+         -e trace=execve,openat,newfstatat,statx,rename,renameat,renameat2,fsync,unlinkat,setuid,setresuid,setgroups "$@" \
+         env -i PATH=/usr/bin:/bin LANG=C.UTF-8 INVOCATION_ID="$inv" /usr/local/libexec/jarvis-death-check 2> "$EV/rows/$id.err"
+         local rc=$?; echo "$rc" > "$EV/rows/$id.rc"; echo "rc=$rc"; cat "$EV/rows/$id.err"; }
+p4obs(){ R p4-observe "$EV/strace/$1.strace" "$EV/rows/$1.err" "$(cat "$EV/rows/$1.rc")" "$2" "$3" | tee "$EV/rows/$1.json"; }
+systemctl daemon-reload
+systemctl cat jarvis.service jarvis-halt-alert@.service | tee "$EV/rows/S2-UNIT-cat.txt"
+# /etc/systemd/system/jarvis.service
+[Unit]
+Description=JARVIS
+After=network-online.target
+
+[Service]
+Type=simple
+User=jarvis
+Group=jarvis
+EnvironmentFile=/etc/jarvis/jarvis.env
+WorkingDirectory=/srv/jarvis/app
+
+# Refuse to start if the halt file is present. Belt to the code's braces.
+# The message and exit status 3 make the refusal attributable (Stage 13, test 1).
+ExecStartPre=/bin/sh -c 'if test -f /etc/jarvis/HALT; then echo "JARVIS-HALT-REFUSAL: /etc/jarvis/HALT present" >&2; exit 3; fi'
+ExecStart=/srv/jarvis/venv/bin/python -m main
+
+Restart=on-failure
+RestartSec=10
+
+# --- OS-level confinement. These do the enforcing, not the Python. ---
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/jarvis/app/workspace /srv/jarvis/data /srv/jarvis/backups /srv/jarvis/safety /var/lib/jarvis-interlock
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+MemoryMax=4G
+CPUQuota=200%
+TasksMax=256
+
+[Install]
+WantedBy=multi-user.target
+
+# /etc/systemd/system/jarvis.service.d/10-cp0708-interlock.conf
+# DRAFT. Target unit requires the G5 decision.
+[Unit]
+OnFailure=jarvis-halt-alert@%n.service
+
+[Service]
+Restart=on-failure
+RestartPreventExitStatus=78
+ExecStartPre=+/usr/local/libexec/jarvis-restart-block-check
+ExecStartPre=+/usr/local/libexec/jarvis-death-check
+
+# /etc/systemd/system/jarvis.service.d/20-b6proof-fixture.conf
+# B6PROOF FIXTURE (disposable VM only): the main process is a fixture, never the daemon.
+[Unit]
+StartLimitIntervalSec=600
+StartLimitBurst=3
+
+[Service]
+ExecStart=
+ExecStart=/usr/local/libexec/b6proof-fixture
+
+# /etc/systemd/system/jarvis-halt-alert@.service
+# DRAFT. Review exact bytes and alert transport before installation.
+[Unit]
+Description=JARVIS protected halt and failure alert for %I
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/jarvis-death-check --alert
+TimeoutStartSec=180s
+systemctl show jarvis.service -p User,Group,Restart,RestartUSec,RestartPreventExitStatus,StartLimitBurst,StartLimitIntervalUSec,OnFailure,ProtectSystem,ReadWritePaths,UnitFileState,NoNewPrivileges,CapabilityBoundingSet | tee "$EV/rows/S2-UNIT-show.txt"
+Restart=on-failure
+RestartUSec=10s
+RestartPreventExitStatus=78
+CapabilityBoundingSet=
+User=jarvis
+Group=jarvis
+ReadWritePaths=/srv/jarvis/app/workspace /srv/jarvis/data /srv/jarvis/backups /srv/jarvis/safety /var/lib/jarvis-interlock
+ProtectSystem=strict
+NoNewPrivileges=yes
+OnFailure=jarvis-halt-alert@jarvis.service.service
+UnitFileState=disabled
+StartLimitIntervalUSec=10min
+StartLimitBurst=3
+systemctl show jarvis.service -p ExecStart,ExecStartPre | tee -a "$EV/rows/S2-UNIT-show.txt"
+ExecStartPre={ path=/bin/sh ; argv[]=/bin/sh -c if test -f /etc/jarvis/HALT; then echo "JARVIS-HALT-REFUSAL: /etc/jarvis/HALT present" >&2; exit 3; fi ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+ExecStartPre={ path=/usr/local/libexec/jarvis-restart-block-check ; argv[]=/usr/local/libexec/jarvis-restart-block-check ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+ExecStartPre={ path=/usr/local/libexec/jarvis-death-check ; argv[]=/usr/local/libexec/jarvis-death-check ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+ExecStart={ path=/usr/local/libexec/b6proof-fixture ; argv[]=/usr/local/libexec/b6proof-fixture ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+systemctl show jarvis-halt-alert@jarvis.service.service -p Type,TimeoutStartUSec,ExecStart,Restart | tee -a "$EV/rows/S2-UNIT-show.txt"
+Type=oneshot
+Restart=no
+TimeoutStartUSec=3min
+ExecStart={ path=/usr/local/libexec/jarvis-death-check ; argv[]=/usr/local/libexec/jarvis-death-check --alert ; ignore_errors=no ; start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }
+row S2-UNIT R verify-units
+===== S2-UNIT 2026-12-08T09:35:53+00:00
+UNIT OK
+rc=0
+##### TRANSPORT END 23_L608.sh rc=0 end=2026-12-08T09:35:53+00:00

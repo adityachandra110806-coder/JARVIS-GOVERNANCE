@@ -1,0 +1,11 @@
+##### TRANSPORT BLOCK 06_L152.sh mode=sess start=2026-12-08T09:34:19+00:00 sha256=049e784ded895d4827d2497b91d83332b1b6d7b47ba863140ce0e64a64b2d9eb
+{ hostnamectl --static; systemd-detect-virt; uname -r; systemctl --version | head -n 1; python3 -VV
+  python3 -I -c 'import sqlite3; print("sqlite", sqlite3.sqlite_version)'; date -u -Is; } 2>&1 | tee /root/b6m/header.txt
+cleanbase
+oracle
+6.8.0-155-generic
+systemd 255 (255.4-1ubuntu8.18)
+Python 3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]
+sqlite 3.45.1
+2026-12-08T09:34:20+00:00
+##### TRANSPORT END 06_L152.sh rc=0 end=2026-12-08T09:34:20+00:00

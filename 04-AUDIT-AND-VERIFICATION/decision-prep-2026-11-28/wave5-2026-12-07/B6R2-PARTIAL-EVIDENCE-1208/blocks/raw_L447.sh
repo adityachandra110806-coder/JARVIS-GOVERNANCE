@@ -1,0 +1,1 @@
+row S0-DAEMON-DISABLED bash -c 'echo "is-enabled=[$(systemctl is-enabled jarvis.service)] is-active=[$(systemctl is-active jarvis.service)]"; for p in / /usr /usr/local; do stat -c "%n %u %a" $p; done; stat -c "%n %F %U:%G %a" /etc/jarvis/HALT'

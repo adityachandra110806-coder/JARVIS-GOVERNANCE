@@ -1,0 +1,41 @@
+﻿UUID:           588da0bd-64ed-41a1-802d-45e04db68a37
+Parent UUID:    f533d45e-35fb-43ee-9a36-24852cec3017
+State:          locked write
+Type:           normal (differencing)
+Auto-Reset:     off
+Location:       D:\jarvis-vm\machines\jarvis-b6r2\Snapshots\{588da0bd-64ed-41a1-802d-45e04db68a37}.vdi
+Storage format: VDI
+Format variant: differencing default
+Capacity:       25600 MBytes
+Size on disk:   2 MBytes
+Encryption:     disabled
+Property:       AllocationBlockSize=1048576
+In use by VMs:  jarvis-b6r2 (UUID: 522f938e-1ba9-4ea7-880d-1f901684b1e8)
+UUID:           f533d45e-35fb-43ee-9a36-24852cec3017
+Parent UUID:    7db5d00e-b0bd-4114-bede-2637f9616f3e
+State:          locked read
+Type:           normal (differencing)
+Auto-Reset:     off
+Location:       D:\jarvis-vm\machines\jarvis-b6r2\Snapshots\{f533d45e-35fb-43ee-9a36-24852cec3017}.vdi
+Storage format: VDI
+Format variant: differencing default
+Capacity:       25600 MBytes
+Size on disk:   2 MBytes
+Encryption:     disabled
+Property:       AllocationBlockSize=1048576
+In use by VMs:  jarvis-b6r2 (UUID: 522f938e-1ba9-4ea7-880d-1f901684b1e8) [pre-b6-manual (UUID: 8b83ebde-2bc2-4891-ac8d-ef495ee42f04)]
+Child UUIDs:    588da0bd-64ed-41a1-802d-45e04db68a37
+UUID:           7db5d00e-b0bd-4114-bede-2637f9616f3e
+Parent UUID:    base
+State:          locked read
+Type:           normal (base)
+Location:       D:\jarvis-vm\machines\jarvis-cleanbase\jarvis-cleanbase.vdi
+Storage format: VDI
+Format variant: dynamic default
+Capacity:       25600 MBytes
+Size on disk:   4183 MBytes
+Encryption:     disabled
+Property:       AllocationBlockSize=1048576
+In use by VMs:  jarvis-cleanbase (UUID: 9accf248-2722-4225-a9cc-f99aca517aa5) [clean-base (UUID: 5c57150a-aae8-41b0-8a70-953baa67d829)]
+Child UUIDs:    5e6d30a7-9d5d-4ec4-bce2-014a9248333e
+                f533d45e-35fb-43ee-9a36-24852cec3017

@@ -1,0 +1,156 @@
+##### TRANSPORT BLOCK 24_L648.sh mode=env start=2026-12-08T09:35:59+00:00 sha256=551814c33bac7fb7a1d72e29c471a29926c7cfe082cff13c01f017a9943604b9
+##### BASH_ENV=/root/b6m/env.sh (re-entry: env.sh sourced, checklist 3.1)
+export PINNED=80c9f5cffd5081e3c153b892594c08546220d861
+export JU=$(id -u jarvis) JG=$(id -g jarvis)
+export PY=/srv/jarvis/venv/bin/python DRV=/usr/local/lib/b6manual/drv.py EV=/root/b6m
+export DB=/srv/jarvis/safety/jarvis_safety.db WIT=/srv/jarvis/safety/jarvis_safety.db.witness
+export RECORD=/var/lib/jarvis-interlock/last-invocation BLOCK=/etc/jarvis/RESTART_BLOCK
+export ALERTS=/var/log/b6proof-alerts.jsonl
+cd /   # same working directory as the kit's runs
+# Root route of the driver, system python (the kit's root orchestrator interpreter).
+R()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/python3 -I -B "$DRV" "$@"; }
+# Root route of the driver, venv python (the kit's root driver interpreter, P1 root probes).
+RV() { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 "$PY" -I -B "$DRV" "$@"; }
+# [AS JARVIS]: jarvis UID and primary GID, supplementary groups cleared, no capabilities.
+J()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 setpriv --reuid="$JU" --regid="$JG" --clear-groups -- "$PY" -I -B "$DRV" "$@"; }
+# [AS JARVIS] under strace, P2 trace set (kit drv(trace=...)).
+JT() { local name=$1; shift; strace -f -yy -tt -o "$EV/strace/$name.strace" -e trace=open,openat,close,dup,dup2,dup3,fcntl \
+       env -i PATH=/usr/bin:/bin LANG=C.UTF-8 setpriv --reuid="$JU" --regid="$JG" --clear-groups -- "$PY" -I -B "$DRV" "$@"; }
+# One check row: prints a header, runs the command, saves output and exit code.
+row() { local id=$1; shift; echo "===== $id $(date -Is)"; "$@" 2>&1 | tee -a "$EV/rows/$id.txt"; local rc=${PIPESTATUS[0]}; echo "rc=$rc" | tee -a "$EV/rows/$id.txt"; }
+# Receipts (kit receipt()).
+rcpt() { stat -c '%n|%F|%U:%G|%u:%g|%a|ino=%i|nlink=%h|dev=%d' "$@" 2>&1; getfacl -p -n "$@" 2>&1; }
+cur()  { journalctl -n 1 --show-cursor -o cat --no-pager | sed -n 's/^-- cursor: //p'; }
+jrn()  { sleep 2; journalctl --after-cursor "$1" -u jarvis.service -u jarvis-halt-alert@jarvis.service.service -o short-precise --no-pager; }
+props(){ systemctl show jarvis.service -p ActiveState,SubState,Result,NRestarts,ExecMainStatus,ExecMainCode,InvocationID; }
+settle_unit() { for i in $(seq 60); do s=$(systemctl show -p ActiveState --value jarvis.service); case "$s" in inactive|failed) echo "settled: $s"; return 0;; esac; sleep 2; done; echo "NOT SETTLED after 120 s"; }
+rbc()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/local/libexec/jarvis-restart-block-check; }
+dc()   { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 INVOCATION_ID="$1" /usr/local/libexec/jarvis-death-check; }
+# P4: death-check as root under strace (kit p4_case trace set); extra strace args (inject) go before env.
+p4run(){ local id=$1 inv=$2; shift 2; strace -f -yy -tt -o "$EV/strace/$id.strace" \
+         -e trace=execve,openat,newfstatat,statx,rename,renameat,renameat2,fsync,unlinkat,setuid,setresuid,setgroups "$@" \
+         env -i PATH=/usr/bin:/bin LANG=C.UTF-8 INVOCATION_ID="$inv" /usr/local/libexec/jarvis-death-check 2> "$EV/rows/$id.err"
+         local rc=$?; echo "$rc" > "$EV/rows/$id.rc"; echo "rc=$rc"; cat "$EV/rows/$id.err"; }
+p4obs(){ R p4-observe "$EV/strace/$1.strace" "$EV/rows/$1.err" "$(cat "$EV/rows/$1.rc")" "$2" "$3" | tee "$EV/rows/$1.json"; }
+env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/local/libexec/jarvis-safety-maintenance prepublication /srv/jarvis/safety/jarvis_safety.db "$JU" "$JG" > "$EV/manifest.json"
+cat "$EV/manifest.json"
+{"protocol_version":1,"installation_id":"f31d4df659ed54a380102aec07e2f318","db":"/srv/jarvis/safety/jarvis_safety.db","witness":"/srv/jarvis/safety/jarvis_safety.db.witness","halt":"/etc/jarvis/HALT","daemon_uid":999,"store_gid":988,"mount_policy":"same-as-root-or-identity-self-bind"}
+install -o root -g root -m 0644 "$EV/manifest.json" /etc/jarvis/safety-manifest.json
+R enroll | tee "$EV/rows/enroll.json"
+{"db": [1, "ACTIVE", "ARMED"], "witness": {"protocol_version": 1, "installation_id": "f31d4df659ed54a380102aec07e2f318", "epoch": 1, "state": "ARMED"}, "manifest_sha256": "58a85bf3b60be1f2085e767344330bc968f293fce1c3a7495d2f6cfd2e2dcdd0"}
+ls -la /srv/jarvis/safety
+total 28
+drwxrwx--T 2 root   jarvis  4096 Dec  8 09:36 .
+drwxr-xr-x 7 root   root    4096 Dec  8 09:35 ..
+-rw-rw---- 1 root   jarvis 16384 Dec  8 09:36 jarvis_safety.db
+-rw-r----- 1 jarvis jarvis   102 Dec  8 09:36 jarvis_safety.db.witness
+cp -a "$DB" "$WIT" "$EV/pristine/"
+rcpt /etc/jarvis /etc/jarvis/HALT /etc/jarvis/safety-manifest.json /etc/jarvis/alert-transport /srv/jarvis/safety "$DB" "$WIT" \
+  /srv/jarvis/data /var/lib/jarvis-interlock "$RECORD" /usr/local/libexec/jarvis-* | tee "$EV/rows/receipt-installed.txt"
+/etc/jarvis|directory|root:root|0:0|755|ino=918155|nlink=2|dev=2050
+/etc/jarvis/HALT|regular empty file|root:root|0:0|644|ino=919040|nlink=1|dev=2050
+/etc/jarvis/safety-manifest.json|regular file|root:root|0:0|644|ino=919177|nlink=1|dev=2050
+/etc/jarvis/alert-transport|regular file|root:root|0:0|700|ino=919172|nlink=1|dev=2050
+/srv/jarvis/safety|directory|root:jarvis|0:988|1770|ino=1312242|nlink=2|dev=2050
+/srv/jarvis/safety/jarvis_safety.db|regular file|root:jarvis|0:988|660|ino=1312243|nlink=1|dev=2050
+/srv/jarvis/safety/jarvis_safety.db.witness|regular file|jarvis:jarvis|999:988|640|ino=1312244|nlink=1|dev=2050
+/srv/jarvis/data|directory|root:jarvis|0:988|1770|ino=1310724|nlink=2|dev=2050
+/var/lib/jarvis-interlock|directory|root:root|0:0|700|ino=699897|nlink=2|dev=2050
+/var/lib/jarvis-interlock/last-invocation|regular file|root:root|0:0|600|ino=699898|nlink=1|dev=2050
+/usr/local/libexec/jarvis-death-check|regular file|root:root|0:0|755|ino=699893|nlink=1|dev=2050
+/usr/local/libexec/jarvis-restart-block-check|regular file|root:root|0:0|755|ino=699892|nlink=1|dev=2050
+/usr/local/libexec/jarvis-safety-maintenance|regular file|root:root|0:0|755|ino=699891|nlink=1|dev=2050
+# file: /etc/jarvis
+# owner: 0
+# group: 0
+user::rwx
+group::r-x
+other::r-x
+
+# file: /etc/jarvis/HALT
+# owner: 0
+# group: 0
+user::rw-
+group::r--
+other::r--
+
+# file: /etc/jarvis/safety-manifest.json
+# owner: 0
+# group: 0
+user::rw-
+group::r--
+other::r--
+
+# file: /etc/jarvis/alert-transport
+# owner: 0
+# group: 0
+user::rwx
+group::---
+other::---
+
+# file: /srv/jarvis/safety
+# owner: 0
+# group: 988
+# flags: --t
+user::rwx
+group::rwx
+other::---
+
+# file: /srv/jarvis/safety/jarvis_safety.db
+# owner: 0
+# group: 988
+user::rw-
+group::rw-
+other::---
+
+# file: /srv/jarvis/safety/jarvis_safety.db.witness
+# owner: 999
+# group: 988
+user::rw-
+group::r--
+other::---
+
+# file: /srv/jarvis/data
+# owner: 0
+# group: 988
+# flags: --t
+user::rwx
+group::rwx
+other::---
+
+# file: /var/lib/jarvis-interlock
+# owner: 0
+# group: 0
+user::rwx
+group::---
+other::---
+
+# file: /var/lib/jarvis-interlock/last-invocation
+# owner: 0
+# group: 0
+user::rw-
+group::---
+other::---
+
+# file: /usr/local/libexec/jarvis-death-check
+# owner: 0
+# group: 0
+user::rwx
+group::r-x
+other::r-x
+
+# file: /usr/local/libexec/jarvis-restart-block-check
+# owner: 0
+# group: 0
+user::rwx
+group::r-x
+other::r-x
+
+# file: /usr/local/libexec/jarvis-safety-maintenance
+# owner: 0
+# group: 0
+user::rwx
+group::r-x
+other::r-x
+
+##### TRANSPORT END 24_L648.sh rc=0 end=2026-12-08T09:36:00+00:00

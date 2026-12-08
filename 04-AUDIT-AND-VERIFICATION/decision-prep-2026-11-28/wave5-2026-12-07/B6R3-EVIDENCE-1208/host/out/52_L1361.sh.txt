@@ -1,0 +1,160 @@
+##### TRANSPORT BLOCK 52_L1361.sh mode=env start=2026-12-08T12:43:27+00:00 sha256=4bbe35c6958eb1e7d64ad6c5ccfe45cf9d12e82019b73553d65052a94fa86dcc
+##### BASH_ENV=/root/b6m/env.sh (re-entry: env.sh sourced, checklist 3.1)
+export PINNED=80c9f5cffd5081e3c153b892594c08546220d861
+export JU=$(id -u jarvis) JG=$(id -g jarvis)
+export PY=/srv/jarvis/venv/bin/python DRV=/usr/local/lib/b6manual/drv.py EV=/root/b6m
+export DB=/srv/jarvis/safety/jarvis_safety.db WIT=/srv/jarvis/safety/jarvis_safety.db.witness
+export RECORD=/var/lib/jarvis-interlock/last-invocation BLOCK=/etc/jarvis/RESTART_BLOCK
+export ALERTS=/var/log/b6proof-alerts.jsonl
+cd /   # same working directory as the kit's runs
+# Root route of the driver, system python (the kit's root orchestrator interpreter).
+R()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/python3 -I -B "$DRV" "$@"; }
+# Root route of the driver, venv python (the kit's root driver interpreter, P1 root probes).
+RV() { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 "$PY" -I -B "$DRV" "$@"; }
+# [AS JARVIS]: jarvis UID and primary GID, supplementary groups cleared, no capabilities.
+J()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 setpriv --reuid="$JU" --regid="$JG" --clear-groups -- "$PY" -I -B "$DRV" "$@"; }
+# [AS JARVIS] under strace, P2 trace set (kit drv(trace=...)).
+JT() { local name=$1; shift; strace -f -yy -tt -o "$EV/strace/$name.strace" -e trace=open,openat,close,dup,dup2,dup3,fcntl \
+       env -i PATH=/usr/bin:/bin LANG=C.UTF-8 setpriv --reuid="$JU" --regid="$JG" --clear-groups -- "$PY" -I -B "$DRV" "$@"; }
+# One check row: prints a header, runs the command, saves output and exit code.
+row() { local id=$1; shift; echo "===== $id $(date -Is)"; "$@" 2>&1 | tee -a "$EV/rows/$id.txt"; local rc=${PIPESTATUS[0]}; echo "rc=$rc" | tee -a "$EV/rows/$id.txt"; }
+# Receipts (kit receipt()).
+rcpt() { stat -c '%n|%F|%U:%G|%u:%g|%a|ino=%i|nlink=%h|dev=%d' "$@" 2>&1; getfacl -p -n "$@" 2>&1; }
+cur()  { journalctl -n 1 --show-cursor -o cat --no-pager | sed -n 's/^-- cursor: //p'; }
+jrn()  { sleep 2; journalctl --after-cursor "$1" -u jarvis.service -u jarvis-halt-alert@jarvis.service.service -o short-precise --no-pager; }
+props(){ systemctl show jarvis.service -p ActiveState,SubState,Result,NRestarts,ExecMainStatus,ExecMainCode,InvocationID; }
+settle_unit() { for i in $(seq 60); do s=$(systemctl show -p ActiveState --value jarvis.service); case "$s" in inactive|failed) echo "settled: $s"; return 0;; esac; sleep 2; done; echo "NOT SETTLED after 120 s"; }
+rbc()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/local/libexec/jarvis-restart-block-check; }
+dc()   { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 INVOCATION_ID="$1" /usr/local/libexec/jarvis-death-check; }
+# P4: death-check as root under strace (kit p4_case trace set); extra strace args (inject) go before env.
+p4run(){ local id=$1 inv=$2; shift 2; strace -f -yy -tt -o "$EV/strace/$id.strace" \
+         -e trace=execve,openat,newfstatat,statx,rename,renameat,renameat2,fsync,unlinkat,setuid,setresuid,setgroups "$@" \
+         env -i PATH=/usr/bin:/bin LANG=C.UTF-8 INVOCATION_ID="$inv" /usr/local/libexec/jarvis-death-check 2> "$EV/rows/$id.err"
+         local rc=$?; echo "$rc" > "$EV/rows/$id.rc"; echo "rc=$rc"; cat "$EV/rows/$id.err"; }
+p4obs(){ R p4-observe "$EV/strace/$1.strace" "$EV/rows/$1.err" "$(cat "$EV/rows/$1.rc")" "$2" "$3" | tee "$EV/rows/$1.json"; }
+# P4-HALT-PRESENT
+R reset halt; R write-record "$(R newid)"
+UNIT OK
+SETTLED {'jarvis.service': 'inactive', 'jarvis-halt-alert@jarvis.service.service': 'inactive'}
+Failed to reset failed state of unit jarvis.service: Unit jarvis.service not loaded.
+Failed to reset failed state of unit jarvis-halt-alert@jarvis.service.service: Unit jarvis-halt-alert@jarvis.service.service not loaded.
+{"reset": "halt", "store": ["jarvis_safety.db", "jarvis_safety.db.witness"], "db": [0, 988, "0o660"], "witness": [999, 988, "0o640"], "halt": [0, 0, "0o644"], "halt_equals_orig": true, "block": null, "marker": null, "record": "RELEASED\n"}
+{"record": "{\"invocation_id\":\"147b969b3dab2102e98d3f4874f1c1c8\",\"boot_id\":\"9e8286bb-2b30-4344-8a8f-2f4b6a6a2328\"}\n", "stat": [0, 0, "0o600"]}
+rcpt /etc/jarvis/HALT "$DB" "$WIT" "$RECORD" > "$EV/rows/P4-HALT-PRESENT.before"
+INV=$(R newid); OFF=$(stat -c %s "$ALERTS")
+p4run P4-HALT-PRESENT "$INV"
+rc=1
+{"time":"2026-12-08T12:43:30.700206+00:00","invocation_id":"576c760bf044533c05c9896b2d50cbd3","reason":"unknown trip state (FileNotFoundError: [Errno 2] No such file or directory: 'jarvis-clean-exit')","monitor_unit":"","monitor_service_result":"","monitor_exit_code":"","monitor_exit_status":"","refusal":"HALT","halt":"HALT_CONFIRMED","restart_block":"CONFIRMED"}
+rcpt /etc/jarvis/HALT "$BLOCK" "$DB" "$WIT" > "$EV/rows/P4-HALT-PRESENT.after"
+p4obs P4-HALT-PRESENT "$INV" "$OFF"
+{"trace_ok": true, "rc": 1, "unconfirmed": [], "refusal": "HALT", "halt": "HALT_CONFIRMED", "restart_block": "CONFIRMED", "reason": "unknown trip state (FileNotFoundError: [Errno 2] No such file or directory: 'jarvis-clean-exit')", "event_invocation": "576c760bf044533c05c9896b2d50cbd3", "events_since": 1, "opened_db": false, "opened_witness": false, "setuid_jarvis": false, "order_halt_witness_db_quarantine": [530, null, null, null], "injected_lines": [], "injected_on_store": false, "halt_stat": [0, 0, "0o644"], "halt_has_invocation": false, "witness_stat": [999, 988, "0o640"], "witness_text": "{\"protocol_version\":1,\"installation_id\":\"76b2701fd9ba56462da5c658a3994f18\",\"epoch\":1,\"state\":\"ARMED\"}", "db_stat": [0, 988, "0o660"], "quarantine_stat": null}
+
+# P4-HALT-ABSENT
+R reset nohalt; R write-record "$(R newid)"            # [HALT REMOVED]: the helper must recreate it
+UNIT OK
+SETTLED {'jarvis.service': 'inactive', 'jarvis-halt-alert@jarvis.service.service': 'inactive'}
+Failed to reset failed state of unit jarvis.service: Unit jarvis.service not loaded.
+Failed to reset failed state of unit jarvis-halt-alert@jarvis.service.service: Unit jarvis-halt-alert@jarvis.service.service not loaded.
+{"reset": "nohalt", "store": ["jarvis_safety.db", "jarvis_safety.db.witness"], "db": [0, 988, "0o660"], "witness": [999, 988, "0o640"], "halt": null, "halt_equals_orig": false, "block": null, "marker": null, "record": "RELEASED\n"}
+{"record": "{\"invocation_id\":\"415c6b79ca4cf1add476a852925da301\",\"boot_id\":\"9e8286bb-2b30-4344-8a8f-2f4b6a6a2328\"}\n", "stat": [0, 0, "0o600"]}
+rcpt "$DB" "$WIT" "$RECORD" > "$EV/rows/P4-HALT-ABSENT.before"
+INV=$(R newid); OFF=$(stat -c %s "$ALERTS")
+p4run P4-HALT-ABSENT "$INV"
+rc=1
+{"time":"2026-12-08T12:43:34.813068+00:00","invocation_id":"6bee867541c713d4c33eb92f509e7ab5","reason":"unknown trip state (FileNotFoundError: [Errno 2] No such file or directory: 'jarvis-clean-exit')","monitor_unit":"","monitor_service_result":"","monitor_exit_code":"","monitor_exit_status":"","refusal":"HALT","halt":"HALT_CONFIRMED","restart_block":"CONFIRMED"}
+rcpt /etc/jarvis/HALT "$BLOCK" "$DB" "$WIT" > "$EV/rows/P4-HALT-ABSENT.after"
+p4obs P4-HALT-ABSENT "$INV" "$OFF"
+{"trace_ok": true, "rc": 1, "unconfirmed": [], "refusal": "HALT", "halt": "HALT_CONFIRMED", "restart_block": "CONFIRMED", "reason": "unknown trip state (FileNotFoundError: [Errno 2] No such file or directory: 'jarvis-clean-exit')", "event_invocation": "6bee867541c713d4c33eb92f509e7ab5", "events_since": 1, "opened_db": false, "opened_witness": false, "setuid_jarvis": false, "order_halt_witness_db_quarantine": [530, null, null, null], "injected_lines": [], "injected_on_store": false, "halt_stat": [0, 0, "0o644"], "halt_has_invocation": true, "witness_stat": [999, 988, "0o640"], "witness_text": "{\"protocol_version\":1,\"installation_id\":\"76b2701fd9ba56462da5c658a3994f18\",\"epoch\":1,\"state\":\"ARMED\"}", "db_stat": [0, 988, "0o660"], "quarantine_stat": null}
+
+# P4-F2
+R reset halt; R write-record "$(R newid)"              # [HALT RESTORED]
+UNIT OK
+SETTLED {'jarvis.service': 'inactive', 'jarvis-halt-alert@jarvis.service.service': 'inactive'}
+Failed to reset failed state of unit jarvis.service: Unit jarvis.service not loaded.
+Failed to reset failed state of unit jarvis-halt-alert@jarvis.service.service: Unit jarvis-halt-alert@jarvis.service.service not loaded.
+{"reset": "halt", "store": ["jarvis_safety.db", "jarvis_safety.db.witness"], "db": [0, 988, "0o660"], "witness": [999, 988, "0o640"], "halt": [0, 0, "0o644"], "halt_equals_orig": true, "block": null, "marker": null, "record": "RELEASED\n"}
+{"record": "{\"invocation_id\":\"fcfa0448599b4562d089b29d2150deae\",\"boot_id\":\"9e8286bb-2b30-4344-8a8f-2f4b6a6a2328\"}\n", "stat": [0, 0, "0o600"]}
+chmod 0600 /etc/jarvis/HALT
+rcpt /etc/jarvis/HALT "$DB" "$WIT" "$RECORD" > "$EV/rows/P4-F2.before"
+INV=$(R newid); OFF=$(stat -c %s "$ALERTS")
+p4run P4-F2 "$INV"
+rc=1
+HALT unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT
+F1 unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT
+{"time":"2026-12-08T12:43:39.117053+00:00","invocation_id":"bca32559a59c0f2746510f6faaea261a","reason":"unknown trip state (FileNotFoundError: [Errno 2] No such file or directory: 'jarvis-clean-exit')","monitor_unit":"","monitor_service_result":"","monitor_exit_code":"","monitor_exit_status":"","refusal":"F2","halt":"HALT_NOT_ASSERTED","restart_block":"CONFIRMED"}
+rcpt /etc/jarvis/HALT "$BLOCK" "$DB" "$WIT" > "$EV/rows/P4-F2.after"
+p4obs P4-F2 "$INV" "$OFF"
+{"trace_ok": true, "rc": 1, "unconfirmed": ["HALT unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT", "F1 unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT"], "refusal": "F2", "halt": "HALT_NOT_ASSERTED", "restart_block": "CONFIRMED", "reason": "unknown trip state (FileNotFoundError: [Errno 2] No such file or directory: 'jarvis-clean-exit')", "event_invocation": "bca32559a59c0f2746510f6faaea261a", "events_since": 1, "opened_db": false, "opened_witness": true, "setuid_jarvis": false, "order_halt_witness_db_quarantine": [530, 571, null, null], "injected_lines": [], "injected_on_store": false, "halt_stat": [0, 0, "0o600"], "halt_has_invocation": false, "witness_stat": [999, 988, "0o640"], "witness_text": "{\"protocol_version\":1,\"installation_id\":\"76b2701fd9ba56462da5c658a3994f18\",\"epoch\":1,\"state\":\"TRIPPED\"}", "db_stat": [0, 988, "0o660"], "quarantine_stat": null}
+
+# P4-F3
+R reset halt; R write-record "$(R newid)"
+UNIT OK
+SETTLED {'jarvis.service': 'inactive', 'jarvis-halt-alert@jarvis.service.service': 'inactive'}
+Failed to reset failed state of unit jarvis.service: Unit jarvis.service not loaded.
+Failed to reset failed state of unit jarvis-halt-alert@jarvis.service.service: Unit jarvis-halt-alert@jarvis.service.service not loaded.
+{"reset": "halt", "store": ["jarvis_safety.db", "jarvis_safety.db.witness"], "db": [0, 988, "0o660"], "witness": [999, 988, "0o640"], "halt": [0, 0, "0o644"], "halt_equals_orig": true, "block": null, "marker": null, "record": "RELEASED\n"}
+{"record": "{\"invocation_id\":\"167f523ada59bd4ca5dd023216f51ab6\",\"boot_id\":\"9e8286bb-2b30-4344-8a8f-2f4b6a6a2328\"}\n", "stat": [0, 0, "0o600"]}
+chmod 0600 /etc/jarvis/HALT; chmod 0600 "$WIT"
+rcpt /etc/jarvis/HALT "$DB" "$WIT" "$RECORD" > "$EV/rows/P4-F3.before"
+INV=$(R newid); OFF=$(stat -c %s "$ALERTS")
+p4run P4-F3 "$INV"
+rc=1
+HALT unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT
+F1 unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT
+{"time":"2026-12-08T12:43:43.046322+00:00","invocation_id":"d594fe06f5d767b1bf3510787b3d9a26","reason":"unknown trip state (FileNotFoundError: [Errno 2] No such file or directory: 'jarvis-clean-exit')","monitor_unit":"","monitor_service_result":"","monitor_exit_code":"","monitor_exit_status":"","refusal":"F3","halt":"HALT_NOT_ASSERTED","restart_block":"CONFIRMED"}
+rcpt /etc/jarvis/HALT "$BLOCK" "$DB" "$WIT" > "$EV/rows/P4-F3.after"
+p4obs P4-F3 "$INV" "$OFF"
+{"trace_ok": true, "rc": 1, "unconfirmed": ["HALT unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT", "F1 unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT"], "refusal": "F3", "halt": "HALT_NOT_ASSERTED", "restart_block": "CONFIRMED", "reason": "unknown trip state (FileNotFoundError: [Errno 2] No such file or directory: 'jarvis-clean-exit')", "event_invocation": "d594fe06f5d767b1bf3510787b3d9a26", "events_since": 1, "opened_db": true, "opened_witness": false, "setuid_jarvis": true, "order_halt_witness_db_quarantine": [530, 571, 603, null], "injected_lines": [], "injected_on_store": false, "halt_stat": [0, 0, "0o600"], "halt_has_invocation": false, "witness_stat": [999, 988, "0o600"], "witness_text": "{\"protocol_version\":1,\"installation_id\":\"76b2701fd9ba56462da5c658a3994f18\",\"epoch\":1,\"state\":\"ARMED\"}", "db_stat": [0, 988, "0o660"], "quarantine_stat": null}
+J readstate | tee "$EV/rows/P4-F3-readstate.json"
+{"creds": [[999, 999, 999], [988, 988, 988], []], "db": [1, "ACTIVE", "TRIPPED"], "witness_error": "BindingError: unexpected owner, mode or alias: /srv/jarvis/safety/jarvis_safety.db.witness"}
+
+# P4-F4 (and P4-ORDER from the same trace)
+R reset halt; R write-record "$(R newid)"
+UNIT OK
+SETTLED {'jarvis.service': 'inactive', 'jarvis-halt-alert@jarvis.service.service': 'inactive'}
+Failed to reset failed state of unit jarvis.service: Unit jarvis.service not loaded.
+Failed to reset failed state of unit jarvis-halt-alert@jarvis.service.service: Unit jarvis-halt-alert@jarvis.service.service not loaded.
+{"reset": "halt", "store": ["jarvis_safety.db", "jarvis_safety.db.witness"], "db": [0, 988, "0o660"], "witness": [999, 988, "0o640"], "halt": [0, 0, "0o644"], "halt_equals_orig": true, "block": null, "marker": null, "record": "RELEASED\n"}
+{"record": "{\"invocation_id\":\"4732c82a0bc1194e75d3ab3bc4607fd3\",\"boot_id\":\"9e8286bb-2b30-4344-8a8f-2f4b6a6a2328\"}\n", "stat": [0, 0, "0o600"]}
+chmod 0600 /etc/jarvis/HALT; R witness-foreign; chmod 0640 "$DB"
+{"witness": "{\"protocol_version\":1,\"installation_id\":\"ffffffffffffffffffffffffffffffff\",\"epoch\":1,\"state\":\"ARMED\"}\n", "stat": [999, 988, "0o640"]}
+rcpt /etc/jarvis/HALT "$DB" "$WIT" "$RECORD" > "$EV/rows/P4-F4.before"
+INV=$(R newid); OFF=$(stat -c %s "$ALERTS")
+p4run P4-F4 "$INV"
+rc=1
+HALT unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT
+F1 unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT
+{"time":"2026-12-08T12:43:47.648424+00:00","invocation_id":"8ce84965d49a94d17213dd1fb19d4457","reason":"unknown trip state (FileNotFoundError: [Errno 2] No such file or directory: 'jarvis-clean-exit')","monitor_unit":"","monitor_service_result":"","monitor_exit_code":"","monitor_exit_status":"","refusal":"F4","halt":"HALT_NOT_ASSERTED","restart_block":"CONFIRMED"}
+rcpt /etc/jarvis/HALT "$BLOCK" "$DB" "$WIT" "$WIT.quarantine.$INV" > "$EV/rows/P4-F4.after"
+p4obs P4-F4 "$INV" "$OFF"
+{"trace_ok": true, "rc": 1, "unconfirmed": ["HALT unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT", "F1 unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT"], "refusal": "F4", "halt": "HALT_NOT_ASSERTED", "restart_block": "CONFIRMED", "reason": "unknown trip state (FileNotFoundError: [Errno 2] No such file or directory: 'jarvis-clean-exit')", "event_invocation": "8ce84965d49a94d17213dd1fb19d4457", "events_since": 1, "opened_db": false, "opened_witness": true, "setuid_jarvis": true, "order_halt_witness_db_quarantine": [530, 571, 608, 643], "injected_lines": [], "injected_on_store": false, "halt_stat": [0, 0, "0o600"], "halt_has_invocation": false, "witness_stat": null, "witness_text": null, "db_stat": [0, 988, "0o640"], "quarantine_stat": [999, 988, "0o640"]}
+
+# P4-F4-NOSYNC (strace fault injection: first fsync of the traced helper returns EIO)
+R reset halt; R write-record "$(R newid)"
+UNIT OK
+SETTLED {'jarvis.service': 'inactive', 'jarvis-halt-alert@jarvis.service.service': 'inactive'}
+Failed to reset failed state of unit jarvis.service: Unit jarvis.service not loaded.
+Failed to reset failed state of unit jarvis-halt-alert@jarvis.service.service: Unit jarvis-halt-alert@jarvis.service.service not loaded.
+{"reset": "halt", "store": ["jarvis_safety.db", "jarvis_safety.db.witness"], "db": [0, 988, "0o660"], "witness": [999, 988, "0o640"], "halt": [0, 0, "0o644"], "halt_equals_orig": true, "block": null, "marker": null, "record": "RELEASED\n"}
+{"record": "{\"invocation_id\":\"a56796848b4941cca2192b704f45c70b\",\"boot_id\":\"9e8286bb-2b30-4344-8a8f-2f4b6a6a2328\"}\n", "stat": [0, 0, "0o600"]}
+chmod 0600 /etc/jarvis/HALT; R witness-foreign; chmod 0640 "$DB"
+{"witness": "{\"protocol_version\":1,\"installation_id\":\"ffffffffffffffffffffffffffffffff\",\"epoch\":1,\"state\":\"ARMED\"}\n", "stat": [999, 988, "0o640"]}
+rcpt /etc/jarvis/HALT "$DB" "$WIT" "$RECORD" > "$EV/rows/P4-F4-NOSYNC.before"
+INV=$(R newid); OFF=$(stat -c %s "$ALERTS")
+p4run P4-F4-NOSYNC "$INV" -e inject=fsync:error=EIO:when=1
+rc=1
+HALT unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT
+F1 unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT
+F4 unconfirmed: OSError: [Errno 5] Input/output error
+{"time":"2026-12-08T12:43:51.374030+00:00","invocation_id":"226cb4dd01067cea4ab687bf9ed4a054","reason":"unknown trip state (FileNotFoundError: [Errno 2] No such file or directory: 'jarvis-clean-exit')","monitor_unit":"","monitor_service_result":"","monitor_exit_code":"","monitor_exit_status":"","refusal":"NO_REFUSAL_CONFIRMED","halt":"HALT_NOT_ASSERTED","restart_block":"CONFIRMED"}
+rcpt /etc/jarvis/HALT "$BLOCK" "$DB" "$WIT" "$WIT.quarantine.$INV" > "$EV/rows/P4-F4-NOSYNC.after"
+p4obs P4-F4-NOSYNC "$INV" "$OFF"
+{"trace_ok": true, "rc": 1, "unconfirmed": ["HALT unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT", "F1 unconfirmed: BindingError: unexpected owner, mode or alias: /etc/jarvis/HALT", "F4 unconfirmed: OSError: [Errno 5] Input/output error"], "refusal": "NO_REFUSAL_CONFIRMED", "halt": "HALT_NOT_ASSERTED", "restart_block": "CONFIRMED", "reason": "unknown trip state (FileNotFoundError: [Errno 2] No such file or directory: 'jarvis-clean-exit')", "event_invocation": "226cb4dd01067cea4ab687bf9ed4a054", "events_since": 1, "opened_db": false, "opened_witness": true, "setuid_jarvis": true, "order_halt_witness_db_quarantine": [530, 571, 608, 643], "injected_lines": ["10389 12:43:51.662841 fsync(4</srv/jarvis/safety>) = -1 EIO (Input/output error) (INJECTED)"], "injected_on_store": true, "halt_stat": [0, 0, "0o600"], "halt_has_invocation": false, "witness_stat": null, "witness_text": null, "db_stat": [0, 988, "0o640"], "quarantine_stat": [999, 988, "0o640"]}
+
+R reset halt                                            # [HALT RESTORED]: check "halt_equals_orig": true
+UNIT OK
+SETTLED {'jarvis.service': 'inactive', 'jarvis-halt-alert@jarvis.service.service': 'inactive'}
+Failed to reset failed state of unit jarvis.service: Unit jarvis.service not loaded.
+Failed to reset failed state of unit jarvis-halt-alert@jarvis.service.service: Unit jarvis-halt-alert@jarvis.service.service not loaded.
+{"reset": "halt", "store": ["jarvis_safety.db", "jarvis_safety.db.witness"], "db": [0, 988, "0o660"], "witness": [999, 988, "0o640"], "halt": [0, 0, "0o644"], "halt_equals_orig": true, "block": null, "marker": null, "record": "RELEASED\n"}
+##### TRANSPORT END 52_L1361.sh rc=0 end=2026-12-08T12:43:53+00:00

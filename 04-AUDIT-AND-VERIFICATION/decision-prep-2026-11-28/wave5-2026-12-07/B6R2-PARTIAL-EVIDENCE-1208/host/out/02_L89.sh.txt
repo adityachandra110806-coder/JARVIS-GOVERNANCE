@@ -1,0 +1,8 @@
+##### TRANSPORT BLOCK 02_L89.sh mode=pre start=2026-12-08T09:34:01+00:00 sha256=0a3a4acbf1f9568d1ed46dbf58c28d3b0518dab45ee7e293db1ae67018cab819
+hostnamectl --static; systemd-detect-virt
+cleanbase
+oracle
+test ! -e /srv/jarvis && ! getent passwd jarvis >/dev/null && ! getent group jarvis >/dev/null \
+  && ! systemctl cat jarvis.service >/dev/null 2>&1 && echo FRESH || echo NOT-FRESH
+FRESH
+##### TRANSPORT END 02_L89.sh rc=0 end=2026-12-08T09:34:01+00:00

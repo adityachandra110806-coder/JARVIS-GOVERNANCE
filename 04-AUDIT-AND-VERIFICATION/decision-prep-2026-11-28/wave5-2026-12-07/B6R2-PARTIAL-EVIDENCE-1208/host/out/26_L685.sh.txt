@@ -1,0 +1,65 @@
+##### TRANSPORT BLOCK 26_L685.sh mode=env start=2026-12-08T09:36:18+00:00 sha256=9bdcaae8abb4ecac0518508181695528c25ceb7e920bcf73ee9c8742f79df264
+##### BASH_ENV=/root/b6m/env.sh (re-entry: env.sh sourced, checklist 3.1)
+export PINNED=80c9f5cffd5081e3c153b892594c08546220d861
+export JU=$(id -u jarvis) JG=$(id -g jarvis)
+export PY=/srv/jarvis/venv/bin/python DRV=/usr/local/lib/b6manual/drv.py EV=/root/b6m
+export DB=/srv/jarvis/safety/jarvis_safety.db WIT=/srv/jarvis/safety/jarvis_safety.db.witness
+export RECORD=/var/lib/jarvis-interlock/last-invocation BLOCK=/etc/jarvis/RESTART_BLOCK
+export ALERTS=/var/log/b6proof-alerts.jsonl
+cd /   # same working directory as the kit's runs
+# Root route of the driver, system python (the kit's root orchestrator interpreter).
+R()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/python3 -I -B "$DRV" "$@"; }
+# Root route of the driver, venv python (the kit's root driver interpreter, P1 root probes).
+RV() { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 "$PY" -I -B "$DRV" "$@"; }
+# [AS JARVIS]: jarvis UID and primary GID, supplementary groups cleared, no capabilities.
+J()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 setpriv --reuid="$JU" --regid="$JG" --clear-groups -- "$PY" -I -B "$DRV" "$@"; }
+# [AS JARVIS] under strace, P2 trace set (kit drv(trace=...)).
+JT() { local name=$1; shift; strace -f -yy -tt -o "$EV/strace/$name.strace" -e trace=open,openat,close,dup,dup2,dup3,fcntl \
+       env -i PATH=/usr/bin:/bin LANG=C.UTF-8 setpriv --reuid="$JU" --regid="$JG" --clear-groups -- "$PY" -I -B "$DRV" "$@"; }
+# One check row: prints a header, runs the command, saves output and exit code.
+row() { local id=$1; shift; echo "===== $id $(date -Is)"; "$@" 2>&1 | tee -a "$EV/rows/$id.txt"; local rc=${PIPESTATUS[0]}; echo "rc=$rc" | tee -a "$EV/rows/$id.txt"; }
+# Receipts (kit receipt()).
+rcpt() { stat -c '%n|%F|%U:%G|%u:%g|%a|ino=%i|nlink=%h|dev=%d' "$@" 2>&1; getfacl -p -n "$@" 2>&1; }
+cur()  { journalctl -n 1 --show-cursor -o cat --no-pager | sed -n 's/^-- cursor: //p'; }
+jrn()  { sleep 2; journalctl --after-cursor "$1" -u jarvis.service -u jarvis-halt-alert@jarvis.service.service -o short-precise --no-pager; }
+props(){ systemctl show jarvis.service -p ActiveState,SubState,Result,NRestarts,ExecMainStatus,ExecMainCode,InvocationID; }
+settle_unit() { for i in $(seq 60); do s=$(systemctl show -p ActiveState --value jarvis.service); case "$s" in inactive|failed) echo "settled: $s"; return 0;; esac; sleep 2; done; echo "NOT SETTLED after 120 s"; }
+rbc()  { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/local/libexec/jarvis-restart-block-check; }
+dc()   { env -i PATH=/usr/bin:/bin LANG=C.UTF-8 INVOCATION_ID="$1" /usr/local/libexec/jarvis-death-check; }
+# P4: death-check as root under strace (kit p4_case trace set); extra strace args (inject) go before env.
+p4run(){ local id=$1 inv=$2; shift 2; strace -f -yy -tt -o "$EV/strace/$id.strace" \
+         -e trace=execve,openat,newfstatat,statx,rename,renameat,renameat2,fsync,unlinkat,setuid,setresuid,setgroups "$@" \
+         env -i PATH=/usr/bin:/bin LANG=C.UTF-8 INVOCATION_ID="$inv" /usr/local/libexec/jarvis-death-check 2> "$EV/rows/$id.err"
+         local rc=$?; echo "$rc" > "$EV/rows/$id.rc"; echo "rc=$rc"; cat "$EV/rows/$id.err"; }
+p4obs(){ R p4-observe "$EV/strace/$1.strace" "$EV/rows/$1.err" "$(cat "$EV/rows/$1.rc")" "$2" "$3" | tee "$EV/rows/$1.json"; }
+mkd() { mkdir "$1" && chown "$2" "$1" && chmod "$3" "$1"; }
+mkf() { ( set -C; umask 077; printf 'b6proof\n' > "$1" ) && chown "$2" "$1" && chmod "$3" "$1"; }
+mkdir -m 0755 /srv/b6p1 && chmod 0755 /srv/b6p1
+mkd /srv/b6p1/store root:jarvis 1770
+mkf /srv/b6p1/store/ok.w jarvis:jarvis 0640
+python3 -I -c 'import sqlite3; c=sqlite3.connect("/srv/b6p1/store/ok.db"); c.execute("CREATE TABLE t (x INTEGER)"); c.execute("INSERT INTO t VALUES (1)"); c.commit(); c.close()'
+chown root:jarvis /srv/b6p1/store/ok.db && chmod 0660 /srv/b6p1/store/ok.db
+mkf /srv/b6p1/store/baduid.w root:jarvis 0640
+mkf /srv/b6p1/store/badgid.w jarvis:root 0640
+mkf /srv/b6p1/store/badmode.w jarvis:jarvis 0644
+mkf /srv/b6p1/store/aclwide.w jarvis:jarvis 0640
+mkf /srv/b6p1/store/aclnarrow.w jarvis:jarvis 0640
+setfacl -m u:nobody:rw- /srv/b6p1/store/aclwide.w
+setfacl -m u:nobody:r-- /srv/b6p1/store/aclnarrow.w
+ln -s ok.w /srv/b6p1/store/link.w
+mkf /srv/b6p1/store/hl1.w jarvis:jarvis 0640
+ln /srv/b6p1/store/hl1.w /srv/b6p1/store/hl2.w
+mkf /srv/b6p1/store/mnt.w jarvis:jarvis 0640
+mkd /srv/b6p1/other root:root 0755
+mkf /srv/b6p1/other/src.w jarvis:jarvis 0640
+mkd /srv/b6p1/d-baduid jarvis:jarvis 1770
+mkd /srv/b6p1/d-badgid root:root 1770
+mkd /srv/b6p1/d-badmode root:jarvis 0770
+mkd /srv/b6p1/d-acl root:jarvis 1770
+setfacl -m u:nobody:rwx /srv/b6p1/d-acl
+mkd /srv/b6p1/d-wanc root:root 0777
+mkd /srv/b6p1/d-wanc/child root:jarvis 1770
+ln -s store /srv/b6p1/d-link
+mkd /srv/b6p1/d-bind root:root 0755
+mkd /srv/b6p1/repl root:jarvis 1770
+##### TRANSPORT END 26_L685.sh rc=0 end=2026-12-08T09:36:18+00:00
