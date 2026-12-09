@@ -477,3 +477,58 @@ Tracker: followups\wave4-2026-12-06\WAVE4-TRACKER.md. No decisions are made here
   - a 20-run CI soak for fix 10.
 - **Pacing:** steady, at most 2-3 agents, one VM at a time.
 - **When everything approved is done:** message Aditya with a short menu of next options.
+
+## Owner decisions 2026-12-08 night: investor/prototype goal (Aditya, chat; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **Goal:** after Javed's review and merges (he returns 2026-12-21), JARVIS should be at a prototype stage: a working demonstration Aditya can show investors.
+- **Demo scope:** "everything that I have promised", across all capability areas. The safety gates run underneath every action.
+- **Planner:** the Claude API (natural-language planning). Aditya provides the key; usage cost accepted.
+- **Delivery:** a downloadable **Windows laptop installer** (.exe), installed on Aditya's laptop for live demos. Not an Android APK.
+- **G5 hold LIFTED (owner overrule):** Claude may write the real daemon entry-point design now (Council-reviewed), with implementation as draft PRs; the demo app runs on it. Production deployment stays blocked by F-093/F-094 (unchanged).
+
+## Owner decisions 2026-12-09 on the prototype (Aditya, chat; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **APPROVE for the demo** (each still gated: approval prompt, audit, kill switch): WhatsApp SENDING; smart-home CONTROL; the reflection lessons feed (allowlisted lessons may change future plans). 'All that I have envisioned.'
+- **Hardware:** a Home Assistant demo in a VM; a real smart device (to be named); Aditya's phone as the 2nd device for sync.
+- **Timing:** KEEP 'only after merges'. The installer is built from main after Javed merges. No preview build.
+- **Planner:** the Claude API, PLUS an optional local-model path (local-first stays the direction).
+- The canonical document has been found by Aditya at c:\Users\DELL\Documents\JARVIS_Canonical_Document.pdf (previously recorded as missing).
+
+## Owner decisions 2026-12-09, resources (Aditya, chat Q&A; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **Resources Aditya will add:**
+  - another coding agent (vendor to be named; used only through tools Aditya installs and approves);
+  - a cloud Linux machine (Aditya creates it; Claude uses SSH);
+  - a Codex credit refill. Once refilled, the 12-08 'no Codex' rule lifts.
+- **Review load:** fewer, bigger, self-contained PRs, so Javed's review is faster.
+- **Architecture:** the REAL FOUNDATION per the canonical doc stack (Postgres+pgvector memory with 6 types, Event Bus, Agent/Tool Registry, Docker Compose, a Tauri desktop app). Not a throwaway demo shell.
+- **Parallelism:** keep at most 2 Claude agents at once.
+- The canonical document is at c:\Users\DELL\Documents\JARVIS_Canonical_Document.pdf (sha256 2b54fe76...c4cf, 17 pages).
+
+## Owner decisions 2026-12-09, Phase 0 batch (Aditya, chat Q&A; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- PLAN APPROVED: build the real working JARVIS (all 78 checklist items, Phases 0-6, about 8 big PRs). The target is working software, not a demo.
+- **F-145 (relative or blank JARVIS_HALT_FILE):** REGISTER as High, linked to the PR #68 fix.
+- **HALT-parent candidate** (mistyped parent dir or dangling symlink reads 'armed'; os_enforced misreports ENFORCED; core/safety.py): REGISTER as High and FIX in PR-0 (Council scope first).
+- **F-102:** IMPLEMENT NOW in Phase 0 (reverses the 12-08 'no implementation'). Council scope first, then two reviews. Answers to the open questions:
+  - Q4: Aditya is the approver, through a separate operator account;
+  - FIDO2 key plus password; Aditya will get a hardware key;
+  - Q6: stdlib-only for now;
+  - Q7: the same broker may host the autonomy RAISE later, as a separate design.
+
+## Owner decision 2026-12-09, fast build (Aditya; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- BUILD ALL PHASES FIRST, VERIFY LATER.
+- One phase at a time with 2 Sonnet builder agents. New files only (protected kernel files read-only until the verify stage).
+- No Council or reviews during the build; the full process applies in the verify stage.
+- Each phase is pushed as a stacked draft PR marked UNVERIFIED BUILD.
+
+## Owner decisions 2026-12-09, P7 batch (Aditya, chat Q&A; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **#49 trace triage** (W-pr49-trace-triage-1209-r1: 2 false positives): ACCEPTED. Aditya's acceptance of the #49 evidence is now unconditional.
+- **Daemon --no-strict:** REMOVE (fail-closed; no preflight bypass).
+- **app_write_files:** Tier 2, confined to one workspace folder (symlink/traversal refused).
+
+## Owner decision 2026-12-09, F-115 Windows tests (Aditya, chat Q&A; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- The 2 test_bootstrap.py f109 blank-audit ordering cases that fail on Windows (by design, Windows never releases) are SKIPPED ON WINDOWS with a stated reason. Linux is the gate; they passed on a real Linux clone 2026-12-09.
+
+## Owner decision 2026-12-10, PR consolidation (Aditya, after a call with Javed, who was worried about the PR count; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- Combine the 47 open PRs into 8 combined DRAFT PRs (never merged to master): 1 scanner, 2 docs/records/register, 3 tests+CI, 4 path safety (F-109/F-144/F-145), 5 recovery lock (F-126/F-141), 6 kill switch B6 (#49+#50), 7 F-146 (#79, kept separate), 8 platform (#70-#77 + #63).
+- Close the originals as 'superseded by #N'; branches stay. Note in the combined PRs the GitHub approvals that do not carry over.
+
+## Owner decision 2026-12-10, phone LAN access (Aditya: 'Whatever you think is best'; he delegated the choice to Claude's recommendation, recorded under A3/A3a). Second-person check: pending (Javed).
+- JARVIS_API_BIND_LAN stays OFF and must be refused unless TLS (HTTPS) is configured. No plain-HTTP token over the LAN.
