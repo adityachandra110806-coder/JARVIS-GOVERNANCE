@@ -14,3 +14,38 @@ Decided by: Aditya (owner), 2026-12-10, in chat: "go — approve all 5 as sugges
 8. **Old capabilities/ duplicates.** Mark the duplicated old capabilities/ modules (voice, scheduling, sync, vision, smart home) DEPRECATED. Keep the files, add a clear notice, and make sure nothing in production imports them. Deletion is a later decision. Decided by: Aditya (owner), 2026-12-10. Second-person check: pending (Javed).
 9. **Computer control.** Build screenshot/click/type with Windows built-ins only (ctypes; no downloads). Every action is tier 3, with a kill-switch check before each action, so it stays blocked until an approver exists. Decided by: Aditya (owner), 2026-12-10. Second-person check: pending (Javed).
 10. **Resources.** Work only with what is on the laptop now (no Docker, API keys, FIDO2 key, Codex, downloads, paid services or new hardware). Things that need resources are listed as honest gaps, never faked. Decided by: Aditya (owner), 2026-12-10.
+
+**Correction to decision 3 (Claude, 2026-12-10):** the count was wrong. The daemon held 31 scopes after the P1 fix, not 29; decision 9's computer control adds desktop.control, making 32. The decision itself (an explicit list bound at construction; review deferred) is unchanged. SCOPE-REVIEW-31.md has the per-scope table for Aditya.
+
+## Decision 11 (2026-12-10, later session): NTI run downloads
+The disposable NTI VM clone may download ONLY sqlite3, apparmor-utils and dpkg-dev from the Ubuntu archive. The X1 source-download halves (apt-get source systemd; kernel source curl) are NOT run and are reported as GAP. Never on jarvis-gateb2 or jarvis-cleanbase itself.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 12 (2026-12-10, later session): leftover VM
+Delete the leftover VirtualBox VM jarvis-nti-1210 (powered-off linked clone of cleanbase from the interrupted 03:50 NTI attempt).
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+## Decision 13 (2026-12-10, later session): #83 + #87 symlinked HALT / anchor rule (B6-REBASE section 3.4)
+APPROVE the stricter rule: a symlinked HALT file or a symlinked HALT anchor directory (/etc/jarvis) halts with source FAIL_CLOSED, never armed. This supersedes the two Council-ruled F-146 control expectations (test_halt_symlink_to_file_is_halt_file_source, test_symlinked_parent_to_real_dir_is_armed); rename those tests and add a runbook line that /etc/jarvis and HALT must not be symlinks.
+Basis: two independent reviews, both PASS-WITH-FIXES and both ACCEPT (REVIEW-B6-REBASE-1210-A.md, -B.md).
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+## Decision 14 (2026-12-10, later session): platform code sandbox direction (REVIEW-FIX-P4-a4763ac FAIL)
+Patch the confirmed holes now (ctypes native calls, policy rewrite via traceback frames as far as possible, O_TEMPORARY delete-on-close counted as a write, deny-by-default for unknown audit events, no native-module loads from writable folders). RELABEL the Python audit hook everywhere (code, docs, PR #84, pitch) as defence-in-depth, NOT a security boundary. Plan the real boundary at OS level (restricted Windows token / AppContainer now, or WSL2/Docker once installed); a design note only, no implementation yet.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+## Decision 15 (2026-12-10): voice.turn from plan steps (REVIEW-P4-1210 #3)
+Option (c): voice.turn is refused when called from a planner-generated mission step; it works only from the real microphone loop.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 16 (2026-12-10): F-102 S2 empty decision id
+An opted-in (accepts_context) approver that approves WITHOUT a decision id is DENIED (fail closed); the step is BLOCKED. This overrules the narrower wording of COUNCIL-f102-impl-scope-1209-r1 ("when the approver returns them").
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 17 (2026-12-10): pushes while the owner is away
+Push to the EXISTING PR branches #80 (bundle/docs), #83 (bundle/killswitch-b6, from fix/b6-rebase-1210) and #84 (bundle/platform, with feat/p4-integrate) only when full tests are green and the reviews have passed; PRs stay draft; no merges; master never touched; post a test-evidence comment on each.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 18 (2026-12-10): #83 runbook enrollment steps
+An agent drafts the missing HARDWARE_RUNBOOK steps for B6 safety enrollment (safety manifest, root-owned store, HALT root:root 0644, per deploy/cp0708/README.md); a second agent reviews; it goes on the #83 branch as docs. Owner OK still needed before merge.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+## Decision 19 (2026-12-10): NTI Council recommendations (COUNCIL-f093-nti-design-1210-r1.md)
+Accept all 13 as recommended: APPROVE 1-9 and 13 (run accepted as evidence with downgrades; profile without abstractions/base + deny /** x + ProtectHome=yes; FD_EXEC_UNAVAILABLE recorded as a kit-profile gap; Q1 epoch 0640 group jarvis-state, dir 0750; Q2 units under /usr/local/lib/systemd/system; Q3 JARVIS_SQLITE_JOURNAL switch as design direction only; Q4 pin standard 24.04 6.8 kernel line; DENIED records are a one-way tripwire; evidence-only re-run on one disposable clone with downloads limited as decision 11; register note F-093/F-094 stay OPEN via the candidates process). DEFER 10 (X1 source downloads) and 12 (account-split R1 proposal until Javed is back). REJECT 11 (separate AppArmor .7 re-run). No implementation authorized.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)

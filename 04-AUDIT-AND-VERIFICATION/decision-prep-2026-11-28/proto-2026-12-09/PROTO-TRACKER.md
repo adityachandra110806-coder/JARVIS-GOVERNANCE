@@ -70,3 +70,10 @@ Rulings and worker results stay in followups\wave5-2026-12-07\ for continuity.
   - Verification: platform 687/15; kernel 2034 + the 2 known F-122 failures, no regressions; sim [SIMULATED] 41/41 (14/14 safety); kernel diff empty.
   - Records: followups\proto-2026-12-09\audit-2026-12-10\ (FIXES-SUMMARY.md, ISSUES-BY-SEVERITY.md, OWNER-DECISIONS-2026-12-10.md).
   - NEXT: make all 8 PRs good to go (fix #86 ubuntu CI, trial-merge in order, per-PR evidence, merge guide).
+- 12-10 03:05 NEW GOAL (resource-free plan):
+  - Owner decisions 7-10 recorded.
+  - #86 ubuntu CI fails deterministically (re-run also failed) in test_patch recovery admission (F-126/F-141 contention, which #82 fixes).
+  - Trial merge of all 8 started.
+  - F-102 test_real_subprocess_timeout... re-run: 3/3 pass, file 35/35, but each run takes about 30 s despite timeout 1 s (flag for S1 review B).
+  - Records synced to JARVIS-GOVERNANCE 00c232e (46 files incl. audit-2026-12-10).
+  - Register candidates drafted (REGISTER-CANDIDATES-OPEN-HIGHS.md, awaiting Aditya).

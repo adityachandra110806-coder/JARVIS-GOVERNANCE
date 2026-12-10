@@ -532,3 +532,7 @@ Tracker: followups\wave4-2026-12-06\WAVE4-TRACKER.md. No decisions are made here
 
 ## Owner decision 2026-12-10, phone LAN access (Aditya: 'Whatever you think is best'; he delegated the choice to Claude's recommendation, recorded under A3/A3a). Second-person check: pending (Javed).
 - JARVIS_API_BIND_LAN stays OFF and must be refused unless TLS (HTTPS) is configured. No plain-HTTP token over the LAN.
+
+## Owner decisions 2026-12-10, late (Aditya, chat and goal text; recorded by Claude under A3/A3a). Second-person check: pending (Javed).
+- **Council decision 6 (NTI paper r2: 'Whether to authorize X1-a to X5b on a VM clone') is ANSWERED: YES, on a disposable linked clone of jarvis-cleanbase.** Source: Aditya's fixed order of 2026-12-08, item 8 'NTI X1-X5'. Aditya's 2026-12-10 goal says explicitly to record that step-8 order as the answer to decision 6. The experiments produce EVIDENCE ONLY: they close no finding, lift no hold and authorize no implementation. A Council design follows the run, and Aditya decides before any F-093/F-094 implementation.
+- Decisions 1-10 for the platform-audit fixes are recorded in followups\proto-2026-12-09\audit-2026-12-10\OWNER-DECISIONS-2026-12-10.md: separate platform env file; sim edits with reasons; scopes bound at construction; strict smart-home list; UNCONFIRMED = not sent; objection log ON with visible OFF; register only the still-open audit Highs after Aditya approves the list; deprecate the capabilities duplicates; computer control tier 3 via Windows built-ins; no new external resources.
