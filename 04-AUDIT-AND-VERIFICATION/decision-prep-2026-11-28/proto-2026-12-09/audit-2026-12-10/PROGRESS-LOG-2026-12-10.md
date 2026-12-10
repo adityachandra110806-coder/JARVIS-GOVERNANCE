@@ -182,3 +182,114 @@ The worktree is clean. FIX-REVIEW-1210.md is not written yet, so the fixer is pr
 - Decision 19: owner accepted all 13 NTI Council recommendations; NTI re-run dispatched (evidence only).
 - Merge guide DRAFT done (MERGE-GUIDE-DRAFT-1210.md): order #82->#86->#81->#87->#85->#80, #84/#83 DO NOT MERGE; flags #80/#83/#84 fixes still local; 7-of-8 trial predates a4763ac; P1-P4 runner (Javed vs Aditya) needs confirming.
 - Cleanup LIST done (CLEANUP-LIST-1210.md): 51 safe worktrees + 32 safe audit items (~896 MB); nothing deleted; awaits owner.
+
+- Records sync pushed c05ed1c (records/decision-prep-2026-11-28). Owner decisions 20-23 recorded (Stage 5b STOP; preflight-GO gap = F-093 evidence; Javed runs P1-P4; cleanup delete safe items). Runbook drafter bb75ac1 (Stage 2/5/5b/6; finding: preflight cannot reach GO with B6 = F-093), resumed for Stage 5b STOP. Cleanup agent dispatched.
+- PR body drafts DONE (pr-bodies-1210\, PR-BODIES-NOTES.md 24 items). OWNER ITEMS PENDING (ask Aditya when back): (1) #80 register change from #48 has only a Council ruling; (2) #83 approve B6 runbook steps for merge + the 074eaab bootstrap.py wording change; (3) #84 commit 10a7838 edits runbook + jarvis.env.template inside #84, contrary to Decision 1 wording - keep or move; (4) #85 #31/#32/#33 Council-only; (5) phone LAN delegated decision - record as Aditya or pending; (6) 12-03 'work round authorized' counted as content decision for #36/#37/#39-#44; (7) is '#80 together with #84' still required (evidence says #80 is safe alone).
+
+- Linux run b6fix-f102s2-1210 (evidence D:\jarvis-work\linux-runs\b6fix-f102s2-1210\out, hashes PASS, clone deleted): master 3F/1741P/9E (offline deps); F-102 S2 89156a4 focus 286 passed, full 3F/1913P/9E = identical failure set to master -> S2 LINUX PASS. #83 074eaab: focus 2F/411P (2 new 074eaab tests), full 35F/2234P/9E -> 32 NEW failures in test_cp0708_maintenance/interlock + 2 bootstrap_state_paths. #83 NOT pushable until resolved. Investigator dispatched (bisect b4a6a1e/324fe5f/0bf5eda/074eaab on Linux).
+- #83 runbook: b01ed87 (Stage 5b STOP per Decision 20; F-093 note per Decision 21). Runbook reviewer dispatched (Decision 18).
+
+- Cleanup DONE (Decision 23): 50 worktrees + 32 audit tmp items removed, ~902 MB freed (CLEANUP-LIST-1210.md 'Executed'). Orphan D:\jarvis-work\b6 partly removed; remaining .b6-pytest dirs have test-created deny ACLs - left; needs owner OK for takeown/icacls.
+- F-102 S2 review-A fixes COMMITTED 07f2139 (Decision 16 enforced; 76 S2 tests; kernel 2234 + F-122 pair; 16/16 mutations killed). Review B dispatched on 80af546..07f2139.
+
+- PR evidence (PR-EVIDENCE-1210.md, Windows real runs): master 2F/2023P; #81 2F/2371P; #82 2F/2041P; #85 2F/2112P (scanner HIGH 10->9, CRITICAL 0); #86 0F/2024P; #87 2F/2062P (2F = F-122 pair everywhere). Evidence comments POSTED on #81 #82 #85 #86 #87 (comment ids 7577782130, 7577782786, 7577783906, 7577784592, 7577785239).
+
+- #83 runbook review: PASS-WITH-FIXES (REVIEW-B6-RUNBOOK-1210.md): claims match code; fixes F1 table break (lines 88-96), F2 Stage 12 backup omits safety store, F4 Stage 6 ancestor contradiction; nits N1-N9. Queued for the #83 branch after the Linux investigator finishes (avoid two agents in one worktree).
+- OWNER ITEM (8): F3 cross-PR coupling #83<->#84: #84 jarvis.env.template JARVIS_SAFETY_DB=/srv/jarvis/data/... and jarvis.service ReadWritePaths lack /srv/jarvis/safety; test_deploy_runbook_sync (in #84) needs template+service+runbook in sync -> whichever merges second fails unless updated; touches Decision 1 (no template edits in platform PR). Needs Aditya.
+
+- Owner decisions 24-31 recorded (#84 carries matching deploy edits, #83 before #84; #83 runbook + bootstrap wording APPROVED conditional; #80 register APPROVED; #85 items APPROVED; LAN-off adopted; 12-03 counts; #80 timing freed; OS sandbox design-only).
+- Containment fixes #2 COMMITTED 38f7479 (FIX-P4-REVIEW2-1210.md): ctypes/O_TEMPORARY/native-ext/deny-by-default/dir_fd CLOSED; policy-rewrite HARDER-NOT-CLOSED (marshal/pyc residual documented); voice.turn refused from plans (Decision 15); relabel done; OS-SANDBOX-DESIGN-1210.md. platform 909 passed; sim 41/41; kernel 2034 + F-122 pair; kernel diff empty.
+- F-102 S2 review B: PASS-WITH-FIXES (REVIEW-F102-S2-1210-B.md): F1 Medium str-subclass bypass of Decision 16 checks (CONFIRMED); F2/F3 Low; 8/8 mutations killed.
+
+- NTI re-run 2 DONE (NTI-RUN2-1210.md, 45/45 hashes, clone deleted, gateb2 identical): items 1 (X0+X1-b fixed profile + .Private), 2 (Stage 6 confined FD_BOUND), 3 (X5b oversize), 5 (X2 epoch 0640/0750), 6 (X4 mask /usr/local/lib) PASS; item 4 X3-3 FAIL = confined processes UNKILLABLE (hand-written base dropped 'signal (receive) peer=unconfined'; systemd Result=success while processes survive; root kill -9 EPERM). Plain 'deny /** x' emits 0 DENIED records; 'audit deny' needed. Council r2 addendum dispatched (recommendation only; owner decides).
+
+- #83 Linux RESOLVED (B6-LINUX-1210.md): failures were the offline runner (pytest only on PYTHONPATH; child processes replace PYTHONPATH -> 'No module named pytest'). Same failures at original b4a6a1e. With pytest in user site (Invoke-CloneTests-UserSite.ps1): b4a6a1e 114P, 324fe5f 185P, 0bf5eda 185P, 074eaab 192P, b01ed87 193P, 0 failed. Windows kernel at b01ed87: 2551P + F-122 pair. No code change. Runbook review fixer dispatched on b6 branch.
+
+- Council r2 addendum DONE (COUNCIL-f093-nti-design-1210-r2-addendum.md, 14 recs). Owner Decision 32: accept all 14. NTI run 3 dispatched.
+- NETWORK OUTAGE (API ENOTFOUND) killed 4 agents mid-work: #84 deploy sync (had committed 3c9dc1f), containment review 38f7479, F-102 S2 fixB (uncommitted edits), #83 runbook fixes (had committed 9174a46). All 4 resumed by message after connectivity returned.
+
+- #83 runbook review fixes 9174a46 (F1/F2/F4 + N1-N6, N8; N7/N9 follow-ups). #83 PUSHED (Decision 17/25 conditions met): bundle/killswitch-b6 b4a6a1e..9174a46 fast-forward; PR #83 head 9174a46, still DRAFT. Evidence comment posted (7578592638).
+
+- F-102 S2 review-B fixes COMMITTED 0700fc2 (exact-str id/principal, reserved UNKNOWN; 99 S2 tests; kernel 2257 + F-122 pair; 4/4 mutations). Final Linux run f102s2-final-1210 started (UserSite runner).
+- Containment review of 38f7479: PASS-WITH-FIXES (REVIEW-FIX-P4-38f7479.md): HIGH crafted-bytecode escape via marshal (CONFIRMED, disclosed residual made practical); HIGH outbound network via _overlapped with net=none (CONFIRMED); MEDIUM asyncio import broken; MEDIUM os.walk unchecked (rmtree/TemporaryDirectory fail); LOW stat/exists leaks; doc nits; pytest rootdir. Fix round 3 dispatched on separate branch fix/p4-containment3 (from 3c9dc1f). #84 push waits for round 3 + its review.
+
+- #84 deploy sync DONE 3c9dc1f (P4-DEPLOY-SYNC-1210.md): template + jarvis.service match #83; merged with #83 9174a46 cleanly, sync test 12 passed; negative check fails as expected; standalone 9 passed + 3 conditional strict xfails; platform 909 passed; sim 41/41.
+- OWNER ITEM (9): extend Decision 24 to root deploy/systemd/jarvis-platform.service ReadWritePaths (+2 pinned tests test_ambient_p3.py:104, test_enforcement_check_fix.py:146)? Also noted: WSL bootstrap creates no safety store (fails closed, consistent with Stage 5b STOP); /var/lib/jarvis-interlock must exist (#83 deployment).
+
+- TRIAL2 (TRIAL2-1210.md): all 8 merge with NO textual conflicts; steps 1-7 green (after #83: 2663 passed, 0 failed); adding #84 -> 80-91 failed + 29-31 errors, sim 0/41: B6 cannot verify its binding on Windows (safety_binding.py:375) so Runtime halts at start and leaves autonomy/audit None; platform code calls rt.autonomy.set_level. Owner Decision 33: kernel runs in WSL2; test-only verified-binding fixture for #84 tests/sim.
+- #80 PUSHED 6285d57..2cbb2ff; evidence comment posted.
+- F-102 S2 final Linux PASS (f102s2-final-1210): focus 346 passed; full identical failure set to master (offline deps). S2 gate COMPLETE (impl + review A + fixes + review B + fixes + Linux). Stays local (no PR).
+
+- NTI run 3 DONE (NTI-RUN3-1210.md; 34/34 hashes; clone deleted; gateb2 identical; kit unchanged): (a) signal rule -> clean stop, no survivors PASS; (b) HALT-path kill during open write txn PASS (plain, SIGTERM-ignoring, SIGSTOPped; STOP_VERIFIED; systemd Result=timeout in 2 variants); negative control reproduces failure and is caught; (c) root kill -9 PASS (after 2 disclosed harness fixes); (d) audit deny -> 10 DENIED/300 (rest = printk rate-limit); (e) X0 24/0/1GAP, X1 70/0/2GAP. cgroup.kill bypasses AppArmor signal mediation (observed). Agent briefly created 2 stray files in repo root, deleted; lead verified git status = only pre-existing rel.db. Evidence only; F-093/F-094 OPEN.
+
+- WSL2 design DONE (WSL2-KERNEL-DESIGN-1210.md): kernel on WSL2 today = halted fail-closed (Stage 5b STOP + F-093); biggest unknown = mountinfo parse under ProtectSystem=strict; VirtualBox vs Hyper-V same-boot conflict -> second boot entry. Owner Decision 34: accept all (W1-5,7-9,11 APPROVE; W6,10,12,13 DEFER). W8/W9 fixer dispatched (branch fix/p4-wsl-deploy).
+
+- Owner: 'span out agents, finish all quickly'. Dispatched: PR bodies final, merge guide final, session record + register candidate + tracker + resume file, F-102 S3. Owner Decision 35: implement F-006 and F-002 Track 2B (local, 2 reviews + Linux each). Containment round 3 COMMITTED 24f7048 on fix/p4-containment3 (net CLOSED, asyncio/walk/leaks/docs/pytest CLOSED, bytecode HARDER-NOT-CLOSED; platform 934 passed; sim 41/41; kernel 2032 + F-122 pair). Dispatched: review of 24f7048, F-006 impl, F-002 2B impl. Running 9: B6 fixture, WSL deploy, PR bodies, merge guide, records, F-102 S3, review 24f7048, F-006, F-002 2B.
+
+- Owner Decisions 36-38 (leftover folders; new draft PRs when reviewed+Linux; F-093/F-094 register note on #80). Decision 36 BLOCKED: folders owned by DESKTOP-QBK02B6\CodexSandboxOffline, need admin; elevated commands given to owner. Register-note agent dispatched (push to bundle/docs).
+- Closing records written (JARVIS-SESSION-RECORD-2026-12-10-B.md, REGISTER-CANDIDATE-F093-F094-1210.md, PROTO-TRACKER section, JARVIS-RESUME-2026-12-11.md) with '[lead updates at close]' markers. MERGE-GUIDE-FINAL-1210.md written (placeholders: #84 head, final trial); gaps: #83 not trialled at 9174a46 (docs-only delta), full #83 Linux suite never run with fixed runner -> started b6-full-us-1210.
+
+- Decision 38 DONE: #80 bundle/docs 2cbb2ff..7d966cb pushed (F-093/F-094 evidence notes + change-log line; status OPEN).
+
+- Review of 24f7048: PASS-WITH-FIXES (REVIEW-FIX-P4-24f7048.md): F1 Medium CONFIRMED venv native extensions (Pillow ImageGrab desktop capture; truetype reads outside roots) load in containment; F2 Low pytest_config_args link/size; all round-3 allowances held. Round 4 sent to the round-3 fixer (same branch).
+
+- Final PR bodies POSTED on #80 #81 #82 #83 #85 #86 #87 (old bodies backed up D:\jarvis-work\logs-2026-12-10\old-body-<n>.md). #84 body waits for its PENDING items. NOTE: #80 body head line says 2cbb2ff; branch now 7d966cb (register note) - fix at final pass. Owner items still open: register candidates C-1..C-9 + Windows subprocess-timeout candidate (Decision 7 process); PWA outbox rejected-change policy; #83 runbook N7/N9.
+
+- WSL deploy W8/W9 COMMITTED 66425b4 on fix/p4-wsl-deploy (P4-WSL-DEPLOY-1210.md): platform 934 passed; sim 41/41; no WSL run (needs owner boot entry). G4 (enforcement-check split) still open. Review dispatched.
+
+- B6 test fixture COMMITTED 0839afd on fix/p4-b6-test-fixture (P4-B6-FIXTURE-1210.md): alone 913 passed/0 failed, sim 41/41; with all 8 PRs + #83 9174a46 (probe ddd6451): full suite 3591 passed / 0 failed / 0 errors, sim 41/41 with TEST-EMULATED label; production Runtime on Windows with B6 halts (tested); kernel diff empty. Also fixed sim env leak that caused 2 capabilities failures. Review dispatched.
+
+- #83 FULL Linux (b6-full-us-1210, UserSite runner) at 9174a46: 3F/2267P/9E vs master 3F/1741P/9E, identical failure set (offline deps) -> #83 adds no Linux failures. Comment posted on #83.
+
+- WSL deploy review: PASS-WITH-NITS (REVIEW-P4-WSL-DEPLOY-66425b4.md): F1 sudo gate, F2 CRLF env from working tree, F3 HALT symlink race (theoretical), F4 token ACL, F5 /etc,/var checks, F6 distro refusal, F7 app state; nits F8-F12. Sent back to the WSL fixer.
+
+- F-006 Track 1 COMMITTED 7973769 on feat/f006 (base 10de2ce; F006-IMPL-1210.md; scope wave5\COUNCIL-f002-f006-scope-1209-r1\RESULT.md s4 T1-T4): Windows 2082 passed + F-122 pair; 13/13 mutations; 2 Linux-only tests. Reviews A and B dispatched in parallel; Linux run f006-1210 started.
+
+- Containment round 4 COMMITTED 2bc18dd (native extensions only from base stdlib DLLs; PIL native/numpy/cv2 banned; add_dll_directory refused; pytest_config_args link/UNC/size): platform 941 passed; sim 41/41; kernel 2032 + F-122 pair; kernel diff empty. Re-check by the round-3 reviewer dispatched.
+
+- F-002 Track 2B COMMITTED d088095 on feat/f002-track2b (base 10de2ce + #81 merge a051f41 clean; F002-TRACK2B-IMPL-1210.md): kernel 2439 + F-122 pair (baseline 2410); 11/11 mutations; no overlap hunks with F-006. Reviews A and B dispatched; Linux run queued after F-006's.
+
+- Fixture review: PASS-WITH-NITS (REVIEW-P4-B6-FIXTURE-0839afd.md): no production bypass (planted obfuscated bypass caught by daemon entry test); F1 close() needs finally; F2 behaviour test for uninstall; confirmed #84's old kill switch fail-open on missing HALT folder = F-146, fixed in #87 -> #84 must not ship without #87 (merge order already has #87 first). Sent back to the fixture author.
+
+- Re-check of 2bc18dd: FAIL (R1 High CONFIRMED: _tkinter in base DLLs folder -> Tcl open w/r bypasses audit, wrote outside and read another run's secret). R2/R3 all refused/OK. Round 5 (explicit stdlib extension allowlist) sent to the fixer. Note: safety classifier was unavailable on that agent's hand-back; content consistent with prior findings.
+
+- F-006 review A: PASS-WITH-NITS (REVIEW-F006-1210-A.md): report only lowered; fail-closed; MEDIUM symlinked-path gap (CONFIRMED; pre-existing at 10de2ce; inherent in T1 wording -> Council follow-up); LOW 3 untested fail-closed branches (R2/R4/R8 survived); nits verdict wording, base includes Track 2A, branch name. 10/13 mutations killed. Fix round NOT started (owner: stop after running work).
+
+- WSL deploy review fixes COMMITTED d795003 on fix/p4-wsl-deploy (F1-F12 all fixed): platform 941 passed; sim 41/41. G4 still open. Branch ready to merge into feat/p4-integrate (next session).
+
+- F-006 Linux (f006-1210, UserSite): focus 186 passed (the 2 real-filesystem Linux tests RAN, no skips); full 3F/1806P/9E vs base 3F/1784P/9E identical failure set -> F-006 Linux PASS.
+- F-006 review B: PASS-WITH-FINDINGS (REVIEW-F006-1210-B.md): no blockers in scope; only lowers verdicts; C1-C8 killed; MEDIUM F1 symlink/junction path gap (CONFIRMED, pre-existing, same as A); MEDIUM F2 daemon-owned dir r-x reads ENFORCED but owner can chmod (pre-existing); LOW F3-F5; process F6 base includes Track 2A + branch name. NEXT SESSION: F-006 fix round (tests for R2/R4/R8/X2/X5, verdict wording) + Council follow-up/register candidates for the 2 pre-existing Medium gaps; rebase onto ccb1f40 per scope before PR.
+
+- F-002 2B review B: PASS-WITH-FINDINGS, nothing blocking (REVIEW-F002-2B-1210-B.md): MEDIUM F1 --verify/--history construct ObjectionLog -> recreate store, broken becomes intact (CONFIRMED); MEDIUM F2 recording needs full Runtime(), daemon can block dissent via bad audit DB/env (CONFIRMED); MEDIUM F3 read-only report fails in dedicated-writer layout; LOW F4-F9, F11 (R5/R6 mutations survived); 10/12 killed. NEXT SESSION: 2B fix round for F1/F2 (+F3-F5, F7, F11), then Linux run.
+
+- F-002 2B review A: PASS-WITH-NITS (REVIEW-F002-2B-1210-A.md): B1-B6 killed, 11/12; LOW F1 report creates -wal/-shm (docstring), LOW F2 30s lock wait on preflight; nits F3 transitive import, F4 untested history filter; info F5 records when halted, F6 deleted dir = absent. Agrees with B on report sidecars/lock. Linux run still owed.
+
+- F-102 S3 COMMITTED 4b7f57f on feat/f102-approval-broker (F102-S3-IMPL-1210.md): new protected security/approval_broker.py + approval_decide.py; 237 new tests; kernel 2502 + F-122 pair; 30/30 mutations (scope-named 8 killed); FIDO2 stand-in labelled. NEXT SESSION: S3 reviews A/B + Linux run.
+
+- Containment round 5 COMMITTED 2f12eeb (explicit stdlib extension allowlist; _tkinter/winsound/_msi/_ssl/_sqlite3/_wmi/_test* refused): platform 945 passed; sim 41/41; kernel 2032 + F-122 pair; kernel diff empty. Needs a DEFENSIVE re-check next session (adversarial probing was stopped by safeguards).
+
+- Fixture review fixes COMMITTED ed1e487 (finally-cleanup + behaviour tests; full suite on all-8 merge 3595 passed / 0 failed; standalone sim on merge not finished - low memory).
+
+## FINAL STATUS AT CLOSE (2026-12-10, lead) - replaces every '[lead updates at close]' marker above
+Owner instruction: stop after the running work finished. All running agents finished; nothing new was started.
+
+### PRs (all DRAFT; nothing merged; master aec1c87)
+- Pushed today: #80 bundle/docs -> 7d966cb (FINDINGS conflict fix, runbook 'fake', F-093/F-094 evidence note); #83 bundle/killswitch-b6 -> 9174a46.
+- Final bodies posted: #80 #81 #82 #83 #85 #86 #87 (#80 body head line still says 2cbb2ff -> update to 7d966cb). Evidence comments on all 7.
+- #84 NOT pushed yet. Its ready, reviewed parts (all local):
+  - fix/p4-containment3 @ 2f12eeb (rounds 3-5; round 5 = explicit stdlib-extension allowlist; needs a DEFENSIVE re-check - adversarial probing was stopped by Opus safeguards [cyber]);
+  - fix/p4-b6-test-fixture @ ed1e487 (review PASS-WITH-NITS, fixes applied; full suite with all 8 PRs merged = 3595 passed / 0 failed; standalone sim on that merge not finished - low memory; run 'python -m jarvis_platform.sim run-all' in D:\jarvis-work\scratch\b6fix-probe3\01-CORE-ENGINE, then remove that worktree);
+  - fix/p4-wsl-deploy @ d795003 (review PASS-WITH-NITS, all F1-F12 fixed; G4 open);
+  - feat/p4-integrate @ 3c9dc1f (deploy sync, Decision 24).
+- NEXT for #84: defensive re-check of 2f12eeb -> merge the three fix branches into feat/p4-integrate -> platform/sim/kernel -> final 8-PR trial -> push bundle/platform -> post body (pr-bodies-1210\final\PR-84.md, fill PENDING) + evidence -> finish MERGE-GUIDE-FINAL-1210.md placeholders and replace Downloads\JARVIS-MERGE-GUIDE-2026-12-10.md.
+
+### Kernel work (local branches; Decision 35/37: draft PRs once green + 2 reviews + Linux)
+- F-102: S1+S2 complete (0700fc2, Linux PASS). S3 committed 4b7f57f (237 tests, 30/30 mutations) - needs reviews A/B + Linux.
+- F-006: 7973769 - reviews A (PASS-WITH-NITS) and B (PASS-WITH-FINDINGS) done; Linux PASS (2 real-FS tests ran). Next: fix round (tests for vanished-ancestor / access-error / depth-limit branches; verdict wording), rebase onto ccb1f40 per scope, Council follow-up + register candidates for 2 pre-existing Medium gaps (symlinked path walk; daemon-owned dir chmod).
+- F-002 Track 2B: d088095 - reviews A (PASS-WITH-NITS) and B (PASS-WITH-FINDINGS; 2 Medium: --verify/--history recreate store; recording needs full Runtime) done. Next: fix round, then Linux run.
+
+### Owner items
+- Hypervisor second boot entry (WSL2-KERNEL-DESIGN-1210.md s4) -> then jarvis-kernel distro + W7 probe.
+- Leftover folders need an ADMIN PowerShell (owned by CodexSandboxOffline): D:\jarvis-work\b6 and 6 'UsersDELL*' dirs in the repo root.
+- Small decisions: register candidates C-1..C-9 + Windows timeout candidate; PWA outbox rejected-change policy; #83 runbook N7/N9.
+- Owner decisions today: 11-38 in OWNER-DECISIONS-2026-12-10.md.

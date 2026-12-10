@@ -117,6 +117,74 @@ Nothing was run on Linux or on a VM. Every Linux behaviour below is from reading
   stays on the `/` mount. The sweep unit's read-only access to the store (4.5).
 - All of the README's own VM proofs (README:131-148) remain open.
 
-## 7. Test run and commit
+## 7. Test run and commits
 
-(filled in below)
+- Full kernel suite, from `01-CORE-ENGINE`, Windows: `python -m pytest -q --ignore=tests/platform`, run before `bb75ac1`.
+  Result: 2551 passed, 28 skipped, 21 deselected, 26 xfailed, 2 failed. The two failures are only the allowed F-122 pair,
+  `test_fable_periph_capabilities_validation.py::test_write_file_wraps_every_os_error[AUX:]` and `[sub/AUX:]`.
+- Commit `bb75ac1` (parent `074eaab`): runbook enrollment steps, review F-1 test, review F-2 wording.
+- Commit `b01ed87` (parent `bb75ac1`), docs only: owner decisions 20 and 21 (section 8). `tests/test_bootstrap_state_paths.py`:
+  79 passed.
+- Both commits are local on `fix/b6-rebase-1210`, not pushed. Owner OK is needed before merge. Second-person check: pending (Javed).
+
+## 8. Owner decisions 20 and 21 (2026-12-10), applied in b01ed87
+
+- **Decision 20.** Stage 5b now opens with a STOP box: "STOP: needs a reviewed enrollment command (no reviewed live enrollment
+  CLI exists; the B0-B3 ceremony is not implemented)". The working steps stay below it under "Reference for a fresh disposable VM
+  only — not for any real host". This settles item 3.1.
+- **Decision 21.** Finding 4.1 is recorded as F-093 evidence. The Stage 6 STOP box now cites F-093 and says the fix belongs to the
+  F-093/NTI account-split design (pending, waits for Javed). No code change.
+- Findings 4.2-4.5 and item 3.2 are kept as documented.
+
+## Evidence for F-093 (Decision 21)
+
+Under the B6 layout, `scope_guard_os_enforced` is False by code. This is so even if F-093's data-directory entries are resolved.
+Paths are relative to `01-CORE-ENGINE/`, at `074eaab`/`bb75ac1`.
+
+- The daemon must be able to write the safety state to record a trip:
+  - DB is `root:store_gid 0660` (`core/safety_binding.py:476`), updated by the daemon (`core/safety.py:243-273`).
+  - Witness is `daemon_uid:store_gid 0640`, republished by the daemon on a trip (`core/safety.py:295-316`, `core/safety_binding.py:462`).
+  - The store must be exactly `root:store_gid 01770` (`core/safety_binding.py:390-392`).
+  - Sidecars are daemon-owned 0660 (`core/safety_binding.py:479-481`, `core/safety.py:284`).
+- The bound DB, witness and sidecars are registered as protected safety paths: `security/protected_state_registry.py:243-251`, used
+  at `core/bootstrap.py:220`. The default data-dir name `jarvis_safety.db` and its sidecars are added as well: `core/bootstrap.py:221-224`.
+- ScopeGuard puts every safety path into the absolute-forbidden set (`security/scope_guard.py:139-142`). It reports:
+  - any target the process can write (`security/scope_guard.py:300-309`);
+  - every writable ancestor of a safety path, as "writable safety parent" (`security/scope_guard.py:314-332`).
+
+  The DB (group-writable), the witness (owner-writable), `/srv/jarvis/safety` (group rwx) and `/srv/jarvis/data` (jarvis-owned)
+  all match.
+- Preflight turns `scope_guard_os_enforced = False` into the blocker "scope guard is advisory" (`core/bootstrap.py:304, 361-362`),
+  so `go` is False.
+
+## Review fixes (2026-12-10)
+
+Applied from REVIEW-B6-RUNBOOK-1210.md (PASS-WITH-FIXES) as local commit `9174a46` on `fix/b6-rebase-1210`
+(worktree `D:\jarvis-work\pr-ready\b6`, parent b01ed87). Not pushed. Docs only: HARDWARE_RUNBOOK.md is the only file changed.
+Line numbers are in the 9174a46 runbook.
+
+| Item | Runbook lines (9174a46) | Status |
+|---|---|---|
+| F1 broken Stage 2 table | 87 (row moved into the table, above the paragraph at 89-98) | FIXED. A table check of the whole file found 2 tables, 0 bad rows and no open code fence |
+| F2 Stage 12 leaves out B6 state | 1320-1330 (note after the recovery-set paragraph) | FIXED. Says the safety store and manifest are not covered, not to use SQLite `backup()`, and that B6 backup/restore belongs to the B0-B3 ceremony (README "Ceremony gates and current implementation", not implemented). No procedure was invented |
+| F3 #83/#84 deploy-file conflict | 468-470 (Stage 5 note) | PARTLY DONE IN RUNBOOK. Adds the Decision 24 line: #84's template uses the same `JARVIS_SAFETY_DB`, and #83 merges before #84. The #84 template, service and sync-test update, plus the PR-body and merge-guide entries, are still open (see follow-ups) |
+| F4 Stage 6 ScopeGuard contradiction | 708-714 | FIXED. Runtime-protected files: file plus immediate parent. B6 safety paths (manifest, HALT, RESTART_BLOCK, INSTALLED, safety DB, witness, sidecars, default data-dir name): every ancestor up to `/`. Matches `scope_guard.py:314-332` and `protected_state_registry.py:243-251` |
+| N1 VM guard | 529 (Stage 5b Step 1) | FIXED. `systemd-detect-virt --vm -q` guard added |
+| N2 mount wording | 93-97 | FIXED. Adds the identity self-bind on the root device (`safety_binding.py:209-248`) |
+| N3 FAIL example | 688-695 | FIXED. Labelled as the state without an enrolled B6 store; with B6 enrolled the expected value is `[ok] kill_switch_os_enforced = True` |
+| N4 real-host outcome | 697-701 | FIXED. `safety binding verified: False`, `restart block: UNKNOWN (service enforcement unverified)`, blockers including `kill switch halted: safety binding unavailable: ...` and `safety binding or restart block unverified: ...`. Checked against `safety.py:333-335, 366-367, 407-411, 471-473` and `bootstrap.py:356-358, 433-434` |
+| N5 re-halt commands set no mode | 1503-1507, 1520, 1779 | FIXED. `touch && chown root:root && chmod 0644`, plus a sentence saying never to use `install` or `ln -s` (Decision 13) |
+| N6 non-empty HALT refused | 180-185 (Stage 2) | FIXED. Stage 2 accepts `regular file` or `regular empty file` (`verified_flag`/`check_file` set no emptiness rule). Stage 5b Step 1 still requires empty, which the review accepts for a fresh install |
+| N7 sweep unit reads the store read-only | not changed | FOLLOW-UP. Needs a check of the sweep's Runtime and SQLite read-only-shm behaviour, or a VM proof item. F-094 already blocks the sweep |
+| N8 `mv -T -n` leftover | 563 | FIXED. `sudo rm -f -- "$PENDING"` added after the move |
+| N9 marker parent ownership (README vs runbook) | not changed | FOLLOW-UP. Outside this diff. Matters only if the draft interlock is installed |
+
+Verification: `tests/test_bootstrap_state_paths.py`, run from `01-CORE-ENGINE` with basetemp `D:\jarvis-work\scratch\b6rb-tmp`: 79 passed.
+Nothing was run on Linux or a VM.
+
+Remaining follow-ups:
+1. F3 / Decision 24: #84 updates `deploy/env/jarvis.env.template`, `deploy/systemd/jarvis.service` (`ReadWritePaths` gains `/srv/jarvis/safety`) and the DEPLOY-SYNC blocks together. Record the merge order (#83 before #84) in the #83 PR body and the merge guide.
+2. N7: add a runbook sentence or a VM-proof item for the sweep's read-only access to the safety store.
+3. N9: reconcile the `/srv/jarvis/data` marker-parent ownership between `deploy/cp0708/README.md` and the runbook before any interlock install.
+4. The Decision 25 approval for #83 also needs the Linux test issue resolved before push. These docs fixes do not address it.
+5. The Stage 5b reference commands still need a run on a disposable VM (section 6 VM-proof list; P1-P4 belong to Javed, Decision 22).

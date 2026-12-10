@@ -49,3 +49,74 @@ Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
 ## Decision 19 (2026-12-10): NTI Council recommendations (COUNCIL-f093-nti-design-1210-r1.md)
 Accept all 13 as recommended: APPROVE 1-9 and 13 (run accepted as evidence with downgrades; profile without abstractions/base + deny /** x + ProtectHome=yes; FD_EXEC_UNAVAILABLE recorded as a kit-profile gap; Q1 epoch 0640 group jarvis-state, dir 0750; Q2 units under /usr/local/lib/systemd/system; Q3 JARVIS_SQLITE_JOURNAL switch as design direction only; Q4 pin standard 24.04 6.8 kernel line; DENIED records are a one-way tripwire; evidence-only re-run on one disposable clone with downloads limited as decision 11; register note F-093/F-094 stay OPEN via the candidates process). DEFER 10 (X1 source downloads) and 12 (account-split R1 proposal until Javed is back). REJECT 11 (separate AppArmor .7 re-run). No implementation authorized.
 Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+## Decision 20 (2026-12-10): #83 runbook Stage 5b
+Stage 5b becomes a STOP ("needs a reviewed enrollment command"); the working steps stay below it as reference for a disposable VM only.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 21 (2026-12-10): preflight cannot reach GO with B6 (ScopeGuard flags daemon-writable safety DB/witness/store)
+Record as F-093 evidence (F-093 records + #83 PR body known gap). No code change now; the fix belongs to the F-093/NTI design (account split), which waits for Javed.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 22 (2026-12-10): who runs #83 P1-P4 VM proofs
+Javed runs P1-P4 (from the reviewed checklist on #49). Merge guide lists them under Javed-only.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 23 (2026-12-10): cleanup
+Delete the SAFE-TO-DELETE items in CLEANUP-LIST-1210.md (51 worktrees + 32 unreferenced audit tmp items), re-checking each just before deletion (no --force); keep everything with local-only work, cited evidence or active use.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+## Decision 24 (2026-12-10): #83 vs #84 deploy-file coupling (amends Decision 1 for deploy files only)
+#84 may update its own deploy/env/jarvis.env.template, deploy/systemd/jarvis.service and the runbook-sync test blocks to match #83's runbook (JARVIS_SAFETY_DB=/srv/jarvis/safety/jarvis_safety.db; /srv/jarvis/safety in ReadWritePaths); keep 10a7838. Merge order: #83 before #84.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 25 (2026-12-10): #83 approvals
+APPROVE (a) the B6 runbook enrollment steps (Stage 2/5/6; Stage 5b STOP), conditional on the REVIEW-B6-RUNBOOK-1210 fixes and the Linux test issue being resolved before push; APPROVE (b) the wording-only preflight change in core/bootstrap.py (074eaab).
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 26 (2026-12-10): #80 register change from old PR #48
+APPROVE: Gate B credited on F-092; F-017 partially closed (previously Council-only).
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 27 (2026-12-10): #85 Council-only items
+APPROVE #31 (F-127), #32 (runbook Stage 7 scanner line), #33 (F-110).
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+## Decision 28 (2026-12-10): phone LAN bind
+Adopt as owner decision: LAN bind off until HTTPS (previously delegated "whatever you think is best").
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 29 (2026-12-10): 2026-12-03 "work round authorized"
+Counts as the owner's decision on the content of old PRs #36, #37, #39-#44 (now inside the combined PRs).
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 30 (2026-12-10): #80 timing
+Drop "#80 together with #84": #80 merges in normal order (after #82 and #86); #84 carries its own template fix when eventually merged.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 31 (2026-12-10): OS-level sandbox
+OS-SANDBOX-DESIGN-1210.md stays a design note (recommendation: AppContainer + Job Object on the laptop); build after Javed's merges.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+## Decision 32 (2026-12-10): NTI Council r2 addendum (COUNCIL-f093-nti-design-1210-r2-addendum.md)
+Accept all 14 as recommended: APPROVE 1, 2, 4-11, 14 (run 2 accepted as evidence; add 'signal (receive) peer=unconfined,' and require it in the X0 check; stop/HALT check verifies empty cgroup + no labelled survivor, never trusts systemd; paper r3 lists all non-file rule types with reasons; 'audit deny /** x,'; tripwire limited to security-relevant denials with explicit noise allowlist; two-state mask attestation; openssl.cnf read with hash; unit=unknown accepted as disclosed gap; evidence-only run 3 on one disposable clone under decision 11 download limits; register candidate note, F-093/F-094 stay OPEN). DEFER 3 (narrower signal set), 12 (X1 source downloads), 13 (R1 protected-code proposal until Javed is back). No implementation authorized.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+## Decision 33 (2026-12-10): Windows vs B6 kill switch (TRIAL2-1210: #84 fails with #83 merged on Windows)
+Keep #83 strictly fail-closed. On the laptop the JARVIS daemon and safety kernel run inside WSL2 Ubuntu (B6 verifiable there); Windows apps talk to it. Owner to enable Hyper-V/WSL2. Meanwhile #84's tests and simulation get a TEST-ONLY verified-binding fixture (as #83's own tests do) so they run on Windows; no production bypass.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 34 (2026-12-10): WSL2 kernel plan (WSL2-KERNEL-DESIGN-1210.md)
+Accept all as recommended: APPROVE W1 (dedicated distro; Windows app via 127.0.0.1:8765 + token; no LAN until HTTPS), W2 (hypervisor via a second boot entry), W3 (new distro jarvis-kernel on D:\wsl\jarvis-kernel; one Ubuntu 24.04 image download = exception to Decision 10), W4 (hardened wsl.conf; 'wsl -u root' gap disclosed), W5 (laptop = real host; Stage 5b STOP; kernel stays halted), W7 (read-only B6 compatibility probe), W8 (fix #84 WSL deploy gaps incl. jarvis-platform.service ReadWritePaths, with independent review; PR stays draft) - this also answers owner item 9, W9 (keep ExecStartPre HALT refusal; app shows 'daemon not running: check HALT on the host'), W11 (section 5 pitch wording). DEFER W6, W10, W12, W13 until Javed is back. W2/W3/W7 need the owner to switch the hypervisor boot entry first.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 35 (2026-12-10): implement F-006 and F-002 Track 2B
+Start both now per the FINAL Council scope COUNCIL-f002-f006-scope-1209-r1, on local branches only, each with 2 independent reviews and a Linux run. Pushing needs a fresh owner OK.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 36 (2026-12-10): locked leftover folders
+Reset permissions (takeown/icacls) on exactly D:\jarvis-work\b6 and the 6 September 'Users*' temp folders in the repo root, then delete them; log every command.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 37 (2026-12-10): new draft PRs
+When F-102 S3 (with S1-S2), F-006 and F-002 Track 2B are each green, have passed 2 reviews and a Linux run: push and open each as a new DRAFT PR with Decision section and evidence. No merges.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 38 (2026-12-10): F-093/F-094 register note
+Add the evidence note (3 VM runs 2026-12-10; status stays OPEN; not closed) to the F-093/F-094 rows in FINDINGS.md on the #80 branch and push.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)

@@ -359,3 +359,107 @@ Remove-Item -LiteralPath "D:\jarvis-work\audit\tmp-probe2-BEFORE" -Recurse -Forc
 Remove-Item -LiteralPath "D:\jarvis-work\audit\probe_p4cap1-after.json" -Recurse -Force -Confirm:$false
 Remove-Item -LiteralPath "D:\jarvis-work\audit\probe_p4cap1-before.json" -Recurse -Force -Confirm:$false
 ```
+
+## Executed 2026-12-10 (Decision 23)
+
+Run by a Claude agent under Decision 23 (OWNER-DECISIONS-2026-12-10.md). Full command log: `D:\jarvis-work\logs-2026-12-10\cleanup-1210.log`. One `git fetch origin --quiet` at start. Each worktree re-checked immediately before removal: still in `git worktree list`, `status --porcelain` empty, HEAD in `git branch -r --contains`, no process command line referencing the path; then `git worktree remove` WITHOUT --force. Branch refs NOT deleted. `D:\jarvis-scratch\verify-now` removed only after confirming "Verification at close" is in JARVIS-SESSION-RECORD-2026-12-10.md. Audit items re-grepped (boundary-aware, recursive, excluding this list file) in proto-2026-12-09 and checked against cited wildcards (tmp-crosscut*, tmp-fix-edit*.py, tmp-review-*); each path asserted to start with `D:\jarvis-work\audit\`. `git worktree prune` run at the end. Nothing under scratch/, p4/, pr-ready/, bundle/, build/wt-f102, decision-prep, linux-runs/, logs-2026-12-10/, D:\jarvis-vm\ or the main repo tree was touched.
+
+Counts: worktrees removed 50 of 51; audit items removed 32 of 32; skipped 1.
+Disk: D: free before 182373703680 bytes (169.85 GB), after 183320002560 bytes (170.73 GB); freed 946298880 bytes (about 902.5 MB). Other agents were writing to D: concurrently, so this delta is approximate.
+
+### Deleted worktrees
+
+| Path | HEAD | Contained in (first match) |
+|---|---|---|
+| D:/jarvis-scratch/verify-now | c888993 | origin/bundle/platform |
+| D:/jarvis-work/build/p0 | f81f8d6 | origin/build/p0 |
+| D:/jarvis-work/build/p0-a | adbef0e | origin/build/p0 |
+| D:/jarvis-work/build/p0-b | fa296b9 | origin/build/p0 |
+| D:/jarvis-work/build/p1 | 701f096 | origin/build/p1 |
+| D:/jarvis-work/build/p1-a | 0ffab5e | origin/build/p1 |
+| D:/jarvis-work/build/p1-b | ef04fea | origin/build/p1 |
+| D:/jarvis-work/build/p2 | d29aaa2 | origin/build/p2 |
+| D:/jarvis-work/build/p2-a | 9895ac7 | origin/build/p2 |
+| D:/jarvis-work/build/p2-b | ea428dc | origin/build/p2 |
+| D:/jarvis-work/build/p3 | 87ede92 | origin/build/p3 |
+| D:/jarvis-work/build/p3-a | e710f37 | origin/build/p3 |
+| D:/jarvis-work/build/p3-b | 16f9984 | origin/build/p3 |
+| D:/jarvis-work/build/p4 | 30e18d6 | origin/build/p4 |
+| D:/jarvis-work/build/p4-a | 9c64503 | origin/build/p4 |
+| D:/jarvis-work/build/p4-b | 0ad95ef | origin/build/p4 |
+| D:/jarvis-work/build/p5 | 40e738f | origin/build/p5 |
+| D:/jarvis-work/build/p5-a | 5ef7304 | origin/build/p5 |
+| D:/jarvis-work/build/p5-b | f45ace7 | origin/build/p5 |
+| D:/jarvis-work/build/p6 | 0467e03 | origin/build/p6 |
+| D:/jarvis-work/build/p6-a | f6eefd4 | origin/build/p6 |
+| D:/jarvis-work/build/p6-b | 15ce894 | origin/build/p6 |
+| D:/jarvis-work/build/p7 | 5bebc60 | origin/build/p7 |
+| D:/jarvis-work/build/p7-fix | 96593f3 | origin/build/p7 |
+| D:/jarvis-work/build/p7-sim | 97916cf | origin/build/p7 |
+| D:/jarvis-work/build/wt-f015 | 828cb75 | origin/bundle/kernel-safety |
+| D:/jarvis-work/build/wt-register | e555d80 | origin/bundle/docs |
+| D:/jarvis-work/wave4-2026-12-06/wt-ci | 89c125e | origin/bundle/tests-ci |
+| D:/jarvis-work/wave4-2026-12-06/wt-claudemd | 80742f0 | origin/bundle/docs |
+| D:/jarvis-work/wave4-2026-12-06/wt-fsroot | 7d45620 | origin/bundle/tests-ci |
+| D:/jarvis-work/wave4-2026-12-06/wt-register | 3a5530a | origin/bundle/docs |
+| D:/jarvis-work/wave4-2026-12-06/wt-trace | 6bf2b4b | origin/fix/interpreter-trace-blind-spots |
+| D:/jarvis-work/wave5-2026-12-07/wt-cienv | 3d1842b | origin/bundle/tests-ci |
+| D:/jarvis-work/wave5-2026-12-07/wt-f109 | 2130c76 | origin/bundle/path-safety |
+| D:/jarvis-work/wave5-2026-12-07/wt-f115-clock | c0a143e | origin/bundle/path-safety |
+| D:/jarvis-work/wave5-2026-12-07/wt-f144 | 1f18c10 | origin/bundle/path-safety |
+| D:/jarvis-work/wave5-2026-12-07/wt-fix10 | bc31f02 | origin/bundle/recovery-lock |
+| D:/jarvis-work/wave5-2026-12-07/wt-fix13 | 262c500 | origin/bundle/platform |
+| D:/jarvis-work/wave5-2026-12-07/wt-fix17 | 1d5df91 | origin/bundle/recovery-lock |
+| D:/jarvis-work/wave5-2026-12-07/wt-fix9 | 4623515 | origin/bundle/path-safety |
+| D:/jarvis-work/wave5-2026-12-07/wt-halt-parent | ccb1f40 | origin/bundle/kernel-safety |
+| D:/jarvis-work/wave5-2026-12-07/wt-ndy | 8226e12 | origin/bundle/docs |
+| D:/jarvis-work/wave5-2026-12-07/wt-pr50 | b4a6a1e | origin/bundle/killswitch-b6 |
+| D:/jarvis-work/wave5-2026-12-07/wt-regcand | 30375f3 | origin/bundle/docs |
+| D:/jarvis-work/wave5-2026-12-07/wt-regrec | 407c570 | origin/bundle/docs |
+| D:/jarvis-work/wave5-2026-12-07/wt-scan18 | 380a910 | origin/bundle/scanner |
+| D:/jarvis-work/wave5-2026-12-07/wt-scanfp | ed744bd | origin/bundle/scanner |
+| D:/jarvis-work/wave5-2026-12-07/wt-soak | 40df3db | origin/scratch/ci-soak-fix10 |
+| D:/jarvis-work/wave5-2026-12-07/wt-trace55 | 999b809 | origin/bundle/scanner |
+| D:/jarvis-work/wt-regclose | 3fdeb4c | origin/bundle/docs |
+
+### Deleted audit tmp items
+
+| Path | Bytes |
+|---|---|
+| D:\jarvis-work\audit\tmp-final-exp_fail_as_success.py | 167936 |
+| D:\jarvis-work\audit\tmp-final-exp_tier_bypass.py | 167936 |
+| D:\jarvis-work\audit\tmp-final-kernel | 24873545 |
+| D:\jarvis-work\audit\tmp-final-p2 | 256034 |
+| D:\jarvis-work\audit\tmp-final-plat | 16380867 |
+| D:\jarvis-work\audit\tmp-fix-p1 | 10750781 |
+| D:\jarvis-work\audit\tmp-fix-p1b | 35583284 |
+| D:\jarvis-work\audit\tmp-fix-p1c | 7188480 |
+| D:\jarvis-work\audit\tmp-fix-p2p4 | 13085260 |
+| D:\jarvis-work\audit\tmp-fix-p2p4-e2e | 512363 |
+| D:\jarvis-work\audit\tmp-fix-p2p4b | 37919738 |
+| D:\jarvis-work\audit\tmp-fix-p5 | 304206 |
+| D:\jarvis-work\audit\tmp-fix-p5b | 36888359 |
+| D:\jarvis-work\audit\tmp-fix-p5c | 2223753 |
+| D:\jarvis-work\audit\tmp-int-f2 | 2466428 |
+| D:\jarvis-work\audit\tmp-int-f3 | 1204194 |
+| D:\jarvis-work\audit\tmp-int-kernel | 24873364 |
+| D:\jarvis-work\audit\tmp-int-ol | 32806 |
+| D:\jarvis-work\audit\tmp-int-plat | 16138926 |
+| D:\jarvis-work\audit\tmp-int-plat2 | 16150029 |
+| D:\jarvis-work\audit\tmp-p4cap1-after | 1582 |
+| D:\jarvis-work\audit\tmp-p4cap1-before | 1583 |
+| D:\jarvis-work\audit\tmp-p6-after | 221819 |
+| D:\jarvis-work\audit\tmp-p6-before | 167979 |
+| D:\jarvis-work\audit\tmp-probe-AFTER-exp_fail_as_success.py | 167936 |
+| D:\jarvis-work\audit\tmp-probe-AFTER-exp_tier_bypass.py | 167936 |
+| D:\jarvis-work\audit\tmp-probe-BEFORE-exp_fail_as_success.py | 159744 |
+| D:\jarvis-work\audit\tmp-probe-BEFORE-exp_tier_bypass.py | 167936 |
+| D:\jarvis-work\audit\tmp-probe2-AFTER | 256034 |
+| D:\jarvis-work\audit\tmp-probe2-BEFORE | 235313 |
+| D:\jarvis-work\audit\probe_p4cap1-after.json | 3676 |
+| D:\jarvis-work\audit\probe_p4cap1-before.json | 3457 |
+
+### Skipped
+
+- D:/jarvis-work/b6: git worktree remove refused: error: failed to delete 'D:/jarvis-work/b6': Directory not empty. After the failure git had already deleted the admin dir (.git/worktrees/b6), so the worktree is no longer registered (not in `git worktree list`), but D:\jarvis-work\b6 remains as an orphan folder (about 4,933 files, 44.7 MB: tracked files plus git-ignored pytest tmp dirs .b6-pytest, .pt-r3, .pt-r4, .pt-r4c). Its HEAD 80c9f5c is on origin/bundle/killswitch-b6 and branch fix/b6-killswitch-cp0708 is kept. Left in place per the no-force rule; removing the orphan folder needs a separate OK.
+

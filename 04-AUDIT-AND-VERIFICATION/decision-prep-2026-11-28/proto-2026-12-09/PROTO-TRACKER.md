@@ -77,3 +77,18 @@ Rulings and worker results stay in followups\wave5-2026-12-07\ for continuity.
   - F-102 test_real_subprocess_timeout... re-run: 3/3 pass, file 35/35, but each run takes about 30 s despite timeout 1 s (flag for S1 review B).
   - Records synced to JARVIS-GOVERNANCE 00c232e (46 files incl. audit-2026-12-10).
   - Register candidates drafted (REGISTER-CANDIDATES-OPEN-HIGHS.md, awaiting Aditya).
+
+## 2026-12-10 later session (record: Downloads\JARVIS-SESSION-RECORD-2026-12-10-B.md)
+- 12-10 **F-102 S2 COMPLETE** (feat/f102-approval-broker, LOCAL ONLY, no PR): impl 89156a4 -> review A PASS-WITH-NITS -> fixes 07f2139 (Decision 16: empty decision id = DENY) -> review B PASS-WITH-FIXES -> fixes 0700fc2 (99 S2 tests; kernel 2257 + F-122 pair); Linux final PASS (f102s2-final-1210: focus 346 passed, full = master failure set). NEXT = S3.
+- 12-10 #86 CI root cause found (WAL setup lock; #82 fixes it); scratch PR #88 proof (ubuntu 1989/0, windows 2055/0), opened and closed. Merge order puts #82 before #86.
+- 12-10 #83 B6: reviews A+B PASS-WITH-FIXES; fixes 074eaab; runbook bb75ac1/b01ed87/9174a46 (review PASS-WITH-FIXES); Linux failures = offline runner (pytest not in user site), 0 failed after fix; PUSHED b4a6a1e..9174a46 (draft).
+- 12-10 #80 PUSHED 6285d57..2cbb2ff (draft).
+- 12-10 Evidence comments posted on #80 #81 #82 #83 #85 #86 #87 (PR-EVIDENCE-1210.md).
+- 12-10 Containment (#84 line): a4763ac review FAIL -> 38f7479 review PASS-WITH-FIXES (2 HIGH) -> round 3 on fix/p4-containment3 in progress.
+- 12-10 #84 deploy sync 3c9dc1f (Decision 24). TRIAL2: 8 PRs no textual conflicts; #84 fails on Windows with #83 -> Decision 33 (WSL2 kernel + TEST-ONLY fixture, in progress).
+- 12-10 NTI runs 1/2/3 done (evidence only; F-093/F-094 OPEN); Council r1 + r2 addendum accepted (Decisions 19, 32); register candidate note REGISTER-CANDIDATE-F093-F094-1210.md (CANDIDATE).
+- 12-10 WSL2 kernel design accepted (Decision 34); W8/W9 fixes on fix/p4-wsl-deploy in progress.
+- 12-10 OS-SANDBOX-DESIGN-1210.md = design note only (Decision 31).
+- 12-10 Cleanup: 50 worktrees + 32 audit tmp items removed (~902 MB).
+- 12-10 Owner decisions 11-34 recorded (OWNER-DECISIONS-2026-12-10.md). Records sync c05ed1c pushed.
+- 12-10 Network outage killed 4 agents; all resumed and finished.
