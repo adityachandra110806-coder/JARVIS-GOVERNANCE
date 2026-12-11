@@ -120,3 +120,50 @@ Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
 ## Decision 38 (2026-12-10): F-093/F-094 register note
 Add the evidence note (3 VM runs 2026-12-10; status stays OPEN; not closed) to the F-093/F-094 rows in FINDINGS.md on the #80 branch and push.
 Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+## Decision 39 (2026-12-10): build roadmap M0 + M1 (now-buildable) with Fable 5 agents
+Implement ROADMAP-TO-VISION-2026-12-11.md M0 (WP-00a containment Linux fix, WP-00b clean-Linux test parity + timing-test hardening, WP-00c docs + quick wins) and every M1 work package that does not need the Linux host (WP-02 task intake, WP-03 repo isolation, WP-04 container runner code, WP-05 halt watcher/process-tree kill, WP-06 BudgetGuard + usage capture, WP-07 evidence capture, WP-08 Morning Report, WP-09 sandboxed test-run class). Builders = Fable 5 agents (max 12); all later checking/review = Opus agents only (Fable too costly). Branches only, never master. Not in scope: WP-01 host provisioning, WP-10 live key, WP-11 nights, M2-M5.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 40 (2026-12-10): D-A/D-B runtime host and container tool
+Kernel runs in a WSL2 distro on the laptop (confirms Decisions 33/34); the sandbox targets Docker Engine (or Podman) inside WSL2. Owner still has to enable virtualization before it can run.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 41 (2026-12-10): D-C sandboxed unattended test runs
+APPROVE a narrow pre-authorized class: allowlisted test commands (e.g. python -m pytest) may run unattended ONLY inside the no-network container sandbox; the same command outside the sandbox stays tier 3 and DENIED, with a test proving it. Every PR touching this carries this decision record.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 42 (2026-12-10): D-D freeze + D-F push
+Record the roadmap section 5 freeze list (voice, smart home, messaging, sync/phone/ambient/desktop app, multi-agent, app builder, infra/CTO/learning, Redis/Postgres/compose, A1-A5 cycle, Codex/F-108 off the product path, capabilities MMI deprecated). Each branch that is green and Opus-reviewed is pushed and opened as a DRAFT PR (never master), including the #84 fixes once the Linux containment fix passes.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 43 (2026-12-10): sandbox_test_run tier
+APPROVE WP-09 as built: the sandbox-only test action `sandbox_test_run` is registered at tier 1 (unattended at APPROVE_TO_ACT) and the scope `proc.spawn.sandbox_test` is added to DAEMON_SCOPES. No kernel change. Its safety rests on the sandbox being real (no network, worktree mount only); the tool refuses when no sandbox runner exists.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 44 (2026-12-10): unit of record (accepted with the approved execution plan)
+The root `deploy/systemd/jarvis-platform.service` is the unit of record, with `RestartPreventExitStatus=2 3` (no restart after a refusal or halt). The runbook points at it; `jarvis.service` is marked legacy.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 45 (2026-12-10): PR shape + finish run (accepted with the approved execution plan)
+Push the #84 fixes to PR #84 and open one stacked DRAFT PR "M1 Night Shift" (merges after #84). Finish M0+M1 in one run: Opus reviews, Fable fixes, integration, wiring, leftovers, ready-to-run host scripts, full Windows + Linux verification. Builders/fixers = Fable 5; reviews/checks = Opus. No merges, never master.
+Decided by: Aditya (owner) 2026-12-10. Second-person check: pending (Javed)
+
+## Decision 46 (2026-12-11): JARVIS units on the permanent recovery deny list
+APPROVE fixing the confirmed gap in core/recovery_authorization.py: any unit named `jarvis` or `jarvis-*` (incl. templated `jarvis-*@*`) is permanently denied for auto-recovery, regardless of JARVIS_AUTORECOVER_SERVICES, with tests (jarvis-platform.service and jarvis-interlock.service currently come back AUTO_APPROVED if pre-authorized). Protected-file change; PR carries this record.
+Decided by: Aditya (owner) 2026-12-11. Second-person check: pending (Javed)
+
+## Decision 47 (2026-12-11): build the B6 enrollment command and the F-093/F-094 remedy now
+APPROVE (chat answer to the blockers question, 2026-12-11): build both blockers' real fixes now, on branches only: (1) a reviewed B6 enrollment command (B0-B3 ceremony) so runbook Stage 5b can be lifted after review; (2) the F-093/F-094 remedy following the NTI design (Council r1 + r2 addendum, NTI runs 1-3). Opus design, build and independent review; proof on a disposable VM clone, then the WSL2 jarvis-kernel host; draft PRs only. Reverses Decision 20 (STOP) and Decision 32 / Council r2 rec 13 (DEFER) for implementation only. NOT authorized: weakening checks, exempting protected state, removing HALT, merging, master. Protected-file changes; each PR carries this record. F-093/F-094 stay OPEN until reviewed, merged and verified.
+Decided by: Aditya (owner) 2026-12-11. Second-person check: pending (Javed)
+
+## Decision 48 (2026-12-11): release the P1 hold
+APPROVE releasing P1's implementation hold behind the F-090 review/Council/commit sequence and the F-092 review (COUNCIL-f093-remedy-design-r1 O-2b asked for an explicit owner decision). P1 (role-scoped preflight for the F-094 sweep) may be built now on a branch with independent Opus review: literal sweep role only may proceed with a read-only workspace; full-profile default, unknown-role refusal, every other gate and Stage 9b confinement preserved. F-090/F-092 records stay open; no merge.
+Decided by: Aditya (owner) 2026-12-11. Second-person check: pending (Javed)
+
+## Decision 49 (2026-12-11): reviewed Codex 'disabled' binding mode
+APPROVE building a reviewed, explicit Codex-disabled mode (COUNCIL-f093-remedy-design-r1 O-4) instead of binding a real Codex binary (Decision 42 freeze stays): protected-code change; every Codex dispatch path refuses when disabled; JARVIS_SYSTEMCTL_BIN keeps the full binding checks (real /usr/bin/systemctl); caller-supplied binary overrides still fail (F-105); tests prove each. Branch only, Opus review.
+Decided by: Aditya (owner) 2026-12-11. Second-person check: pending (Javed)
+
+## Decision 50 (2026-12-11): one-time HALT exception for one disposable VM clone (V9)
+APPROVE, as a narrow exception to Decision 47's HALT rule: on ONE named, disposable linked clone of jarvis-cleanbase (never jarvis-gateb2, cleanbase itself, or the jarvis-kernel host), HALT may be removed by the proof script to run V9 (real preflight GO + sweep heartbeat), following the release procedure incl. any restart interlock; the clone is then deleted. Everywhere else HALT stays asserted; on the real host the owner removes HALT himself.
+Decided by: Aditya (owner) 2026-12-11. Second-person check: pending (Javed)
