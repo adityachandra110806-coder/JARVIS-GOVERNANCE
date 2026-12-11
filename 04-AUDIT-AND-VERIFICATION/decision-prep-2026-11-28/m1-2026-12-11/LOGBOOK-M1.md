@@ -410,3 +410,52 @@ Logbook closed by the lead after the 10th builder finished, per the owner's inst
 ## Entry - 2026-12-11 18:45 - contract r2 + COUNCIL-b6r1-contract-r2
 - CONTRACT-B6-R1 r2 (1867 lines; r1 kept as .r1.md). Delta review running.
 - CQ-11 APPROVE (exact text): host fetches 5 hash-locked pure wheels for clone A A7/A28 only, PYTHONPATH, zero clone downloads. CQ-12 AMEND (exact text): typed overflow forms; full 64-hex sha256 of original canonical bytes for OUTCOME; ledger keeps payload_hash of original; error truncation 16368 + suffix; C-T34 boundary tests. Both to be given to WP-B/WP-C builders and the VM proof agent verbatim.
+
+## Entry - 2026-12-11 19:20 - BUILD STARTED (contract r2 delta review PASS-WITH-FIXES, building allowed)
+- REVIEW-CONTRACT-B6-R1-r2.md: may start A, P1, X (F-6 decided: N-6 order, stand-in dispatcher removed), D; B after F-2/F-3/F-8 text; C in its wave (F-4, F-5; review PASS waits CQ-12 — now ruled); E wave 4.
+- Resumed builders A, P1, X. Contract author doing r2.1 (F-1 CQ-10 text, F-2..F-10, CQ-11/CQ-12 verbatim). VM proof kit agent running. M1 fix-host done ab98226; fix-platform running.
+- Records synced to records/decision-prep-2026-11-28 59f8de3 (Sync-Records-1211.ps1; api_key pattern narrowed to require a value after a false positive).
+
+## Entry - 2026-12-11 19:50 - WP-A and P1 committed; wave 2 started
+- WP-A b6r1/a-layout-v2 f2a1896 (Windows 996 passed / 0 failed; existing 907 unchanged; Linux/root tests NOT RUN yet). P1 b1/p1-sweep-preflight e88029b (7 batches green on Windows).
+- Started: WP-B builder (b6r1/b-state-writer from f2a1896), WP-D builder (b6r1/d-enroll from f2a1896), Opus reviews of WP-A and P1. Still running: X builder, M1 platform fixer, #84 lane, VM proof kit.
+
+## Entry - 2026-12-11 20:10 - X committed; P1 review PASS
+- X b1/codex-disabled 5a5d7d2 (Windows groups green); Opus review running.
+- REVIEW-P1 PASS (no blocking). Findings 1-2 applied on b1/p1-sweep-preflight (census hardening; 86 passed). Notes for WP-C: state writer must not call run_one_sweep (move sweep body to a helper without preflight). Note for WP-E: jarvis-reconciliation-sweep.service:30-31 comment stale; edit unit + runbook together.
+
+## Entry - 2026-12-11 20:25 - WP-A review PASS-WITH-FIXES
+- REVIEW-A: no code defect; BLOCKING #1 = Linux/root evidence missing. Finding 2 applied (5b491b0; 89 passed). Plan: Linux non-root tests run in ONE integrated Linux run on the stacked b6r1/integration commit; root-only tests (incl. Council CQ-1 conditions) run as root in the clone A proof. WP-A stays unstacked-for-review until that evidence exists. B and D builders branched from f2a1896 (5b491b0 is test-only).
+
+## Entry - 2026-12-11 20:35 - X review PASS-WITH-FIXES
+- REVIEW-X: all 8 properties hold; BLOCKING F-1 evidence only (full suites + Linux + X-T1 linux) -> integrated runs. F-2/F-3/F-6/F-7/F-8 sent back to the X builder. For WP-E: F-4 docs note (disabled mode still reports executable_identity_bound=True/FD_BOUND; enforcement_check consumers). For WP-C: F-9 exec_verify.py into FORBIDDEN_RELATIVE + SOURCE_ARTIFACTS in lockstep.
+
+## Entry - 2026-12-11 21:00 - M1 fixes stacked
+- m1/review-fixes (from m1/host-pins 45430f1, linear cherry-picks, no merges): 48eaeb3 (host/docs, from ab98226), 030a9fb (Council S1-S4, from 26c5671), 4c1ad15 (review fixes, from 01f0145). Deploy/nightshift/runbook-sync/ambient: 142 passed, 2 skipped. Opus review of the stack running; full Windows run (mem-gated) on 4c1ad15 started.
+
+## Entry - 2026-12-11 21:15 - X review fixes in
+- b1/codex-disabled 0c860ff: REVIEW-X F-2/F-3/F-6/F-7/F-8 (tests + one protected-file comment). 105+1skip / daemon 169 / sim 76 on the final commit. Wave 1 final SHAs: A 5b491b0, P1 2613c27, X 0c860ff.
+
+## Entry - 2026-12-11 21:25 - VM proof kit ready (not run)
+- D:\jarvis-work\b6r1\vmproof\ (Clone A A0-A29 incl. A20b/A20c; Clone B V9-pre..V9-9, only v9-03-release.sh removes HALT, trap re-asserts). Dry runs pass; forbidden VM names refused. CQ-11 wheels 5/5 match lock (D:\jarvis-work\pins\proof-wheels\VERIFY.md).
+- OWNER ACTIONS needed at proof time: (1) custodian-confirmation.txt after 'prepare' (Council Q1/CQ-10); (2) HP authorization record naming clone B jarvis-b6r1-v9-<yymmdd> (Decision 50). Assumptions A-01..A-25 to be re-checked against the integrated commit; guest scripts not yet bash -n checked.
+
+## Entry - 2026-12-11 21:45 - M1 fix review PASS-WITH-FIXES (1 BLOCKING)
+- REVIEW-M1-fixes.md: BLOCKING AC7 cross-check unpassable (worktree released at mission end). S2/S3/S4/S1/B2/AC4/AC5 verified; Council CLAUDE.md text verbatim. Fixer (AC7 + N1 guard test + non-CLAUDE docs + cheap NITs) running on m1/review-fixes; COUNCIL-claudemd-m1fix-r1 running for the now-stale CLAUDE.md lines. NOTE: the Windows full run on revfix started before these commits; a final Windows + Linux run on the final tip is still required.
+
+## Entry - 2026-12-11 22:00 - Decision 51 (HP authorizations); CLAUDE.md ruling
+- Owner approved HP-AUTH-B6R1-V9-261212 and HP-AUTH-B6R1-A-261212 as worded; files in D:\jarvis-work\b6r1\vmproof\hp-records\ (sha256 84B88CB6.., 8717FD49..). V9 on another date needs a new authorization.
+- COUNCIL-claudemd-m1fix-r1 ruled exact CLAUDE.md replacement lines; sent to the AC7 fixer to apply verbatim as a separate commit.
+
+## Entry - 2026-12-11 22:20 - WP-B committed; WP-C started
+- WP-B b6r1/b-state-writer 2adb399 + a7ffec2 (Windows 510 passed/0 failed; Linux/root/clone tests NOT RUN). Opus review running.
+- WP-C base: b6r1/c-client = m1/host-pins + A(36bd2b7,5f8686f) + P1(3d97a32,01822cb) + X(f72631d,cb1f0e6) + B(aad509d,e955839), linear cherry-picks, no conflicts. WP-C builder running there.
+
+## Entry - 2026-12-11 22:45 - WP-D committed (D-1 needs ruling)
+- WP-D b6r1/d-enroll e62e78f: 4 files, no kernel change; helper byte-identical; Windows 454 passed/0 failed; Linux/root NOT RUN. D-1: SQLite creates -wal/-shm on first read after WAL switch -> one SELECT count(*) added before the unchanged live checks (steps 10, 12). Contract 4.7 requires revision: COUNCIL-b6r1-d1-sidecar-r1 running; Opus review of WP-D running. WP-E notes recorded in RESULT-D.md.
+
+## Entry - 2026-12-11 23:00 - COUNCIL-b6r1-d1-sidecar-r1 APPROVE
+- D-1 approved as contract revision with exact text for steps 10/12 and 4.7; conditions: independent re-review of contract + WP-D delta before stacking; A7 with -s off-host; D-T23 extra SIGKILL between WAL pragma and schema read. Contract author doing r2.2; WP-D fixes batched after REVIEW-D.
+
+## Entry - 2026-12-11 23:10 - CREDITS ALMOST OUT (owner)
+- All running agents messaged to commit green work and write RESULT/REVIEW files (WP-C builder, WP-B reviewer, WP-D reviewer, AC7 fixer, #84 lane, contract author r2.2). Owner: do NOT kill agents. Resume file rewritten: C:\Users\DELL\Downloads\JARVIS-RESUME-2026-12-11-REBOOT.md. Records sync re-run below.

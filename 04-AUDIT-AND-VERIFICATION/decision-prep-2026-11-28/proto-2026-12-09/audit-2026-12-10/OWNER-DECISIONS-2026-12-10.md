@@ -167,3 +167,8 @@ Decided by: Aditya (owner) 2026-12-11. Second-person check: pending (Javed)
 ## Decision 50 (2026-12-11): one-time HALT exception for one disposable VM clone (V9)
 APPROVE, as a narrow exception to Decision 47's HALT rule: on ONE named, disposable linked clone of jarvis-cleanbase (never jarvis-gateb2, cleanbase itself, or the jarvis-kernel host), HALT may be removed by the proof script to run V9 (real preflight GO + sweep heartbeat), following the release procedure incl. any restart interlock; the clone is then deleted. Everywhere else HALT stays asserted; on the real host the owner removes HALT himself.
 Decided by: Aditya (owner) 2026-12-11. Second-person check: pending (Javed)
+
+## Decision 51 (2026-12-11): HP authorizations for the B6/R1 VM proofs
+APPROVE as worded: HP-AUTH-B6R1-V9-261212 (Decision 50 HALT removal only on clone jarvis-b6r1-v9-261212, V9 proof only, HALT re-asserted, clone deleted) and HP-AUTH-B6R1-A-261212 (Decision 47 enrollment + proof steps on disposable jarvis-b6r1-a-<date> clones, HALT asserted throughout). Records: D:\jarvis-work\b6r1\vmproof\hp-records\. If the V9 run happens on another date, a new authorization is required.
+Decided by: Aditya (owner) 2026-12-11. Second-person check: pending (Javed)
+
