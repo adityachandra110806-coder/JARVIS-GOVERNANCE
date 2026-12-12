@@ -459,3 +459,407 @@ Logbook closed by the lead after the 10th builder finished, per the owner's inst
 
 ## Entry - 2026-12-11 23:10 - CREDITS ALMOST OUT (owner)
 - All running agents messaged to commit green work and write RESULT/REVIEW files (WP-C builder, WP-B reviewer, WP-D reviewer, AC7 fixer, #84 lane, contract author r2.2). Owner: do NOT kill agents. Resume file rewritten: C:\Users\DELL\Downloads\JARVIS-RESUME-2026-12-11-REBOOT.md. Records sync re-run below.
+
+## Entry - 2026-12-11 23:25 - SAVE POINT (usage limit)
+- Contract r2.2 DONE (D-1 ruling pasted, all 4 items).
+- M1 review-fixes: +c76cf42 (AC7 fix + project_run guard), 835b081 (docs), 384413a (NITs), 9a3908e (CLAUDE.md Council text verbatim). tests/platform/daemon NOT re-run. RESULT-fix-ac7.md.
+- #84 trial2 2544d9d: Windows 3697/0. Linux WITH deps NOT RUN (RAM < 3 GB); launcher D:\jarvis-work\scripts\Start-Pr84Trial2Linux.ps1 (60-min cap); runner Invoke-CloneTests-Venv3.ps1 never run; wheels D:\jarvis-work\pins\cap-wheels. RESULT-pr84-linux-deps.md.
+- WP-C PARTIAL: f94f0ac (protected-list additions only, 11 passed). state_client.py, safety_reader.py, all wiring and C-T1..C-T38 NOT BUILT. Problem: P1 test t11 forbids literal 'reconciliation_sweep' outside bootstrap/reconciliation_sweep but WP-B state_protocol.py:68 has SWEEP_ROLE -> needs reviewed decision. Scratch worktree D:\jarvis-work\b6r1\pt\c\base to remove later.
+- REVIEW-B / REVIEW-D: reviewers told to write files (may be PARTIAL).
+- NEXT: see C:\Users\DELL\Downloads\JARVIS-RESUME-2026-12-11-REBOOT.md.
+
+## Entry - 2026-12-11 23:35 - final reviews saved
+- REVIEW-B (PARTIAL) PASS-WITH-FIXES: BLOCKING F1 (High) writer refuses TRIP with reason >500 / by >100 / lone surrogate -> no durable halt: writer must truncate+clean and still trip (needs Council ruling on 3.4a for TRIP) + WP-C client truncation test; F2 B-T28 can pass vacuously. Accept D1, D3-D12; reject D2.
+- REVIEW-D (PARTIAL) PASS-WITH-FIXES: BLOCKING F-1 step-13 verify exception exits 3 not 4; F-2 post-commit read_back mismatch exits 3 not 4. F-3 verify fails after Stage 5c (doc). Test files not reviewed.
+- All agents have reported; none killed. Next session: Council ruling on TRIP truncation; fix B F1/F2 and D F-1/F-2; finish WP-C; then E, integration, Linux, VM proofs, pushes.
+
+## Entry - 2026-12-11 15:50 - session continues
+- Stack tip 45430f1 full Windows (mem-gated): ALL chunks rc=0 (kernel 2682, capabilities 316, platform all green) -> ITEM 1 Windows evidence DONE.
+- Windows full on m1/review-fixes 4c1ad15 was STOPPED by Claude Code for low system memory (partial: all chunks run so far green through tier3ops). Not restarted automatically.
+- #84 lane agent ended on an API rate limit; its launcher state in RESULT-pr84-linux-deps.md.
+
+## Entry - 2026-12-11 15:55 - resumed builders
+- Council COUNCIL-b6r1-trip-sweeprole-r1 (Q1 TRIP truncate-and-still-trip; Q2 sweep-role literal in state_protocol.py) running.
+- Resumed: WP-D builder (REVIEW-D F-1/F-2 exit codes, r2.2 steps 10/12, D-T23 extra SIGKILL), WP-C builder (rest of WP-C; client TRIP truncation; t11 untouched pending Q2), WP-B builder (REVIEW-B F2-F7; F1 waits for Q1).
+
+## Entry - 2026-12-11 16:10 - COUNCIL-b6r1-trip-sweeprole-r1
+- Q1 AMEND: TRIP-only normalization (client + writer), writer always trips once admitted; other verbs refuse. Q2 APPROVE (a): t11 exception scoped to the SWEEP_ROLE declaration in state_protocol.py; StateClient.sweep_pass fixed role, sole caller run_one_sweep. Forwarded to WP-B and WP-C builders; contract author doing r2.3 (+ fix revision label).
+
+## Entry - 2026-12-11 15:57 - speed-up + WP-D round 2
+- Contract r2.3 done (trip normalization + sweep-role exception, verbatim). Started early: WP-E builder (b6r1/e-ops-runbook from m1/review-fixes), M1 delta review, VM-kit alignment to built code.
+- WP-D 15cabe0: F-1/F-2 fixed, r2.2 steps 10/12, D-T12/D-T23 extended; Windows 411 passed/0 failed; enroll LF sha256 0f669288...0883. Full re-review (REVIEW-D2) started.
+
+## Entry - 2026-12-11 16:00 - WP-B round 2
+- WP-B 70f0740: Council TRIP normalization (Q1) + REVIEW-B F2-F7; Windows 528 passed/0 failed. New AUDIT_READ_RECENT reply field rows_truncated (beyond contract text -> contract note needed). C builder told to cherry-pick 70f0740. Delta re-review REVIEW-B2 started.
+
+## Entry - 2026-12-11 16:01 - M1 delta review PASS-WITH-FIXES (no blocking)
+- REVIEW-M1-fixes-delta.md: AC7 BLOCKING resolved; CLAUDE.md verbatim (mechanical check 266=266). SHOULD-FIX A (AC7 base-commit check), B (disclose: tier-1 sandbox_test_run always refuses on Windows), F (run platform/daemon + Linux). Fixer applying A, C, D, E + running daemon tests.
+
+## Entry - 2026-12-11 16:03 - memory freed by owner (3.81 GB free); #84 Linux-with-deps run started (Start-Pr84Trial2Linux.ps1, Venv3 runner, trial 2544d9d).
+
+## Entry - 2026-12-11 16:06 - 12-agent push; WP-D re-review PASS
+- New agents: WP-C split (c-platform builder, c-tests builder), early review of WP-C client/reader (REVIEW-C1), integration dry run (b6r1/integration-dry on m1/review-fixes), VM queue manager (#84 result -> M1 Linux run -> PR body refresh).
+- REVIEW-D2 PASS-WITH-FIXES, no code blocker; N-3..N-7 sent to D builder; N-1 (A27 exit) and N-2 (verify after 5c / Stage 12) -> COUNCIL-b6r1-verify-a27-r1 running.
+
+## Entry - 2026-12-11 16:06 - REVIEW-B2 PASS-WITH-FIXES
+- Code correct (TRIP per Council Q1 exactly). BLOCKING for Linux evidence only: N1 stray import breaks B-T26 child; N2 B-T18 case-1 expectation. L3 fd-scan hardening, L4 residual text, L5 AUDIT_READ_RECENT contract note. Sent to B builder.
+
+## Entry - 2026-12-11 16:09 - COUNCIL-b6r1-verify-a27-r1
+- N-1 AMEND A27: commit re-run exits 1 (C8 B0 refusal), verify exits 4. N-2 AMEND option (a): verify pre-5c / offline Stage 12 only; exact §4.8, Stage 5b insertion, Stage 12 (4) text. Sent to contract author (r2.4 + REVIEW-B2 L5/L4), WP-E builder, VM-kit agent.
+
+## Entry - 2026-12-11 16:09 - WP-B dd17309 (REVIEW-B2 fixes; 154 passed/25 skipped Windows). Integration dry run and WP-C told to include it.
+
+## Entry - 2026-12-11 16:12 - owner: agent ceiling 6 (after current agents finish); kit aligned; M1 fixes done
+- OWNER: from now, at most 6 Opus agents at once; no new agent while 6 or more run.
+- VM kit aligned (RESULT-vmproof-align.md): prepare-parser bug fixed, A27 per Council, heartbeat row checks; Clone B real run must pass -CloneName jarvis-b6r1-v9-261212. F-ALIGN-3 journal lines -> WP-B; F-ALIGN-4 -> WP-E; F-ALIGN-7 -> WP-C; F-ALIGN-5/6/8 + D-K1 -> contract r2.5.
+- M1 m1/review-fixes 451ae27: delta review A-E applied (AC7 base check etc.); deploy_nightshift 98, daemon 173, workspace+report 166, all green Windows. M1 Linux run next via VM queue manager.
+
+## Entry - 2026-12-11 16:12 - REVIEW-C1 (early, client+reader) PASS-WITH-FIXES
+- BLOCKING F-1 (lost/unauth reply on writes must be Uncertain; EOF before auth), F-2 (client socket buffers), V-1 (full hermetic run after conftest). F-3..F-7 low. Sent to WP-C core builder.
+
+## LOOP TICK 2026-12-11 16:13 (first; owner /loop every 20 min, cron job 2e6a8e79 at :07/:27/:47)
+- Commits last 20 min: WP-D 0ecc137 (REVIEW-D2 N-3..N-7); WP-B dd17309 (REVIEW-B2 fixes); m1/review-fixes 451ae27 (AC7 base check, delta A/C/D/E); WP-C 68e1747 + 0986fd1 (state client, SafetyReader, TRIP normalization; WP-B 12f0b24 cherry-picked); integration-dry stacked A,P1,X,D,B (+dd17309 as 29cf29d) on m1/review-fixes.
+- Contract r2.5 (engineering corrections: HALT-detail rule, accepted-TRIP/SWEEP_PASS journal lines, A7/V9-5 wording, valid 8.1(a) predicate).
+- Reviews in: REVIEW-B2 PASS-WITH-FIXES (fixed), REVIEW-D2 PASS-WITH-FIXES (fixed), REVIEW-C1 PASS-WITH-FIXES (sent to C core). Council verify/A27 ruled (in r2.4). VM kit aligned.
+- VM: jarvis-lnx-pr84-trial2-deps RUNNING (#84 Linux with Stage 4 deps). Free RAM 1.55 GB (low while the VM runs).
+- Agents running: WP-C core (wiring + REVIEW-C1 fixes), WP-C platform, WP-C tests, WP-E, WP-B (accepted-action journal lines), integration dry run (tests), VM queue manager (waiting for #84 VM). Ceiling: 6 from now (no new agents until fewer than 6 run).
+
+## Entry - 2026-12-11 16:15 - WP-D DONE (c9d8d24); WP-B DONE (33f5bf2)
+- WP-D 0ecc137 + c9d8d24: REVIEW-D2 N-3..N-7, r2.4 labels, README verify paragraph (Council N-2 verbatim). Windows 411 passed/0 failed. Enroll LF sha256 1e9bc3c135dfe5d472326073d090c0972b476d500f8582309c708095c2e197b1 (use as -ReviewedEnrollSha256 after integrated review).
+- WP-B 33f5bf2: accepted TRIP/SWEEP journal lines (158 passed). Contract r2.5 aligned to built formats.
+- Remaining builds: WP-C (core/platform/tests), WP-E.
+
+## Entry - 2026-12-11 16:17 - WP-C tests DONE (b6r1/c-tests f4e6ac7)
+- test_r1_constructor_allowlist.py (C-T24 + Council Q2) and test_r1_linux.py (C-T9, C-T12, C-T31, CQ-1/A12). Windows 11 passed/16 skipped/2 xfailed; 4 strict xfails flip when core + platform wiring are stacked. Linux tests not yet run (integrated run + A7).
+
+## Entry - 2026-12-11 16:17 - integration dry run DONE
+- b6r1/integration-dry 294d79c on m1/review-fixes 9a3908e: 15 cherry-picks (A,P1,X,D,B incl. dd17309,33f5bf2,0ecc137,c9d8d24), NO conflicts (bootstrap.py P1+X auto-merged, verified). Tests green except test_t11 sweep-role census (P1 x WP-B interaction) = already ruled by Council Q2 (a); fix comes with WP-C core. Final recipe recorded in RESULT-integration-dry.md (base = then-current m1/review-fixes, now 451ae27). Note: hash the git blob of jarvis-safety-enroll (no LF .gitattributes in deploy/cp0708).
+- Agents now: WP-C core, WP-C platform, WP-E, VM queue manager (4/6).
+
+## Entry - 2026-12-11 16:18 - WP-E built (a96a6b8; af11832 = WP-B unit import, skip when stacking)
+- Runbook Stages 2/5/5b/5c(new)/6/9/9b/12/13/15, verify-stopped + tripwire scripts/units, R1 ReadWritePaths, Night Shift group check; Windows 145+114 passed. Deviations D-E1..D-E8. CLAUDE.md text proposals in RESULT-E (need Council). REVIEW-E started. Agents: WP-C core, WP-C platform, VM queue, WP-E review (4/6).
+
+## Entry - 2026-12-11 16:20 - PR #84 UPDATED (first push today)
+- #84 Linux with Stage 4 deps on trial 2544d9d: 3619 passed / 0 failed / 131 skipped (hash-verified, clone deleted). All Council 8a + COUNCIL-pr84-linux-r1 conditions met (trial rebuilt with c3ad34b, Opus review, Windows 3697/0, Linux green with deps).
+- Pushed cand/pr84-1211 c3ad34b to origin bundle/platform (fast-forward 3b2c206..c3ad34b, no force). PR #84 body updated (D:\jarvis-work\prs\PR84-update.md); stays DRAFT; master untouched.
+
+## Entry - 2026-12-11 16:21 - COUNCIL-claudemd-b6r1-r1
+- P1 APPROVE; WP-X AMEND; WP-E Environment AMEND; JARVIS_STATE runtime semantics DEFER (until WP-C lands); deployment status AMEND; runbook count AMEND. Exact text in D:\jarvis-work\council\COUNCIL-claudemd-b6r1-r1-RULING.md. To be applied VERBATIM as one separate commit in the final integration stack (after E); the DEFER item re-submitted after WP-C.
+
+## Entry - 2026-12-11 16:22 - WP-C platform part DONE (b6r1/c-platform afe7be4)
+- intake/morning/api/computer/__main__/sim/capability harnesses wired for R1 (legacy unchanged); new jarvis_platform/r1_audit.py and tests/platform/test_r1_platform_wiring.py; 85 + 891 passed (1 pre-existing teardown error in test_halt_watcher_wp05, same at base). Extra: JARVIS_STATE added to approved_repos protected locations (not in contract; reviewer to judge). Needs Runtime.ledger_factory + state=None in legacy from core. Core builder told to stack afe7be4 + f4e6ac7 when green.
+
+## LOOP TICK 2026-12-11 16:29
+- Commits: WP-C core b6r1/c-client 197a389 (REVIEW-C1 F-1..F-8), 7265d84 (tests f4e6ac7 stacked), e30c7fa (platform afe7be4 stacked), 7b14287 (sweep via rt.state_client, allowlist, xfails flipped, conftest seam fix). WP-E a96a6b8. WP-D c9d8d24, 0ecc137. WP-B 33f5bf2, dd17309. integration-dry tip 294d79c (all A,P1,X,D,B stacked, no conflicts). m1/review-fixes 451ae27.
+- PR #84 PUSHED (bundle/platform 3b2c206..c3ad34b, fast-forward) after #84 Linux-with-deps 3619/0.
+- Council: COUNCIL-claudemd-b6r1-r1 (P1 APPROVE; X, WP-E AMEND; JARVIS_STATE semantics DEFER) - apply in final stack.
+- VM: jarvis-lnx-m1-revfix-451ae27 RUNNING (M1 Linux full). Free RAM 1.96 GB.
+- Agents running (3/6): WP-C core builder (all 3 C parts now stacked on b6r1/c-client; finishing + V-1 hermetic sets), WP-E reviewer (REVIEW-E.md updated 16:18), VM queue manager (M1 Linux run, then PR body refresh).
+
+## Entry - 2026-12-11 16:31 - REVIEW-E PASS-WITH-FIXES
+- Council texts exact; 8 unit blocks byte-identical; WP-B units untouched; no weakening. BLOCKING M-1 tripwire journal sources/cursor across boots, M-2 cursor advance after failed HALT create (fail-open on retry), M-3 runbook journal-format placeholder. L-1..L-5, I-5. Sent to WP-E builder. Stacking note: a96a6b8 onto m1/review-fixes 451ae27 conflicts at end of test_nightshift_host_scripts.py (keep 451ae27 variants + append E block).
+
+## Entry - 2026-12-11 16:34 - WP-E DONE (9092207)
+- REVIEW-E M-1/M-2/M-3 + L-1/L-2/L-5 + I-items fixed; Windows 150+88 passed; D-E1 withdrawn; D-E4 open item (R1 data-only jarvis-backup) and D-E9 recorded. Stack commits a96a6b8 + 9092207 (drop af11832). Contract r2.6 (A23 --since-boot, 8.7 bold, tripwire sources) requested. Only WP-C core remains before final integration.
+
+## Entry - 2026-12-11 16:36 - ALL BUILD PACKAGES DONE; final integration started
+- WP-C b6r1/c-client fa0957c: core wiring + REVIEW-C1 fixes + platform + tests stacked; hermetic sets 1-7 green on Windows vs e955839 baseline (only baseline failure P1-T11 now fixed per Council Q2); new R1 tests 133+35 passed. Deviations D-C1..D-C6. Linux/root NOT RUN.
+- Started: REVIEW-C2 (wiring review) and the final integrator (b6r1/integration on m1/review-fixes, linear cherry-picks A,P1,X,D,B,C,E + CLAUDE.md Council commit).
+
+## Entry - 2026-12-11 16:45 - INTEGRATION STACK BUILT; REVIEW-C2
+- b6r1/integration on m1/review-fixes 451ae27: 27 commits, 0 merges; CLAUDE.md Council commit 879dad2 (verbatim, DEFER item pending). One conflict (morning.py main) resolved keeping both intents. 16/17 test targets green; allowlist failure (WP-B split moved calls to _sweep_pass_admitted) + WP-C morning no-row defect fixed by lead in 3767061 (88 passed).
+- REVIEW-C2 (WP-C wiring) PASS-WITH-FIXES: BLOCKING M-1 test seam misses capabilities/tests; L-1..L-6; I-1 /route refuses in R1; I-4 deviations D-C7/D-C8. Fixer running on b6r1/integration. Enroll blob sha256 at tip unchanged 1e9bc3c1...97b1.
+
+## LOOP TICK 2026-12-11 16:49
+- Commits: b6r1/integration built (28 commits on m1/review-fixes 451ae27; CLAUDE.md 879dad2; lead fix 3767061). WP-C fa0957c; WP-E 9092207.
+- Reviews: REVIEW-C2 PASS-WITH-FIXES (M-1 blocking) -> fixer running on b6r1/integration. REVIEW-E fixed.
+- VM: M1 Linux on 451ae27 = 3 failed / 4570 passed (test-only: order-dependent controller-id test; 2 p4f2 approved-repo tests not pinned to POSIX=False hit the new S4 /tmp check; approvals stay zero, fail closed). S4 POSIX + B1 sample-path tests PASSED on Linux. Targeted re-run 2 failed/128 passed. No VM running; free RAM 3.47 GB.
+- PR bodies refreshed (PR-m1-night-shift, new PR-m1-review-fixes, PUSH-PLAN step 5b; Linux gate NOT MET).
+- Agents running: REVIEW-C2 fixer (1); next: fixer for the 3 M1 Linux test failures.
+
+## Entry - 2026-12-11 17:01 - M1 Linux test fixes
+- 3 test-only Linux failures fixed: m1/review-fixes 5d5a40d, cherry-picked to b6r1/integration c5799d9 (on top of REVIEW-C2 fixer commit 89799f6). Windows green. Full Linux re-run on 5d5a40d started (m1-revfix-5d5a40d).
+
+## Entry - 2026-12-11 17:02 - INTEGRATION FEATURE-COMPLETE (b6r1/integration c5799d9)
+- 89799f6 REVIEW-C2 fixes (seam moved to 01-CORE-ENGINE/conftest.py; allowlist exact+stable; R1_LEDGER_FACTORY_MISSING; doubled HALT pinned; unreadable audit ids NOT RECORDED; sweep_pass reply typing) 878 passed; c5799d9 Linux test fixes. Pre-existing: brain + r1_platform_wiring in one pytest command -> 18 fixture errors (same at 3767061).
+- Started: integrated Opus review (REVIEW-INTEGRATED) of c5799d9; full Windows chunked run (mem-gated) on c5799d9; M1 Linux re-run on 5d5a40d in progress.
+
+## LOOP TICK 2026-12-11 17:09
+- Reports: REVIEW-C2 fixer done (89799f6, 878 passed); M1 Linux test fixer done (m1/review-fixes 5d5a40d; integration c5799d9). Integration branch feature-complete at c5799d9.
+- Runs: M1 Linux re-run on 5d5a40d RUNNING (driver launched 17:03). Windows full on c5799d9 queued (memory gate waiting for the VM). Free RAM 2.62 GB.
+- Agents running (1/6): integrated Opus reviewer of c5799d9 (REVIEW-INTEGRATED.md started 17:02).
+- Next: integrated review verdict -> full Linux on c5799d9 -> clone A proof (owner custodian confirmation) -> clone B V9 -> pushes.
+
+## Entry - 2026-12-11 17:13 - REVIEW-INTEGRATED PASS-WITH-FIXES (c5799d9; code needs NO change)
+- All prior code blockers resolved; cross-WP consistent; kernel files only WP-A allowed diffs; CQ-5 lockstep; CLAUDE.md verbatim; no weakening. Enroll sha256 at c5799d9 = 1e9bc3c1...97b1 (reviewed value).
+- Before clone A: kit K-1 (reader via switch_for_environment), K-2 (StateClient.from_environment), K-4 (journal checks real) -> kit agent; E-1 full Windows suite at c5799d9 (queued, mem-gated). Before clone B: K-3 V9-7 expects F108_NOT_AVAILABLE_IN_R1 -> contract r2.7 + kit. X-T1-linux added to g07.
+- Records owed: deferred CLAUDE.md JARVIS_STATE text -> Council; PR Decision disclosures (D-E1/E4/E9, D-C7/C8, /route refuses in R1).
+
+## Entry - 2026-12-11 17:15 - contract r2.7; CLAUDE.md deferred item applied
+- Contract r2.7: V9-7 expects F108_NOT_AVAILABLE_IN_R1; journal clauses A20b/A27/V9-5 name exact lines.
+- COUNCIL-claudemd-b6r1-r2 AMEND: 3 bullets inserted verbatim after CLAUDE.md line 196 on b6r1/integration (3 insertions only). NOTE: integration tip moved past c5799d9 (doc-only CLAUDE.md commit); the reviewed code is unchanged.
+
+## Entry - 2026-12-11 17:16 - VM kit round 2 READY
+- K-1..K-4 + X-T1-linux in g07; journal checks real (STATE-WRITER-SWEEP/TRIP full-match); V9-7 expects F108_NOT_AVAILABLE_IN_R1. Dry runs A and B (-CloneName jarvis-b6r1-v9-261212) FAIL 0. Order: M1 Linux (running) -> Windows full on integration (E-1) -> clone A -> clone B.
+
+## Entry - 2026-12-11 17:26 - M1 Linux GREEN on 5d5a40d (4573 passed / 0 failed)
+- Publishing agent started: refresh PR bodies and push integrate/m1-night-shift, m1/pin-sandbox-base, m1/nproc-linux-fix, m1/host-pins, m1/review-fixes as DRAFT PRs (stacked bases; no force; never master). Windows full on b6r1/integration now running (VM free).
+
+## LOOP TICK 2026-12-11 17:29
+- Reports: VM kit round 2 ready (dry runs FAIL 0). Contract r2.7. COUNCIL-claudemd-b6r1-r2 applied (b6r1/integration e0be1c6, CLAUDE.md only).
+- Runs: M1 Linux on 5d5a40d GREEN 4573/0 (17:25). Windows full on b6r1/integration started its kernel chunk after the VM freed (mem-gated). Free RAM 3.20 GB.
+- Agents running (1/6): M1 publishing agent (refreshing PR bodies, then pushing 5 stacked DRAFT PRs; RESULT-push-m1.md started 17:27).
+- Next: Windows integration green -> clone A proof (owner custodian confirmation) -> clone B V9 -> blocker draft PR.
+
+## Entry - 2026-12-11 17:32 - M1 DRAFT PRs PUSHED #89-#93
+- #89 integrate/m1-night-shift ec1c093 (base bundle/platform), #90 m1/pin-sandbox-base 4e2e808, #91 m1/nproc-linux-fix 62e6fc1, #92 m1/host-pins 45430f1, #93 m1/review-fixes 5d5a40d. All draft; master aec1c87 unchanged; #84 untouched. #90-#93 MERGEABLE.
+- #89 shows CONFLICTING on GitHub (3 merge bases; local merge-tree clean) -> COUNCIL-pr89-conflict-r1 running. Open: full Windows run on 5d5a40d NOT DONE; bodies say 'PR 6' (can link #93); records sync owed.
+
+## Entry - 2026-12-11 17:36 - #89 conflict repaired (COUNCIL-pr89-conflict-r1 option b)
+- Merge commit 777891c (parents ec1c093, c3ad34b; tree 65f5cb95 identical) fast-forward pushed to integrate/m1-night-shift. GitHub: #84 CLEAN; #89-#93 MERGEABLE (UNSTABLE = checks). Master aec1c87 unchanged. #89 body updated.
+- Council condition 4: blocker PR must be based on m1/review-fixes 5d5a40d (current b6r1/integration e0be1c6 is on 451ae27) -> rebase onto 5d5a40d in a separate worktree, verify tree equality with e0be1c6.
+
+## Entry - 2026-12-11 17:36 - FINAL BLOCKER STACK b6r1/integration-final 6fbec6f
+- git rebase --onto 5d5a40d 451ae27 (worktree D:\jarvis-work\b6r1\final): 30 commits, 0 merges, 5d5a40d is ancestor (Council pr89 condition 4); duplicate c5799d9 dropped (already upstream). Tree 3e922f4e = e0be1c6 tree (reviewed c5799d9 + CLAUDE.md doc commit) -> review + Windows evidence carry over. Use 6fbec6f for the integration Linux run, clone A/B proofs and the blocker draft PR (base m1/review-fixes).
+
+## Entry - 2026-12-11 17:42 - E-1 MET: Windows full on integration tree (c5799d9/e0be1c6 tree = 6fbec6f tree) 5595 passed / 0 failed, 21 chunks. Linux full on 6fbec6f started.
+
+## Entry - 2026-12-11 17:44 - Linux run on 6fbec6f STOPPED by Claude Code (critically low memory)
+- Not a test failure; not restarted automatically (system rule). Orphaned disposable clone jarvis-lnx-b6r1-final-6fbec6f powered off and deleted by the lead; base VMs untouched. Waiting for the owner to free memory / OK a restart.
+
+## LOOP TICK 2026-12-11 17:48
+- Done since last tick: M1 draft PRs #89-#93 pushed; #89 conflict repaired (777891c, Council option b; all MERGEABLE); final blocker stack b6r1/integration-final 6fbec6f (tree = reviewed); Windows full on integration tree 5595 passed / 0 failed (E-1 met).
+- Stopped: Linux full on 6fbec6f killed by Claude Code (low memory); orphan clone deleted. Waiting for owner OK to restart (memory).
+- Agents running: 0/6. No VM running. Free RAM 3.37 GB.
+- Next (after owner OK): Linux full on 6fbec6f -> clone A proof (custodian) -> clone B V9 -> blocker draft PR -> records sync.
+
+## LOOP TICK 2026-12-11 18:08
+- No new commits, reports or runs in the past 20 minutes. Agents 0/6. Running VMs: none. Free RAM 3.63 GB.
+- Still waiting for the owner's OK to restart the Linux full run on 6fbec6f (stopped earlier by Claude Code for low memory). Then clone A (owner custodian confirmation) -> clone B V9 -> blocker draft PR.
+
+## LOOP TICK 2026-12-11 18:28
+- Idle: no commits, reports or runs. Agents 0/6, no VM. Free RAM 3.61 GB. Still waiting for the owner's OK to restart the Linux run on 6fbec6f.
+
+## LOOP TICK 2026-12-11 18:48
+- Idle: no commits, reports or runs. Agents 0/6, no VM. Free RAM 3.61 GB. Still waiting for the owner's OK to restart the Linux run on 6fbec6f.
+
+## LOOP TICK 2026-12-11 19:08
+- Idle: no commits, reports or runs. Agents 0/6, no VM. Free RAM 3.55 GB. Still waiting for the owner's OK to restart the Linux run on 6fbec6f.
+
+## LOOP TICK 2026-12-11 19:28
+- Idle: no commits, reports or runs. Agents 0/6, no VM. Free RAM 3.52 GB. Still waiting for the owner's OK to restart the Linux run on 6fbec6f.
+
+## LOOP TICK 2026-12-11 19:48
+- Idle: no commits, reports or runs. Agents 0/6, no VM. Free RAM 3.47 GB. Still waiting for the owner's OK to restart the Linux run on 6fbec6f.
+
+## LOOP TICK 2026-12-11 20:08
+- Idle: no commits, reports or runs. Agents 0/6, no VM. Free RAM 3.41 GB. Still waiting for the owner's OK to restart the Linux run on 6fbec6f.
+
+## LOOP TICK 2026-12-11 20:28
+- Idle: no commits, reports or runs. Agents 0/6, no VM. Free RAM 3.40 GB. Still waiting for the owner's OK to restart the Linux run on 6fbec6f.
+
+## LOOP TICK 2026-12-11 20:48
+- Idle: no commits, reports or runs. Agents 0/6, no VM. Free RAM 3.31 GB. Still waiting for the owner's OK to restart the Linux run on 6fbec6f.
+
+## LOOP TICK 2026-12-11 21:08
+- Idle: no commits, reports or runs. Agents 0/6, no VM. Free RAM 3.28 GB. Still waiting for the owner's OK to restart the Linux run on 6fbec6f.
+
+## Entry - 2026-12-11 21:22 - owner approved the finish plan (plan file in .claude\plans); Linux full on 6fbec6f RESTARTED (free RAM 3.10 GB; killed run folder renamed b6r1-final-6fbec6f-killed1). Next: clone A (owner custodian), clone B V9, blocker draft PR, records.
+
+## Entry - 2026-12-11 21:22 - custody sheet confirmed by owner (2026-12-11T15:52Z): D:\jarvis-work\b6r1\vmproof\hp-records\CUSTODY-SHEET-B6R1-VM-261212.txt (used as -CustodySheet for clone A and clone B).
+
+## Entry - 2026-12-11 21:27 - owner choices: prepare.out archived to a USB drive; run both VM proofs tonight.
+
+## LOOP TICK 2026-12-11 21:28
+- Owner approved the finish plan; custody sheet confirmed (sha256 9a0c8255...); archive = USB drive; proofs tonight.
+- Run: Linux full on 6fbec6f IN PROGRESS (VM: "jarvis-lnx-b6r1-final-6fbec6f" {d7c80069-0e8e-4dcf-ab32-f52f6ae36d79}; last runner line: 2026-12-11T21:23:39+05:30 driver launched). Free RAM 3.08 GB.
+- Agents 0/6. Next: clone A (owner USB confirmation ~22:05), clone B V9, blocker draft PR.
+
+## Entry - 2026-12-11 21:31 - OWNER PERMISSION: restart runs stopped for low memory
+- Owner: 'I'll need your OK to restart it. I give you permission.' -> for tonight's finish run, if Claude Code stops a test/VM run for low memory, Claude may delete the orphan disposable clone and restart the same run without asking again (still only disposable clones; base VMs never touched).
+
+## Entry - 2026-12-11 21:32 - owner away; questions -> Council
+- Custodian confirmation must be the owner (Council: human custody record; USB archive) -> clone A NOT started until the owner is back (enrollment would time out after 60 min). Linux run on 6fbec6f continues. Drafting the blocker PR body meanwhile (D:\jarvis-work\prs\PR-b6r1-blockers.md).
+
+## Entry - 2026-12-11 21:36 - blocker PR body drafted
+- D:\jarvis-work\prs\PR-b6r1-blockers.md (placeholders <LINUX-FULL-6fbec6f>, <CLONE-A-RESULT>, <CLONE-B-V9-RESULT>); PUSH-PLAN Step 7 (guarded: refuses while placeholders remain). Diff 5d5a40d..6fbec6f = 82 files +18334/-445.
+
+## LOOP TICK 2026-12-11 21:48
+- Blocker PR body drafted (PR-b6r1-blockers.md; PUSH-PLAN Step 7 guarded). Owner away; clone A waits for the owner (custodian step).
+- Run: Linux full on 6fbec6f IN PROGRESS (VM: "jarvis-lnx-b6r1-final-6fbec6f" {d7c80069-0e8e-4dcf-ab32-f52f6ae36d79}; last runner line: 2026-12-11T21:23:39+05:30 driver launched). Free RAM 2.80 GB. Agents 0/6.
+
+## Entry - 2026-12-11 21:53 - Linux full on 6fbec6f: 5516 passed / 1 failed / 230 skipped
+- Only failure: tests/test_state_writer.py::test_f3_supervisor_refuses_with_open_sqlite_descriptor (test isolation: leftover threads -> correct fail-closed 'not single-threaded' refusal before the SQLite check). Test-only fix 35b4241 on b6r1/integration-final (pin threading.active_count). Targeted Linux re-run of the state-writer files started.
+
+## Entry - 2026-12-11 21:56 - targeted Linux GREEN; CLONE A STARTED
+- b6r1-final-35b4241-t: test_state_writer + _linux + test_state_protocol 163 passed / 0 failed on Linux. Final proof commit = 35b4241 (6fbec6f + test-only fix). Enroll blob sha256 at 35b4241 = 1e9bc3c1...97b1 (reviewed).
+- Clone A started: Invoke-B6R1-CloneA.ps1 -Commit 35b4241 -CustodianWaitMinutes 180 (HP-AUTH-B6R1-A-261212; custody sheet 9a0c8255...). Owner USB custodian step pending.
+
+## Entry - 2026-12-11 21:59 - clone A run 1 STOPPED at A2 (kit bugs, not product)
+- A2-env-enroll-compat: kit regex '[^#;[:space:]].*(JARVIS_DATA|...)' consumed the first char so lines starting JARVIS_DATA never matched (env exact-line check itself PASSED). A2-venv-owner: -perm /022 flagged venv symlinks (lib64, bin/python*), always 0777. Fixed in guest/g02-install.sh (backup .bak-r2): grep -nE '(JARVIS_DATA|JARVIS_STATE)' | grep -vE '^[0-9]+:[[:space:]]*[#;]'; find ... ! -type l -perm /022. Clone deleted; base/gateb2 records unchanged. Clone A re-run started.
+
+## Entry - 2026-12-11 22:02 - clone A run 2 STOPPED at A3 (kit archive CRLF)
+- A2 PASSED after the kit fixes. A3 correctly refused: enroll/helper on the clone had CRLF hashes (helper 90a47be6 = known CRLF hash) because New-CommitArchives used plain git archive with repo core.autocrlf=true and deploy/cp0708 has no LF attribute. Fixed lib\B6R1-Common.ps1 (backup .bak-r2): git -c core.autocrlf=false -c core.eol=lf archive; exported enroll now hashes 1e9bc3c1...97b1 (reviewed). Clone deleted. Note for the PR/WP-E: deploy/cp0708 lacks an LF .gitattributes rule (real deploy script already exports with autocrlf=false). Re-running clone A (run 3).
+
+## Entry - 2026-12-11 22:11 - clone A run 3 STOPPED at A7 (test/kit issues; real root enrollment SUCCEEDED)
+- A7: 3 failed / 204 passed as real root. test_real_enrollment_verify_and_access: enrollment exit 0 + ENROLLED, failed later on 4-tuple vs 7-field listing (test bug from N-4); 2x test_a_t10_maintenance_boundaries_protocol_2: worker lost command-scoped PYTHONPATH (test bug). Fixed test-only d9d8215. A7-no-cache: core/ and infrastructure/__pycache__ written by test child processes (Council analysis).
+- COUNCIL-b6r1-a7-pycache-r1: AMEND (d): keep enrollment invocation; -B on every A7 test child importing the app; complete before/after scans, zero-cache gate; contract §7.2 A7 exact text; independent review of the exact candidate before re-running clone A. Fixer running.
+
+## LOOP TICK 2026-12-11 22:11
+- Linux full on 6fbec6f: 5516/1 (test isolation) -> fix 35b4241; targeted Linux 163/0. Clone A runs 1-3: kit bugs (env regex, venv symlinks, CRLF archive) fixed; run 3 reached A7 as real root: real enrollment SUCCEEDED; 3 test bugs fixed d9d8215; A7 bytecode -> COUNCIL-b6r1-a7-pycache-r1 (AMEND d).
+- Agents 1/6: A7-pycache fixer (tests -B, kit before/after scans, contract r2.8) - RESULT-a7-pycache.md not yet written. No VM running. Free RAM 4.29 GB.
+- Next: independent review of the exact candidate -> clone A run 4 (owner USB step) -> clone B V9 -> blocker PR.
+
+## Entry - 2026-12-11 22:17 - A7-pycache ruling applied
+- Tests 9025f87 (-B on state-writer probe and maintenance worker); kit g07 complete pre/post app inventory + zero-cache gate (.bak-r3); contract r2.8 (A7 text verbatim). Dry runs A and B FAIL 0 (B needs -HpAuthorizationRecord passed explicitly under powershell -File). Independent candidate review (REVIEW-CLONEA-CANDIDATE) started; clone A run 4 after PASS.
+
+## Entry - 2026-12-11 22:21 - REVIEW-CLONEA-CANDIDATE PASS; clone A run 4 STARTED
+- Reviewed candidate: commit 9025f87 (tests-only since 6fbec6f), enroll 1e9bc3c1...97b1, helper c44a39ce...2552, kit g02 de408b0f..., g07 e87016a1..., Common 7481c563..., contract r2.8. Run 4 started (-CustodianWaitMinutes 180); real-run custodian watcher armed (excludes dry runs).
+
+## Entry - 2026-12-12 02:42 - clone A run 4: A0-A7 PASS (A7 207 passed as root; no-cache gate clean); A8 custodian wait TIMED OUT 01:25 (owner confirmation arrived 02:42); clone deleted, nothing committed. Owner archived run-4 prepare.out (sha256 8d5a3a80...8e0e) to USB (record kept). Run 5 started for a fresh prepare.
+
+## LOOP TICK 2026-12-12 02:42
+- Clone A run 5 RUNNING (VM: none); custodian watcher armed. Run 4: A0-A7 PASS, timed out at the A8 custodian wait. Agents 0/6. Free RAM 2.49 GB.
+
+## Entry - 2026-12-12 02:49 - clone A run 5 custodian CONFIRMED by owner (2026-12-11T21:19:03Z): prepare.out sha256 5e26fa21...71cc archived to owner's USB; custodian-confirmation.txt written.
+
+## LOOP TICK 2026-12-12 02:49
+- Clone A run 5: A0-A7 PASS (A7 207 passed as root); A8 prepare done; owner custodian confirmed (USB); driver continuing past A8 (commit, verify, writer, F-093/F-094, tripwire, trip). Agents 0/6. Free RAM 2.44 GB.
+
+## Entry - 2026-12-12 02:51 - clone A run 5 STOPPED at A14-A16 (REAL PRODUCT DEFECT)
+- A0-A13 PASS (A7 207 passed root; enrollment prepare+owner USB custodian+commit+verify). A14: writer service crash-loop (NRestarts 5): Fatal Python error, No module named 'encodings' - AppArmor profile jarvis-state denies the directory entry /usr/lib/python3.12/ (only /** granted); also locale + zoneinfo reads. Clone deleted; protected VMs poweroff (gateb2 d37a20ae unchanged).
+- COUNCIL-b6r1-a14-apparmor-r1 asked (complain-mode trace on disposable clone -> minimal read rules -> enforce re-test -> review -> fresh clone A).
+
+## Entry - 2026-12-12 02:55 - COUNCIL-b6r1-a14-apparmor-r1: APPROVE with conditions
+- Complain-mode census on disposable diag clone; only path-specific r rules (first /usr/lib/python3.12/ r,); no abstractions; enforce retest A14-A16 zero DENIED; rehearse A17-A27 on diag clone (fix A23 dry-run flags; A20/A20c also STATE-WRITER-SWEEP); contract §8.4 exact text (r2.9); independent review; formal clone A restarts at A0 with fresh owner custodian. Fixer+diag agent dispatched (clone jarvis-b6r1-diag-261212). Agents 1/6.
+
+## LOOP TICK 2026-12-12 03:08
+- Agents 1/6: AppArmor fixer + diag rehearsal - RESULT-a14-apparmor.md updated 02:58. VM: none. Free RAM 2.67 GB. No commits/rulings since last entry.
+
+## LOOP TICK 2026-12-12 03:29
+- Owner Decision 52 recorded (diag-clone USB copy by Claude, labelled NOT a custodian confirmation, subject to Council; formal waits 600 min; Claude declined to self-approve formal custody). COUNCIL-b6r1-diag-custody-r1 ruling file present: True. Diag clone needs custodian: False.
+- Agents 1/6: AppArmor fixer - RESULT updated 02:58. VM: none. Free RAM 2.39 GB.
+
+## Entry - 2026-12-12 03:30 - COUNCIL-b6r1-diag-custody-r1
+- DENY AI-only confirmation even for the diag clone (commit needs the human custodian's dated confirmation; no diagnostic enroll mode exists). Claude MAY copy prepare.out to the owner's USB and verify the hash; the owner then verifies + confirms. APPROVE -CustodianWaitMinutes 600 for formal A and B. Fixer informed. Owner asked Claude to do the custody itself and record it: Claude declined for the commit-gating confirmation (contract CQ-10 + this ruling); owner may overrule.
+
+## Entry - 2026-12-12 03:31 - OWNER DECISION 53: overrule CQ-10 for diag, formal A, B V9: custody AI-attested (Claude copies to USB E:, verifies, writes confirmation stating it is AI-attested, not independent). Labelled on every result + PR.
+
+## Entry - 2026-12-12 03:34 - Owner Decision 54: stay awake on AC + updates paused to 2026-12-12T22:04Z (done); blocker PR Decision text approved; overnight defects -> Council per fix, continue. Owner going to sleep; reboot only when Claude says safe.
+
+## Entry - 2026-12-12 03:39 - speed-ups
+- Auto custody watcher running (Watch-AiCustody-1212.ps1, 14 h): any new non-dryrun CUSTODIAN-INSTRUCTIONS.txt under D:\jarvis-work\b6r1 -> Write-AiCustody (USB E:, hash-verified, AI-attested label, Decision 53); log D:\jarvis-work\b6r1\AI-CUSTODY-LOG.txt.
+- PR-prep agent started (PR-b6r1-blockers-v2.md + PR-b6r1-CHECKS.md; no push). Agents 2/6.
+
+## Entry - 2026-12-12 03:44 - PR prep DONE
+- PR-b6r1-blockers-v2.md + PR-b6r1-CHECKS.md: 83 files all b6r1, no merges, #93 head 5d5a40d ancestor, origin master aec1c87; guarded push refuses while placeholders remain. Still owed on the final tip: Windows full + Linux full (after AppArmor commit; Linux after diag clone, one VM at a time). PUSH-PLAN Step 7 superseded by CHECKS file. Agents 1/6.
+
+## LOOP TICK 2026-12-12 03:48
+- Agents 1/6: AppArmor fixer/diag - RESULT updated 03:31. VM: none. integration-final tip: 9025f87 tests: pass -B to A7 app-tree test subprocesses (state-writer probe, maintenance worker). AI custody log: none yet. Free RAM 2.32 GB.
+
+## LOOP TICK 2026-12-12 04:08
+- Agents 1/6: AppArmor fixer/diag - RESULT updated 03:31. VM: none. Tip: 9025f87 tests: pass -B to A7 app-tree test subprocesses (state-writer probe, maintenance worker). Latest run dirs: jarvis-b6r1-a-261212-20261211T211231Z 02:49; jarvis-b6r1-a-261211-20261211T165142Z 22:25. AI custody: none yet. Free RAM 2.45 GB.
+
+## Entry - 2026-12-12 04:28 - diag blocked on RAM gate, resumed
+- Fixer built Invoke-B6R1-Diag.ps1 + gd-census.sh/gd-enforce.sh/census.py + kit fixes (g23 dry-run flags, g20/g20bc STATE-WRITER-SWEEP; .bak-r4); profile line '/usr/lib/python3.12/ r,' uncommitted (44 Windows tests pass). No VM started: free RAM 2.5-2.9 GB < its 3 GB gate. Director lowered diag gate to 2.3 GB (same 2048 MB VM ran in clone A runs 4/5 at this level; owner asleep, own apps not closed) and resumed the fixer. Agents 1/6.
+
+## LOOP TICK 2026-12-12 04:28
+- Agents 1/6: AppArmor fixer/diag - RESULT 04:27. VM: none. Diag root: D:\jarvis-work\b6r1\vmproof\runs\jarvis-b6r1-diag-261212-20261211T225854Z. Last runner line: 2026-12-12T04:28:55+05:30 protected state jarvis-gateb2 pre: VMState=poweroff record sha256 d37a20ae8a524c686f72cd3c32b7b70e84699de3ea26d1888123226dee8363dd. Tip: 9025f87 tests: pass -B to A7 app-tree test subprocesses (state-writer probe, maintenance worker). AI custody: none yet. Free RAM 2.34 GB.
+
+## Entry - 2026-12-12 04:31 - diag custody done (AI-attested, Decision 53)
+- Diag run jarvis-b6r1-diag-261212-20261211T225854Z reached A8 at 04:30; prepare.out 010078f0...0025 copied to USB E: and verified; confirmation sha256 d2fd8480...4598 (manual: helper regex did not match the diag instructions format; fixed to accept any single 64-hex). Watcher restarted as Watch-AiCustody-1212b.ps1 (scans only vmproof\runs\*, fast).
+
+## Entry - 2026-12-12 04:47 - DIAG clone DONE (STOP condition: needs beyond r)
+- A0-A13 PASS; census+enforce: (1) disconnected socket path fatal -> attach_disconnected fixed; (2) NSS AF_UNIX stream create denied every start -> tripwire alert; (3) 10 path r rules. Rehearsal under X2: A17, A20b/c, A20, A21, A22, A23, A24, A25/26, A27 PASS; A18 (/var/lib/jarvis-interlock missing), A19a/b/c, A22 mode 100644 findings. Clone deleted; gateb2 identical; HALT == H0 throughout. Nothing committed. COUNCIL-b6r1-a14-apparmor-r2 asked. Agents 0/6.
+
+## Entry - 2026-12-12 04:52 - COUNCIL-b6r1-a14-apparmor-r2: APPROVE with conditions
+- attach_disconnected (review aliasing risk); writer resolves jarvis-stateread from /etc/group, no NSS on startup (product fix, no allow/quiet-deny/tripwire exception); ExecStart -S + 4 r rules; F-A18 runbook+kit; A19a-c, A22 contract+kit; kit r4 accepted with corrections (WAL rule, census.py shipped, 196609 oversize); second diagnostic enforce pass on the integrated candidate REQUIRED before formal Clone A; then review + Windows + Linux full on final tip. Council restates human custodian for formal A; Owner Decision 53 overrule stands (labelled).
+- Dispatched: code fixer (repo) + contract/kit fixer (r2.9, vmproof). Agents 2/6.
+
+## LOOP TICK 2026-12-12 04:53
+- Agents 2/6: code fixer (RESULT-r2-code.md not yet), contract/kit fixer (RESULT-r2-contract-kit.md not yet). Tip: 9025f87 tests: pass -B to A7 app-tree test subprocesses (state-writer probe, maintenance worker). VM: none. Free RAM 2.03 GB.
+
+## Entry - 2026-12-12 05:01 - r2 code fixes committed
+- c177439 writer: jarvis-stateread from /etc/group once per startup, no NSS (exit 78 on bad data; hermetic tests incl. -I -B -S closure check); e11e088 profile flags=(enforce, attach_disconnected) + 4 r rules (sha b8a27fcd...), ExecStart -S (service abcaaf83...), runbook Stage 5c/9/13 texts. Windows targeted 757 passed / 0 failed. Enroll + helper unchanged. Follow-up sent: runbook R1-1..R1-3 -> new A19 texts.
+
+## Entry - 2026-12-12 05:04 - 7e2181a runbook R1-1..R1-3 aligned (34 runbook tests pass). Windows FULL suite started on 7e2181a (chunked, mem gate 2.2 GB; out D:\jarvis-work\m1\logs\win-full-7e2181a). Contract/kit fixer still running. Agents 1/6.
+
+## LOOP TICK 2026-12-12 05:08
+- Agents 2/6: contract/kit fixer (RESULT-r2-contract-kit.md 04:56), code reviewer (REVIEW-r2-code.md 05:05). Windows full 7e2181a: P6 Windows chunked run  label=win-7e2181a  head=7e2181ae194bb0129f47c59c99e1a2e67d6ae5ff  start=2026-12-12T05:04:46 / kernel                   waiting: freeGB=1.57 vms=[] at 2026-12-12T05:04:48. VM: none. Free RAM 1.19 GB.
+
+## Entry - 2026-12-12 05:11 - contract r2.9 + kit r5 DONE
+- 26 ruling quotes byte-match; Diag -Pass2 runs condition-6 pass end to end; census.py in Clone A kit (25 files); Clone B PSScriptRoot fixed; all dry runs FAIL 0, HALT lint 0. Follow-up: contract §8.9 R1-1..R1-3 alignment (fixer resumed). Kit/contract independent review started (REVIEW-r2-kit.md). Agents 3/6 (kit fixer follow-up, code review, kit review). Windows full waiting at mem gate.
+
+## Entry - 2026-12-12 05:12 - REVIEW-r2-code: PASS-WITH-FIXES
+- B1 (blocking): >4300-digit GID -> ValueError exit 1 not 78 (still fail-closed). attach_disconnected aliasing ACCEPT-WITH-CONDITIONS (condition A: live SCM_RIGHTS refusal test before formal Clone A). Recs: O_NONBLOCK /etc/group; Stage 9 bash errexit-safe. All sent to code fixer. Windows full on 7e2181a stopped (stale; was waiting at mem gate, never ran a chunk); rerun on the fixed tip.
+
+## Entry - 2026-12-12 05:13 - contract §8.9 R1-1..R1-3 aligned (byte-match incl. curly apostrophe); contract r2.9 sha256 af22209e...e134; dry-run leftover folder deleted. Running: code-fix (B1 etc.), kit review. Agents 2/6.
+
+## Entry - 2026-12-12 05:17 - 58009cb review fixes (B1 GID length + ValueError -> 78; O_NONBLOCK /etc/group; 2 live Linux SCM_RIGHTS tests; Stage 9 bash STOP form). Windows targeted 766/0. Reviewer re-check started; Windows FULL on 58009cb started (mem gate 2.0 GB). Kit review running. Agents 2/6.
+
+## Entry - 2026-12-12 05:19 - REVIEW-r2-code re-check 58009cb: PASS (no blocking). Non-blocking gap (PING positive control in the serving-loop SCM test) sent to fixer (Linux-only test file). Windows full on 58009cb continues (the follow-up touches only a Linux-only test file; disclosed). Kit review running.
+
+## Entry - 2026-12-12 05:21 - 3dd8b5b: SCM serving-loop test gets PING positive control (Linux-only test file). Final candidate tip = 3dd8b5b. Waiting: kit review; Windows full (58009cb code). Agents 1/6.
+
+## Entry - 2026-12-12 05:22 - REVIEW-r2-kit: PASS-WITH-FIXES (no blocking)
+- No false-PASS path in Diag -Pass2; HALT removal only v9-03-release.sh:42 with trap; contract r2.9 af22209e. Fixes before pass 2: F1 g19 jget wrap, F3 P2-verdict on exception, F4 g22 fallback record, F5 exact status/PID matches, F6 stray pyc. F2: contract custody line now cites the Decision 53 record (owner decision already covers formal A + B V9 explicitly). Kit fixer resumed. Next: Diag -Pass2 on 3dd8b5b.
+
+## Entry - 2026-12-12 05:24 - kit F1-F6 + contract custody path applied (contract sha bcfb2a54...; dry runs FAIL 0, HALT lint 0). Windows full stopped again (RAM 1.9 GB; VM work is the critical path; Windows full runs after VM steps). Diag -Pass2 launched on 3dd8b5b (-Repo final), waiting for >= 2.4 GB free then starting; AI custody watcher armed. Agents 0/6.
+
+## LOOP TICK 2026-12-12 05:28
+- Diag pass 2: VM []; latest run jarvis-b6r1-diag-261212-20261211T235337Z-dryrun; last runner line: 2026-12-12T05:23:40+05:30 === end (outputs in D:\jarvis-work\b6r1\vmproof\runs\jarvis-b6r1-diag-261212-20261211T235337Z-dryrun\out). Avail RAM 2040 MB. Last custody: 2026-12-12T04:30:47 FAILED D:\jarvis-work\b6r1\vmproof\runs\jarvis-b6r1-diag-261212-20261211T225854Z : confirmation already exists: D:\jarvis-work\b6r1\vmproof\runs\jarvis-b6r1-diag-261212-20261211T225854Z\custodian-confirmation.txt (not overwriting). Agents 0/6. Tip 3dd8b5b.
+
+## LOOP TICK 2026-12-12 05:48
+- Diag pass 2: VM []; run jarvis-b6r1-diag-261212-20261211T235337Z-dryrun; last: 2026-12-12T05:23:40+05:30 === end (outputs in D:\jarvis-work\b6r1\vmproof\runs\jarvis-b6r1-diag-261212-20261211T235337Z-dryrun\out). Avail RAM 1934 MB. Last custody: 2026-12-12T04:30:47 FAILED D:\jarvis-work\b6r1\vmproof\runs\jarvis-b6r1-diag-261212-20261211T225854Z : confirmation already exists: D:\jarvis-work\b6r1\vmproof\runs\jarvis-b6r1-diag-261212-20261211T225854Z\custodian-confirmation.txt (not overwriting). Agents 0/6.
+
+## Entry - 2026-12-12 05:50 - diag pass 2 LAUNCHED with 1536 MB clone
+- Host RAM stuck at 1.9-2.0 GB (owner apps; nothing of Claude's to free). Diag driver only: new -VmMemoryMB (shadow New-ProofClone + modifyvm --memory; gate = size+0.3 GB = 1.8 GB). B6R1-Common.ps1 unchanged (formal kit hash intact). Dry run FAIL 0, HALT lint PASS 27. Pass 2 running on 3dd8b5b.
+
+## Entry - 2026-12-12 05:50 - diag pass 2 RUNNING (first launch refused its own -Authorization charset check on '+()'; nothing created; relaunched with a plain label). Clone jarvis-b6r1-diag-261212 up at 1536 MB on 3dd8b5b.
+
+## Entry - 2026-12-12 05:55 - DIAG PASS 2: P2-verdict PASS (DIAGNOSTIC - not proof; custody AI-attested D53)
+- Run jarvis-b6r1-diag-261212-20261212T002019Z on 3dd8b5b, 1536 MB clone: 387 rows, 299 PASS, 84 RECORDED, 3 NOT-RUN by design (A2 wheels, A7, A19g), 0 FAIL. Zero jarvis-state DENIED in every window except the single A23 exec denial; zero loss in windows (one early-boot audit-loss notice recorded separately, A23-alert-reasons). A14-A27 all PASS incl. A18 interlock, A19a-d new procedures, A22 both controls, A23 exact alert + dry-run nonmutation, A27 TRIPPED/verify 4/commit 1. Clone deleted; gateb2 d37a20ae. Custody auto-confirmed 05:52 (USB E:). Next: Linux full on 3dd8b5b.
+
+## Entry - 2026-12-12 05:56 - Linux FULL suite started on 3dd8b5b (Invoke-CloneTests-Venv2, 1536 MB VM due to host RAM ~2.1 GB; spec D:\jarvis-work\b6r1\b6r1-final-3dd8b5b.spec.json; out D:\jarvis-work\linux-runs\b6r1-final-3dd8b5b).
+
+## Entry - 2026-12-12 05:59 - Claude Code REAPED (low memory, avail ~1.3 GB): the Linux-run host poller and the AI custody watcher. The Linux guest driver (nohup setsid) keeps running inside clone jarvis-lnx-b6r1-final-3dd8b5b; collect by hand with Collect-LinuxRun-1212.ps1 (foreground) when ALLDONE, then delete the clone. Custody watcher not restarted (memory); custody steps will be done by hand with Write-AiCustody-1212.ps1.
+
+## LOOP TICK 2026-12-12 06:08
+- Linux full 3dd8b5b (guest-driven): NOT DONE: command = /usr/bin/python3 -m venv --without-pip --system-site-packages /home/jarvisadmin/lrvenv
+== tree final 3dd8b5b044d25df0cacd2ff1478774fc78792219
+. VM ["jarvis-lnx-b6r1-final-3dd8b5b" {7d6259e6-fcf4-4d09-ac74-77653bb51a03}]. Avail RAM 1139 MB. Agents 0/6. No new commits/rulings.
+
+## LOOP TICK 2026-12-12 06:29
+- Linux full 3dd8b5b: % (D). Avail RAM 804 MB. Agents 0/6. No new commits/rulings.
+
+## Entry - 2026-12-12 06:29 - LINUX FULL 3dd8b5b: 5559 passed, 0 failed, 230 skipped, 25 deselected, 2 xfailed (22:59, 1536 MB guest). Collected by hand (host poller reaped); 2 guest files hash-verified; clone deleted. Out: D:\jarvis-work\linux-runs\b6r1-final-3dd8b5b\out\final-full.txt.
+
+## Entry - 2026-12-12 06:30 - Windows FULL started on 3dd8b5b (out D:\jarvis-work\m1\logs\win-full-3dd8b5b). Kit r7: resource-only -VmMemoryMB override (Common + Clone A/B drivers; .bak-r7), default 0 = unchanged; dry runs A and B FAIL 0, HALT lint PASS. Quick independent review REVIEW-r7-kit started. Formal Clone A after Windows full + review (1536 MB clone). Agents 1/6.
+
+## Entry - 2026-12-12 06:31 - REVIEW-r7-kit PASS (only the stated change + an undeclared BOM removal in Common, harmless; Common r7 9090c68e..., CloneA daba67c8..., CloneB 662bb7f3...; no step depends on guest RAM; worst case false FAIL never false PASS).
+
+## LOOP TICK 2026-12-12 06:48
+- Windows full 3dd8b5b: runner alive=True; kernel                   rc=0 freeGB_before=2.13 waitedMin=0 secs=630  3623 passed, 127 skipped, 5 xfailed, 4 warnings in 628.49s (0:10:28) / capabilities             rc=0 freeGB_before=2.34 waitedMin=0 secs=67  318 passed, 6 skipped, 22 deselected, 7 warnings in 65.57s (0:01:05) / platform-top             rc=0 freeGB_before=2.35 waitedMin=0 secs=12  34 passed, 3 warnings in 10.83s / platform-ambient         rc=0 freeGB_before=2.34 waitedMin=0 secs=1  11 passed in 0.21s / platform-api             rc=0 freeGB_before=2.34 waitedMin=0 secs=74  145 passed in 73.62s (0:01:13) / platform-approval        rc=0 freeGB_before=2.35 waitedMin=0 secs=5  92 passed, 4 skipped in 3.84s / platform-brain           rc=0 freeGB_before=2.34 waitedMin=0 secs=56  95 passed in 54.85s / platform-budget          rc=0 freeGB_before=2.27 waitedMin=0 secs=3  51 passed in 2.39s / platform-core            rc=0 freeGB_before=2.27 waitedMin=0 secs=3  99 passed in 2.24s / platform-daemon          rc=0 freeGB_before=2.28 waitedMin=0 secs=60  173 passed, 5 skipped in 59.00s / platform-deploy          rc=0 freeGB_before=2.28 waitedMin=0 secs=15  46 passed, 1 skipped in 13.98s / platform-infra           rc=0 freeGB_before=2.32 waitedMin=0 secs=4  19 passed, 2 skipped in 3.04s / platform-p4world         rc=0 freeGB_before=2.32 waitedMin=0 secs=4  12 passed in 3.15s / platform-planner         rc=0 freeGB_before=2.33 waitedMin=0 secs=5  18 passed, 1 skipped, 2 deselected in 4.37s / platform-report          rc=0 freeGB_before=2.32 waitedMin=0 secs=25  75 passed in 24.63s. Avail RAM 2037 MB. No VM. Agents 0/6. Formal Clone A queued after Windows (1536 MB, r7 kit reviewed PASS).
+
+## Entry - 2026-12-12 06:57 - WINDOWS FULL 3dd8b5b: 21 chunks, 5634 passed, 0 failed, nonzero rc 0. Runner reaped (low memory) after 20/21 chunks; last chunk platform-workspace run in foreground (95 passed). Out D:\jarvis-work\m1\logs\win-full-3dd8b5b.
+
+## Entry - 2026-12-12 06:57 - FORMAL CLONE A STARTED on 3dd8b5b (r7 kit reviewed; 1536 MB clone; custodian wait 600 min; custody by Write-AiCustody under Decision 53, by hand since the watcher was reaped).
+
+## Entry - 2026-12-12 07:01 - formal Clone A reached A8; custody AI-attested (Decision 53): CONFIRMED jarvis-b6r1-a-261212-20261212T012716Z usb=E:\jarvis-b6r1-custody\jarvis-b6r1-a-261212-20261212T012716Z\07-A8-prepare.out sha=5c0a8914162718e96b9940861fd7939b30e36ad88ec2b4ffbc481a360b7a9b14 conf_sha256=681775e98cfa46e41ec97b31cd6c5eefe8dea1e6bc322d52641b21b79ae2ad21
+
+## Entry - 2026-12-12 07:04 - FORMAL CLONE A PASS on 3dd8b5b (run jarvis-b6r1-a-261212-20261212T012716Z): FAIL 0; 238 PASS, 53 RECORDED, 2 NOT-RUN by contract (A19g; D-T4/C-T7/B-T13/B-T27 hermetic-only). A7 209 passed root (incl. SCM_RIGHTS tests), no-cache PASS; A14-A27 PASS; A29 clone deleted, gateb2 identical, guest tar verified. Custody AI-attested (Decision 53). Disclosure: A28 (optional, RECORDED) collection-interrupted - hermetic copy lacks repo-root apps/contract/api-contract.json, so 0 tests ran there; the same tests passed in Linux full 3dd8b5b (5559/0). Kit finding for later. Next: Clone B V9.
+
+## Entry - 2026-12-12 07:05 - CLONE B V9 STARTED: jarvis-b6r1-v9-261212 (date matches the authorized label), commit 3dd8b5b, HP-AUTH-B6R1-V9-261212, Decision 50 (HALT release ONLY in v9-03-release.sh under its trap), 1536 MB, custodian wait 600 (AI-attested, Decision 53).
+
+## Entry - 2026-12-12 07:07 - Clone B V9 custody AI-attested (Decision 53): CONFIRMED jarvis-b6r1-v9-261212-20261212T013507Z usb=E:\jarvis-b6r1-custody\jarvis-b6r1-v9-261212-20261212T013507Z\06-V9-A8-prepare.out sha=1f4f2c34817fe3e9620d03d748156b3dcd1106cd65b332bb6090788d0874963c conf_sha256=168750339a8c91c4acdc0b1e395ffc980cf5c68261252c811d9a6af7c3211389
+
+## Entry - 2026-12-12 07:09 - CLONE B V9 run 1 (jarvis-b6r1-v9-261212-20261212T013507Z): FAIL 3 = V9-5-journal (kit bug) + its cascade (V9-5, V9-3-8)
+- Product behaviour evidenced: real enrollment; Decision 50 HALT release on this clone only; fresh writer authenticated (SCM_CREDENTIALS pid 5328), writer_latched false, RESTART_BLOCK == R0; preflight GO; sweep rc 0, swept:true; writer logged exactly one STATE-WRITER-SWEEP peer_uid=999 peer_pid=5425 (the sweep unit's own python[5425]); heartbeat generation 0, admissible, journal heartbeat == stored. Kit read ExecMainPID after the oneshot exited (0) -> mismatch. Trap re-asserted HALT; controller saw HALT; clone deleted; gateb2 d37a20ae. Interlock UNVERIFIED (not installed). V9-6+ not run.
+- HP-AUTH-B6R1-V9-261212 is ONE-TIME and is now used: a re-run needs a NEW owner authorization (owner asleep). Kit fix r8 (journal _PID of this invocation; .bak-r8; sha 1c93f60d...; dry run FAIL 0, lint PASS); review REVIEW-r8-v9 started.
+
+## LOOP TICK 2026-12-12 07:10
+- Agents 2/6: r8 V9 kit review, PR body v3. Files: REVIEW-r8-v9.md not yet; PR-b6r1-blockers-v3.md not yet; PR-b6r1-CHECKS-v3.md not yet. VM []. Avail RAM 2214 MB. Drafted HP-AUTH-B6R1-V9B-261212.DRAFT.txt (awaits owner). No new commits/rulings.
+
+## Entry - 2026-12-12 07:10 - REVIEW-r8-v9 PASS (contract V9-5 never required ExecMainPID/peer_pid; no Council note needed; no false-PASS path). N1 wording applied (evidence text only): v9-03-release.sh sha256 now 5dc5f1f63036f96003627ee38df68290f6842193e09795a4ed37fc20a3d70408 (reviewed version 1c93f60d... + wording).
+
+## Entry - 2026-12-12 07:17 - DRAFT PR #94 OPENED: https://github.com/adityachandra110806-coder/JARVIS/pull/94 (base m1/review-fixes 5d5a40d, head b6r1/integration-final 3dd8b5b, isDraft true; guarded checks all PASS: 38 commits, 0 merges, 83 paths, body 55449 chars). origin master still aec1c87. Clone B V9 disclosed NOT YET PROVEN (re-run needs owner's HP-AUTH-B6R1-V9B).

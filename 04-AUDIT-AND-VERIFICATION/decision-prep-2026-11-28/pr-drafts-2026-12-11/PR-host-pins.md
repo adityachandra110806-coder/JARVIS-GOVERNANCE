@@ -71,7 +71,8 @@ The CLAUDE.md edit was made only after the owner said to verify the line, ask th
 **Tests:**
 - `tests/deploy_nightshift`: 53 passed on `e5bbb9a` (LOGBOOK-M1, entry 13:40).
 - After the review fixes (`66cce16`): 237 passed (LOGBOOK-M1, entry 14:20). That logbook entry does not record the exact command or paths.
-- No test run is recorded on `45430f1`, which is a one-line documentation change.
+- **Full Windows chunked run on `45430f1`** (this tip): all 21 chunks rc=0, 0 failed (kernel 2,682 passed / 48 skipped / 5 xfailed; capabilities 316 / 6; all 19 platform chunks green). `D:\jarvis-work\m1\logs\stack-tip-45430f1\SUMMARY.txt`, head line `45430f13474814c97504a6170912debe1ccf3ef3` (LOGBOOK-M1, entry 15:50).
+- **Full Linux on a tree that contains this tip:** `m1/review-fixes` `5d5a40d` (PR 6, stacked on this PR): 4,573 passed, 0 failed, 187 skipped (`D:\jarvis-work\linux-runs\m1-revfix-5d5a40d\out\revfix-full.txt`, sha256 `67c2234d...7a27a`). No Linux run on `45430f1` alone.
 
 **Dry run:** `deploy/wsl/New-JarvisKernelDistro.ps1 -DryRun` on `e5bbb9a` printed all 12 steps without error. The only refusal was "no hypervisor", which is expected before the reboot (LOGBOOK-M1, entry 13:40).
 
@@ -84,7 +85,7 @@ The CLAUDE.md edit was made only after the owner said to verify the line, ask th
 - The platform `jarvis_platform/requirements.txt` still has 14 PIN PENDING lines (frozen features, Decision 42), and the file has no hashes.
 
 ## Stack / merge order
-#83 -> #84 (`bundle/platform`) -> M1 Night Shift (`integrate/m1-night-shift`, `ec1c093`) -> `m1/pin-sandbox-base` (`4e2e808`) -> `m1/nproc-linux-fix` (`62e6fc1`) -> **this PR** (`m1/host-pins`, `45430f1`). Master untouched. This PR is the "linked follow-up" for dependency hash locking named in the `m1/pin-sandbox-base` Decision record.
+#83 -> #84 (`bundle/platform`) -> M1 Night Shift (`integrate/m1-night-shift`, `ec1c093`) -> `m1/pin-sandbox-base` (`4e2e808`) -> `m1/nproc-linux-fix` (`62e6fc1`) -> **this PR** (`m1/host-pins`, `45430f1`) -> `m1/review-fixes` (`5d5a40d`, PR 6, which carries the M1 integration review fixes). Master untouched. This PR is the "linked follow-up" for dependency hash locking named in the `m1/pin-sandbox-base` Decision record.
 
 ## Decision
 Approve a draft follow-up under Decisions 39 and 45 to hash-lock `deploy/wsl/requirements-jarvis-kernel.txt` (`anthropic==2.19.0`, `pytest==9.2.0`, and transitive dependencies) and the separate sandbox pytest toolchain (`pytest==8.3.4` and transitive dependencies).

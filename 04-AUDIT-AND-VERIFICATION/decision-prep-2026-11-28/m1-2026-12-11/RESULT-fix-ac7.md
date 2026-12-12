@@ -100,8 +100,8 @@ All runs used `python -m pytest -q -p no:cacheprovider --basetemp D:\jarvis-work
 | `tests/deploy_nightshift` | 77 passed, 1 skipped (the POSIX sample-path test, skipped on Windows) |
 | `tests/test_deploy_runbook_sync.py` | 17 passed |
 | `tests/platform/deploy` | 45 passed, 1 skipped |
-| `tests/platform/workspace` | still running in the background when this file was written (it ran over 3 minutes) |
-| `tests/platform/daemon` | not yet run; queued after workspace |
+| `tests/platform/workspace` | 95 passed, 6 skipped (the POSIX-only S4 tests, skipped on Windows), exit 0 |
+| `tests/platform/daemon` | **not run**: stopped because credits were low. Only the new `test_project_run_not_wired.py` ran (1 passed). |
 
 Earlier targeted runs:
 
@@ -114,7 +114,7 @@ Earlier targeted runs:
 ## IN PROGRESS
 
 - No uncommitted files.
-- The `tests/platform/workspace` run is in flight, and the `tests/platform/daemon` run is still to do.
+- The workspace suite is done (green). The `tests/platform/daemon` suite is still to run. NIT 5 touches the S2 gate, but the daemon e2e test sets `_in_docker_group` to False, so it should be unaffected. That is not yet confirmed.
 
 ## REMAINS
 

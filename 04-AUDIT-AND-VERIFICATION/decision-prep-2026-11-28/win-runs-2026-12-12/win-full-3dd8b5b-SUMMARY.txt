@@ -1,0 +1,22 @@
+﻿P6 Windows chunked run  label=win-3dd8b5b  head=3dd8b5b044d25df0cacd2ff1478774fc78792219  start=2026-12-12T06:29:59
+kernel                   rc=0 freeGB_before=2.13 waitedMin=0 secs=630  3623 passed, 127 skipped, 5 xfailed, 4 warnings in 628.49s (0:10:28)
+capabilities             rc=0 freeGB_before=2.34 waitedMin=0 secs=67  318 passed, 6 skipped, 22 deselected, 7 warnings in 65.57s (0:01:05)
+platform-top             rc=0 freeGB_before=2.35 waitedMin=0 secs=12  34 passed, 3 warnings in 10.83s
+platform-ambient         rc=0 freeGB_before=2.34 waitedMin=0 secs=1  11 passed in 0.21s
+platform-api             rc=0 freeGB_before=2.34 waitedMin=0 secs=74  145 passed in 73.62s (0:01:13)
+platform-approval        rc=0 freeGB_before=2.35 waitedMin=0 secs=5  92 passed, 4 skipped in 3.84s
+platform-brain           rc=0 freeGB_before=2.34 waitedMin=0 secs=56  95 passed in 54.85s
+platform-budget          rc=0 freeGB_before=2.27 waitedMin=0 secs=3  51 passed in 2.39s
+platform-core            rc=0 freeGB_before=2.27 waitedMin=0 secs=3  99 passed in 2.24s
+platform-daemon          rc=0 freeGB_before=2.28 waitedMin=0 secs=60  173 passed, 5 skipped in 59.00s
+platform-deploy          rc=0 freeGB_before=2.28 waitedMin=0 secs=15  46 passed, 1 skipped in 13.98s
+platform-infra           rc=0 freeGB_before=2.32 waitedMin=0 secs=4  19 passed, 2 skipped in 3.04s
+platform-p4world         rc=0 freeGB_before=2.32 waitedMin=0 secs=4  12 passed in 3.15s
+platform-planner         rc=0 freeGB_before=2.33 waitedMin=0 secs=5  18 passed, 1 skipped, 2 deselected in 4.37s
+platform-report          rc=0 freeGB_before=2.32 waitedMin=0 secs=25  75 passed in 24.63s
+platform-sim             rc=0 freeGB_before=2.33 waitedMin=0 secs=210  76 passed in 208.90s (0:03:28)
+platform-tier3build      rc=0 freeGB_before=2.26 waitedMin=0 secs=32  49 passed, 5 skipped in 30.85s
+platform-tier3ops        rc=0 freeGB_before=2.26 waitedMin=0 secs=3  26 passed in 2.39s
+platform-tools1          rc=0 freeGB_before=2.27 waitedMin=0 secs=46  483 passed, 12 skipped, 1 deselected in 45.48s
+platform-tools2          rc=0 freeGB_before=2.23 waitedMin=0 secs=17  94 passed in 16.28s
+platform-workspace       rc=0 freeGB_before=n/a waitedMin=0 secs=196  95 passed, 6 skipped in 194.96s (0:03:14)  [run in foreground by director after the runner was reaped for low memory]

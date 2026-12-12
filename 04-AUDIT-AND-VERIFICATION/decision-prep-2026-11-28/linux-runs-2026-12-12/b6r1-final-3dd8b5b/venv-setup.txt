@@ -1,0 +1,24 @@
+system python3: Python 3.12.3
+system python3 -I cannot import pytest (expected on the clean base)
+venv site-packages: /home/jarvisadmin/lrvenv/lib/python3.12/site-packages
+iniconfig
+iniconfig-2.3.0.dist-info
+packaging
+packaging-26.3.dist-info
+pluggy
+pluggy-1.6.0.dist-info
+pygments
+pygments-2.20.0.dist-info
+py.py
+_pytest
+pytest
+pytest-9.1.1.dist-info
+home = /usr/bin
+include-system-site-packages = true
+version = 3.12.3
+executable = /usr/bin/python3.12
+command = /usr/bin/python3 -m venv --without-pip --system-site-packages /home/jarvisadmin/lrvenv
+isolated import ok: pytest 9.1.1 prefix /home/jarvisadmin/lrvenv base_prefix /usr
+pytest 9.1.1
+Python 3.12.3
+VENV-SETUP-OK

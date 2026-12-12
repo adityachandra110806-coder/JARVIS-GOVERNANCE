@@ -1,6 +1,6 @@
 # CONTRACT-B6-R1: one reconciled build contract for B6 enrollment + F-093/F-094 remedy (R1 account split, typed state writer, K-2 SAFETY_STATUS), P1 role preflight, Codex-disabled mode
 
-Status: CONTRACT **revision 2.1** (design only; r2.1 = delta-review and Council r2 fixes, see "r2.1 change log"). r1 written 2026-12-11; r2 written 2026-12-11 by the same read-only Opus
+Status: CONTRACT **revision 2.9** (design only; r2.1-r2.9 change logs follow the r2 log). r1 written 2026-12-11; r2 written 2026-12-11 by the same read-only Opus
 design agent (r1 kept verbatim at `CONTRACT-B6-R1.r1.md`). Nothing here is built, run or reviewed; r2 must pass the
 independent Opus contract review before building (Council CQ-10). This file supersedes `DESIGN-B6-ENROLLMENT.md` and `DESIGN-F093-F094.md` for building; where this file is
 silent, those designs do NOT apply by default; ask.
@@ -100,6 +100,90 @@ S-1..S-12, N-1..N-12), Lead builder facts (BF-a..BF-f). "verbatim" = Council exa
 | N-r2-4 | A20c(5) static import-path ownership check | 7.2 A20c |
 | N-r2-5 | `-/var/lib/jarvis-interlock` in proof `ReadWritePaths` | 7.2 A17, A19(i) |
 | N-r2-6 | wheels extracted with stdlib `zipfile` into root-owned `/srv/jarvis/prooftools/site`; `-p no:cacheprovider` | 7 intro, 7.2 A7/A28 |
+
+**r2.2 change log** (source: Council `COUNCIL-b6r1-d1-sidecar-r1-RULING.md`, WP-D deviation D-1 APPROVED). Status: **all four D-1 items applied** (1 §4.6 step 10 replacement; 2 §4.6 step 12 replacement; 3 §4.7 UNVERIFIED note + resolution rule replacement; 4 Exact Clone A proof conditions in 7.2 A7, with `-s` added, and in WP-D D-T23).
+
+| Item | Change | Sections changed |
+|---|---|---|
+| D-1 step 10 | verbatim replacement (WAL pragma, then one schema-count read = 0, then live checks) | 4.6 step 10 |
+| D-1 step 12 | verbatim replacement (schema read, no count predicate) | 4.6 step 12 |
+| D-1 §4.7 | verbatim UNVERIFIED note and resolution rule | 4.7 |
+| D-1 proof | verbatim Clone A proof conditions; A7 pytest gains `-s`; D-T23 gains the kill between WAL pragma and schema read, per-case states, `verify` = VERIFIED, rollback-journal exit 4 | 7.2 A7, 6 WP-D (D-T23) |
+
+**r2.3 change log** (source: Council `COUNCIL-b6r1-trip-sweeprole-r1-RULING.md`; all CONDITIONS pasted verbatim). Header and footer now read revision 2.3.
+
+| Item | Change | Sections changed |
+|---|---|---|
+| Q1 | new §3.4a opening paragraphs (TRIP-only normalization: surrogates/NUL → U+FFFD, truncate to 500/100 with `…[truncated]`, writer re-normalizes and still trips) | 3.4a |
+| Q1 | §3.4 `TRIP` row replaced | 3.4 |
+| Q1 | §3.3 and §3.4 field-cap additions | 3.3, 3.4 |
+| Q1 | B-T11 and C-T10 additions | 6 WP-B (B-T11), 6 WP-C (C-T10) |
+| Q2 | WP-P1 P1-T11 row and PASS role-literal clause replaced (one scoped `SWEEP_ROLE` declaration in `core/state_protocol.py` admitted) | 6 WP-P1 |
+| Q2 | WP-C sweep entry-point addition (`StateClient.sweep_pass` fixed wire role, sole caller `run_one_sweep`) | 6 WP-C |
+| label | header/footer revision label corrected to 2.3 | header, footer |
+
+**r2.4 change log** (sources: Council `COUNCIL-b6r1-verify-a27-r1-RULING.md` N-1/N-2, CONDITIONS pasted verbatim; `D:\jarvis-work\b6r1\REVIEW-B2.md` L4, L5). Header and footer now read revision 2.4.
+
+| Item | Change | Sections changed |
+|---|---|---|
+| N-1 | A27 expected-result cell replaced (commit re-run exits 1 at C8 with the active writer socket; verify exits 4) | 7.2 A27 |
+| N-2 | §4.8 body replaced (verify only with HALT + full C8 quiescence; before Stage 5c or in the offline restore window) | 4.8 |
+| N-2 | insertion after Stage 5b Step 4's expected result; must be mirrored verbatim in `deploy/cp0708/README.md` (WP-D) and kept in the runbook (WP-E) | 8.3 |
+| N-2 | Stage 12 instruction (4) replaced (offline restore with C8 quiescence, verify, Step 5; Stage 6 only in a separate writer-only window) | 8.8 |
+| L5 | `AUDIT_READ_RECENT` reply shape: read-side `reason` object, oldest rows dropped first, `rows_truncated` key | 3.4 |
+| L4 | corrected state-thread busy-wait residual (≈ 6 × 8 s `BEGIN IMMEDIATE` retries + 30 s flock) | 9.2 (item 15) |
+
+**r2.5 change log** (source: `D:\jarvis-work\b6r1\RESULT-vmproof-align.md`; engineering corrections only, no Council exact-text block changed). Header and footer now read revision 2.5.
+
+| Item | Change | Sections changed |
+|---|---|---|
+| F-ALIGN-5 | V9-5 heartbeat generation: 0 on a fresh row, +1 on an existing row | 7.3 V9-5 |
+| F-ALIGN-6 | A7 expected: no failures; named LR tests PASSED; root-expected skips listed | 7.2 A7 |
+| F-ALIGN-8 | one HALT-detail rule (single on first `status()`, doubled after the construction-time latch; A17/A20 doubled, C-T8 single); marked to recheck against the built SafetyReader | 3.6, 6 WP-C (C-T8) |
+| D-K1 / F-ALIGN-4 | invalid `[[ ! { ...; } ]]` fragment replaced by an equivalent valid `[[ ( ... && ... ) ]]` predicate | 8.1(a) |
+| F-ALIGN-3 | writer logs accepted `TRIP` and `SWEEP_PASS` (WP-B adds; B-T11/B-T14 assert), making the A20b/V9-5/A27 journal clauses checkable | 3.6 |
+| F-ALIGN-3 correction | journal formats set to the built writer's exact formats (`STATE-WRITER-TRIP ...`, `STATE-WRITER-SWEEP ...`; not `STATE-WRITER-SWEEP-PASS`) from `RESULT-B.md` "Journal formats" (`33f5bf2`); B-T11/B-T14 assert these | 3.6 |
+
+**r2.6 change log** (sources: `D:\jarvis-work\b6r1\RESULT-E.md`, REVIEW-E M-1/M-2; engineering corrections only). Header and footer now read revision 2.6.
+
+| Item | Change | Sections changed |
+|---|---|---|
+| A23 | dry-run step gains `--since-boot` (cursor already advanced by the real run) | 7.2 A23 |
+| Stage 9b | missing closing `**` added to the F-094 STOP box text | 8.7 |
+| M-1/M-2 | tripwire reads `journalctl _TRANSPORT=kernel + _TRANSPORT=audit` with `--after-cursor` or `-b`; writes its cursor only after HALT is created or already present | 6 WP-E (tripwire description, which section 8 Stage 5c/15 reference) |
+
+**r2.7 change log** (source: `D:\jarvis-work\b6r1\REVIEW-INTEGRATED.md` K-3; engineering correction only). Header and footer now read revision 2.7.
+
+| Item | Change | Sections changed |
+|---|---|---|
+| K-3 | V9-7 expected result is `F108_NOT_AVAILABLE_IN_R1` (F-108 `supervise()` runs first in `main()`, §5.2 order); `/route` refuses every step in R1 (W17); `CODEX_DISABLED` proven hermetically | 7.3 V9-7 |
+| journal | proof journal clauses name the checkable §3.6 lines (`STATE-WRITER-SWEEP` in V9-5; `STATE-WRITER-TRIP` / `STATE-WRITER-SWEEP` in A20b and A27 per the note below 7.2) | 7.2, 7.3 V9-5 |
+
+**r2.8 change log** (source: Council `COUNCIL-b6r1-a7-pycache-r1-RULING.md`, AMEND option (d); CONDITIONS text pasted verbatim). Header and footer now read revision 2.8.
+
+| Item | Change | Sections changed |
+|---|---|---|
+| A7 pycache | ruling's exact text appended to the A7 expected/recorded column: `-B` + `-p no:cacheprovider` kept on the A7 pytest command; explicit `-B` on every A7 test subprocess importing from `/srv/jarvis/app` (state-writer probe, maintenance worker; `-I` and CQ-11 command-scoped `PYTHONPATH` kept); complete recursive `/srv/jarvis/app` inventories immediately before and after A7, recorded off-host; `A7-no-cache` PASS only if both scans succeed and neither finds `.pytest_cache`/`__pycache__`, else FAIL, preserve evidence, STOP before A8. Enrollment invocation unchanged (`-I`); §4, §8.3, Stage 5b runbook and enrollment README unchanged per the ruling | 7.2 A7 |
+| label | header/footer revision label updated to 2.8 | header, footer |
+
+**r2.9 change log** (sources: Council `COUNCIL-b6r1-a14-apparmor-r1-RULING.md` §8.4 CONDITIONS and `COUNCIL-b6r1-a14-apparmor-r2-RULING.md` CONDITIONS 1-6; every quoted text pasted verbatim and byte-compared against the ruling files, "> " quote markers stripped; evidence `D:\jarvis-work\b6r1\RESULT-a14-apparmor.md`, record `D:\jarvis-work\b6r1\RESULT-r2-contract-kit.md`). Header and footer now read revision 2.9.
+
+| Item | Change | Sections changed |
+|---|---|---|
+| r1 §8.4 | the r2.8 "starting set ... UNVERIFIED" paragraph introducing the AppArmor listing replaced by the r1 ruling's three-paragraph §8.4 text (complain census only on an authorized disposable diagnostic clone; path-specific `r` only; enforce retest A14-A16; formal Clone A from A0) | 8.4 |
+| r2 cond 1 | profile header `profile jarvis-state flags=(enforce, attach_disconnected) {` in the §8.4 listing; the `attach_disconnected` Stage 5c paragraph (exact text) appended to the §8.4 Stage 5c block | 8.4 |
+| r2 cond 2 | writer startup NSS paragraph (exact text) added as part of §3.10 startup step (2), with the `stateread_gid` seam / no UNIX-stream allow, quiet denial or tripwire exception summary; WP-E tripwire operation set: "unix connect to a non-allowed path" → "any logged UNIX-socket denial" | 3.10, 6 WP-E |
+| r2 cond 3 | ExecStart `/usr/bin/python3 -I -B -S -c ...` in the §8.4 writer service DEPLOY-SYNC block (and the §7 intro mention of the writer interpreter); four path-specific rules in the §8.4 list: `/usr/lib/python3.12/ r,` immediately before `/usr/lib/python3.12/** r,`; `/usr/share/zoneinfo/Etc/UTC r,`, `/usr/lib/locale/locale-archive r,`, `/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache r,` immediately after `/etc/localtime r,` in that order; listing note: no site dirs, `.pth` or site `.pyc` rules | 7 intro, 8.4 |
+| r2 cond 4 F-A18 | exact text added to §8.6 (Stage 9, before starting any unit that requires the directory) and mirrored in §7.2 A18 (action + expected) | 7.2 A18, 8.6 |
+| r2 cond 4 F-A19a/b/c | A19(a), A19(b), A19(c) replaced by the exact texts (separate disposable A17 transient unit for the DAC control; `SOCKET_PATH`; per-path per-operation `EACCES` / `SQLITE_CANTOPEN`) | 7.2 A19 |
+| r2 cond 5 A19(d) | exact WAL/SHM evidence text added; oversize control is 196609 bytes (§3.1 cap 196608 + 1); a retained padded 16385-byte sample is checked separately as malformed | 7.2 A19 |
+| r2 cond 4 F-A22 | §8.8 verifier invocation `sudo /usr/bin/python3 -I -B /srv/jarvis/app/deploy/state/jarvis-verify-stopped jarvis-state-writer.service "$writer_cg"` after stopping the socket and service; §7.2 A22 exact text (live PING + nonempty `ControlGroup` before stop; both controls as root via `/usr/bin/python3 -I -B`; exit 0 / exit 1 naming the survivor; H0 both) | 7.2 A22, 8.8 |
+| r2 cond 5 A20/A20c | exact journal sentence (successful capture; absence of both `SWEEP_PASS` and `STATE-WRITER-SWEEP`) added to A20 and A20c; A20c(5) checks the entries of the actual `python -c` invocation and ancestors incl. the empty-entry working directory | 7.2 A20, A20c |
+| r2 cond 5 A23 | §7.2 A23 probe description replaced by the exact text (`/usr/bin/python3 -I -B -S`, `A23-EXPECTED-EACCES`, exact alert line); `--dry-run --assume-halt-absent --since-boot`, HALT and cursor nonmutation, every alert reason recorded, E-T5 named as hermetic evidence when no live allowlisted `getattr` sample exists | 7.2 A23 |
+| r2 cond 6 | proof-gate exact text appended to the §8.4 retest paragraph and added as §7.2 "Proof prerequisites" | 7.2, 8.4 |
+| §8.9 R1-1..R1-3 | Stage 13 R1-1, R1-2, R1-3 replaced by the exact F-A19a, F-A19b, F-A19c texts (same alignment as the repo runbook commit `7e2181a`, so contract and runbook agree; R1-2 now expects `state writer unavailable: SOCKET_PATH`, not `CONNECT`); R1-4..R1-7 unchanged | 8.9 |
+| custody | Formal Clone A/B custody: Owner Decision 53 (2026-12-12) overrules CQ-10 for tonight's diag, formal Clone A and Clone B V9 runs: AI-attested, not independent. Record: Owner Decision 53 in C:\Users\DELL\Downloads\jarvis-audit-2026-09-25\followups\proto-2026-12-09\audit-2026-12-10\OWNER-DECISIONS-2026-12-10.md (names the diag clone, formal Clone A and Clone B V9 explicitly). For those three runs only, this owner overrule supersedes the human-custodian wording in the r1 §8.4 text and in condition 6 (the quoted texts are left verbatim). | disclosure only |
+| label | header/footer revision label updated to 2.9 | header, footer |
 
 ---
 
@@ -334,6 +418,7 @@ to the wire bytes only** (canonical encoding uses `ensure_ascii=True`, `safety_b
 hold any Unicode code point except NUL in identifier fields and lone surrogates anywhere (review B-2). Strings are
 length-capped per field (below, counted in decoded characters unless stated as bytes). `payload`/`result` nesting depth
 ≤ 32; envelope depth ≤ 6.
+(r2.3, Council trip/sweep-role Q1, exact text:) The two string values in an otherwise valid, canonical `TRIP` request may contain escaped lone surrogates and `by` may contain an escaped NUL. The writer normalizes those values under §3.4a.
 
 ### 3.4 Closed verb set (no verb arms, resets, raises, deletes, rewrites, clears, or sets a time)
 
@@ -341,10 +426,10 @@ length-capped per field (below, counted in decoded characters unless stated as b
 |---|---|---|---|---|
 | `PING` | both | `{}` | none | `{"writer_pid":int,"boot_id":str}` |
 | `SAFETY_STATUS` | control | `{"nonce":"<32 hex>"}` | non-admissive read (3.6) | 3.6 fields |
-| `TRIP` | control | `{"reason":str≤500,"by":str≤100}` | `KillSwitch(_defer_status=True).trip(reason, by="jarvis-peer:"+by)` in the writer | `{"code","correlation_id","installation_id","witness":{outcome,stage,epoch,error},"database":{...}}`; `TripPersistenceError` → `ok:true` with its result (client decides) |
+| `TRIP` | control | `{"reason":str,"by":str}` in this order. Normalize under §3.4a to at most 500 and 100 characters respectively. | `KillSwitch(_defer_status=True).trip(normalized_reason, by="jarvis-peer:"+normalized_by)` in the writer | `{"code","correlation_id","installation_id","witness":{outcome,stage,epoch,error},"database":{...}}`. `TripPersistenceError` → `ok:true` with its result. The client confirms under §3.7. |
 | `AUDIT_RECORD` | state | `{"phase":"INTENT","correlation_id","actor","tool","payload"}` / `{"phase":"AUTHORIZATION","correlation_id","decision","reason","risk_tier","actor"}` / `{"phase":"APPROVAL","correlation_id","decision","reason","actor"}` / `{"phase":"OUTCOME","correlation_id","result","error","actor"}` (keys exact per phase) | `AuditLog.record_<phase>(..., actor="jarvis-peer:"+actor)` | `{"row_hash":str}` |
 | `AUDIT_VERIFY` | state | `{}` | `AuditLog.verify_chain()` | the dict |
-| `AUDIT_READ_RECENT` | state | `{"limit":1..200}` | `SELECT seq, correlation_id, phase, actor, tool, decision, reason, risk_tier, recorded_at ... ORDER BY seq DESC LIMIT ?` (`server.py:499` columns) | `{"rows":[...]}` |
+| `AUDIT_READ_RECENT` | state | `{"limit":1..200}` | `SELECT seq, correlation_id, phase, actor, tool, decision, reason, risk_tier, recorded_at ... ORDER BY seq DESC LIMIT ?` (`server.py:499` columns). (r2.4, REVIEW-B2 L5 text:) read-side budgeting as `AUDIT_READ_BY_CORRELATION`: a `reason` longer than 4096 characters is replaced **in the reply only** by `{"reason_truncated":true,"bytes":n,"sha256":<64-hex of the stored UTF-8 text>}`. If the reply would exceed 196608 bytes, rows are dropped from the end (oldest first, since the order is `seq DESC`) and `"rows_truncated": true` is set. Stored rows are never modified. WP-C (morning report, API view) must accept an object-valued `reason` and the new key (C-T18) | `{"rows":[...],"rows_truncated":bool}` |
 | `AUDIT_RECORD_OUTCOME_OVERSIZE` (r2.1, CQ-12) | state | `{"correlation_id","bytes":int>131072,"sha256":"<64 lowercase hex>","error":str|null,"actor"}` | `AuditLog.record_outcome(correlation_id, result={"oversize_result": True, "bytes": n, "sha256": digest}, error=error, actor="jarvis-peer-oversize:"+actor)`; the distinct writer-set actor prefix `jarvis-peer-oversize:` (never produced by ordinary `AUDIT_RECORD`, which always prefixes `jarvis-peer:`) makes the overflow form distinguishable in storage and reports from ordinary output carrying the same keys | `{"row_hash":str}` |
 | `AUDIT_READ_BY_CORRELATION` | state | `{"ids":[exactly 1 id]}` (r2.1, F-4: the client requests one id per call and skips a failed id, as `morning.py:170-176` does today) | per id: `seq, phase, actor, tool, decision, reason, risk_tier, payload_json` (`morning.py:169` columns); **read-side budgeting**: any `payload_json` longer than 32768 bytes is replaced **in the reply only** by `{"payload_truncated":true,"bytes":n,"sha256":<full 64-hex SHA-256 of the stored text>}`, `reason` longer than 4096 chars likewise `{"reason_truncated":...}`; if the reply would still exceed 196608 bytes, rows are dropped from the end and `"rows_truncated": true` is set. Stored rows are never modified | `{"rows":{id:[...]},"rows_truncated":bool}` |
 | `AUTONOMY_CURRENT` | state | `{}` | `AutonomyDial.current()` | `{"level":name}` |
@@ -363,11 +448,15 @@ Field caps (r2, B-2): `correlation_id`, `lease_token` ≤ 128 chars `[0-9A-Za-z_
 `risk_tier` int 0..3 or null; whole request ≤ 196608 bytes. Any other verb name → `ERR_UNKNOWN_VERB`. Actor prefixing
 is applied server-side to every R1 writer audit actor and trip `updated_by` (CQ-6); reports (`AUDIT_READ_*`, morning
 report, API view) return the stored prefixed value unchanged.
+(r2.3, Council Q1, exact text:) For `TRIP`, §3.4a defines the effective `reason` and `by` limits and how they are applied.
 
 ### 3.4a Size overflow rule (r2, review B-2)
 
-The client measures every request before sending (`len(canonical(request))` and per-field caps). The writer re-checks and
-refuses with `ERR_TOO_LARGE` (no effect) as a second line.
+(r2.3: opening paragraph replaced verbatim per Council `COUNCIL-b6r1-trip-sweeprole-r1-RULING.md` Q1.)
+
+The client measures every request before sending (`len(canonical(request))` and per-field limits). The writer independently enforces the 196608-byte request cap and refuses overflow with `ERR_TOO_LARGE` and no effect. The writer also independently enforces per-field validation. For every verb except `TRIP`, field overflow is refused with `ERR_TOO_LARGE` and invalid field content with `ERR_MALFORMED`.
+
+For `TRIP` only, after the local latch in §3.7, the client normalizes `reason` and `by` before encoding. The writer independently applies the same normalization to both strings after validating the original frame, peer, socket, request ID, replay status, exact ordered keys and string types. Convert valid surrogate pairs to their Unicode scalar and replace each unpaired surrogate with U+FFFD. Replace NUL in `by` with U+FFFD. Preserve NUL in `reason`. After replacement, if a field exceeds its limit, retain the first `limit - len("…[truncated]")` Unicode characters and append `…[truncated]`. The limits are 500 characters for `reason` and 100 for `by`, including the suffix and before the writer adds `jarvis-peer:`. Apply normalization only to the two field values and never use it to repair the wire frame. Once admitted, the writer calls `KillSwitch.trip` even when either field required replacement or truncation. Use §3.7 for persistence confirmation and failure reporting.
 - **Pre-dispatch** (the step has not run): an overflow in `AUDIT_RECORD` phases INTENT, AUTHORIZATION, APPROVAL, or in
   `LEDGER_LOOKUP`, `LEDGER_RESUME_ACTION`, `LEDGER_CLAIM`, raises `StateWriterRefused("TOO_LARGE:<field>")` in the
   client before sending. MissionRunner's existing handling of an exception from these calls refuses the step before
@@ -450,6 +539,27 @@ matching digest; `restart_block` read **locally** from the anchor; `service_enfo
 `SafetyReader.enforcement_report()` → same keys as `KillSwitch.enforcement_report` (`safety.py:478-536`), with
 `require_reader()` in place of `require_daemon()`; `safety_db_writable_by_this_process` = `writable(db)` (stat via traverse).
 
+**HALT-detail rule (r2.5, F-ALIGN-8; one rule for A17, A20 and C-T8):** the first `SafetyReader.status()` call in a
+fresh process with only HALT present returns detail `halt file present: /etc/jarvis/HALT` (C-T8). That call latches, so
+every later call in the same process prepends the latch reason, giving
+`halt file present: /etc/jarvis/HALT; halt file present: /etc/jarvis/HALT` (as `KillSwitch.status()` does,
+`safety.py:366-367,402-403`). `Runtime()` calls `status()` during construction (`bootstrap.py:262`), so preflight in a
+fresh process (A17, A20) prints the doubled form in its `kill switch halted:` blocker. **To recheck against the built
+SafetyReader in WP-C (C-T8 and C-T30) before the integrated review.**
+
+**Writer journal lines for accepted actions (r2.5, F-ALIGN-3):** besides the refusal lines of 3.5, the writer writes one
+stderr/journal line per **accepted** `TRIP` and per accepted `SWEEP_PASS`, never rate-limited, never changing an outcome,
+in exactly these formats (r2.5 correction, from `b6r1/b-state-writer` `33f5bf2`, `RESULT-B.md` "Journal formats"):
+- Accepted TRIP (admitted request; written once, including for degraded or failed persistence and internal errors):
+  `STATE-WRITER-TRIP peer_uid=<int> peer_pid=<int> code=<TRIPPED|HALT_PERSIST_DEGRADED|NO_DURABLE_HALT_CONFIRMED|INTERNAL> epoch=<int|-> correlation_id=<32 lowercase hex|-> reason_len=<int> reason_sha256=<64 lowercase hex>`
+  (`epoch` = DB sink epoch, else witness sink epoch, else `-`; `reason_len`/`reason_sha256` over the normalized reason; no
+  reason text and no `by` value in the line).
+- Accepted SWEEP_PASS (passed admission (a), incl. the ptrace gate and the 150 s / per-process rule; written once, whatever
+  the outcome):
+  `STATE-WRITER-SWEEP peer_uid=<int> peer_pid=<int> cgroup=0::/system.slice/jarvis-reconciliation-sweep.service swept=<true|false> refused=<HALTED|HALTED_DURING_PASS|AUDIT|AUTONOMY|INTERNAL|-> heartbeat_at=<python repr of the float|->`
+- Refused requests produce only the existing rate-limited `STATE-WRITER-REFUSAL ...` line (3.5).
+ WP-B adds this (assert in B-T11 and B-T14), so the journal clauses in A20b, V9-5 and A27 are checkable.
+
 ### 3.7 `TRIP` (priority, latch, confirmation)
 
 Reader: (1) latch locally first (`process_latch(reason)`); (2) bind check + `require_reader`; failure → result with both
@@ -510,7 +620,11 @@ Writer refuses to serve (exit 78, no listener accepted) unless: `load_binding()`
 `JARVIS_STATE` valid and `/srv/jarvis/state` is `jarvis-state:jarvis-stateread 0710`, every store path under it.
 **Startup order (r2, review S-1, CQ-3):** (1) parse `LISTEN_PID`/`LISTEN_FDS`, require `LISTEN_PID == os.getpid()`,
 check each listener's `getsockname()` path, unset the `LISTEN_*` variables; (2) the startup checks above (these open no
-SQLite connection: `load_binding`, `require_daemon` and a store pin only); (3) **fork the status supervisor** while the
+SQLite connection: `load_binding`, `require_daemon` and a store pin only); **(r2.9, part of (2); Council
+`COUNCIL-b6r1-a14-apparmor-r2` condition 2, exact text:)** The confined writer takes the daemon UID, store GID, and reader UID from the validated protocol-2 binding. It resolves `jarvis-stateread` once per startup from `/etc/group` and verifies that GID against the state directory. Require exactly one well-formed local entry for that name and a valid positive numeric GID. Missing, duplicate, malformed, or unreadable data refuses startup with exit 78 before SQLite opens. Keep the enrollment-time local-account and NSS consistency checks. The writer startup path must perform no NSS account or group lookup.
+(r2.9, condition 2, engineering summary:) use the existing `stateread_gid` test seam; the approved candidate carries no
+UNIX-stream allow rule, quiet denial, or tripwire exception; if the exact candidate still produces an NSS-like denial,
+identify its caller before declaring the fix complete. (3) **fork the status supervisor** while the
 process is still single-threaded and holds no SQLite connection. **Channel (r2.1, F-2): two `os.pipe()` pairs**
 (writer→supervisor requests, supervisor→writer replies), created before the fork; no `socketpair`, so no AppArmor unix
 `create` rule is needed or allowed (B-T22 asserts the profile has no unix `create`). The supervisor closes the listener
@@ -736,8 +850,11 @@ user_version` = 0; close; `db_inventory` again: identities unchanged.
 
 ### 4.8 `verify`
 
-Read-only. C1-C4, C6, C7, manifest checks, state detection. S5 → steps 13 (both children) and 14 (read-only parts) → exit 0
-`VERIFIED`; S0-S4 → exit 1 `NOT ENROLLED (state Sx)`; other → exit 4. Nothing written (4.3 definition).
+(r2.4: body replaced verbatim per Council `COUNCIL-b6r1-verify-a27-r1-RULING.md` N-2.)
+
+`verify` is a read-only enrollment check. Run it with verified HALT asserted and every C8 (B0) process, unit and activation-route condition satisfied. Run it before Stage 5c at initial enrollment. After activation, run it only in an authorized offline maintenance window that re-establishes those conditions.
+
+Run C1–C4, C6, C7, the host-key and manifest checks, and state detection. A missing or unverifiable HALT is a C4 refusal (exit 1). A missing manifest or S0–S4 is `NOT ENROLLED` (exit 1). An unrecognized or unsafe state exits 4. At S5, run both step 13 probes and all read-only parts of step 14, including the full C8 inventory. HALT must be the sole halt source. A step 13 or 14 failure exits 4. Success prints `VERIFIED` and exits 0. Nothing is written, per §4.3.
 
 ### 4.9 Refusal set kept from the B6 design (none weakened)
 
@@ -952,10 +1069,11 @@ faked case asserts the exact blocker text `kill switch halted: ...`.
 | P1-T8 | entrypoint binding: `run_one_sweep` passes exactly the literal; doubles assert it; refusal → no store open, no heartbeat (§6.8) | W | pass |
 | P1-T9 | constructor coverage: cold/warm stores, lock-file creation, unavailable store → no heartbeat (§6.9) | W | pass |
 | P1-T10 | regression suites bootstrap/sweep/route/continuous-cycle unchanged (§6.10) | W | pass |
-| P1-T11 | census test: AST/grep finds `preflight(role=` only at `core/reconciliation_sweep.py` in non-test code | W | pass |
+| P1-T11 | (r2.3, Council Q2, exact text:) P1-T11 shall keep both AST checks. The sole production call supplying any argument to `.preflight` in the census shall be `rt.preflight(role="reconciliation_sweep")` in `core/reconciliation_sweep.py::run_one_sweep`. The literal census may admit one additional occurrence, the exact module-level declaration `SWEEP_ROLE = "reconciliation_sweep"` in `core/state_protocol.py`. Scope the exception to that assignment and continue to fail on parse errors. Keep `PREFLIGHT_ROLE*` names confined to `core/bootstrap.py`. In production, permit `SWEEP_ROLE` only in the protocol declaration, its `SWEEP_PASS` schema validator and, when WP-C is added, as the fixed wire value in `StateClient.sweep_pass`. Review those uses and reject any use for preflight role selection. | W | pass |
 
-PASS: only the listed files changed; blocker wording for unchanged conditions byte-identical; the `role` literal appears
-once in production code; P1-T1..T11 pass; suite green; Stage 9b confinement text untouched.
+PASS: only the listed files changed; blocker wording for unchanged conditions byte-identical; the role literal census
+is as stated in the r2.3 P1-T11 row (Council Q2 exact text replaces the r2 clause "the `role` literal appears once in
+production code"); P1-T1..T11 pass; suite green; Stage 9b confinement text untouched.
 
 ### WP-X `b1/codex-disabled` (size S) - Decision 49
 
@@ -1076,7 +1194,7 @@ fixture; WP-E's E-T1 then ties the runbook blocks to the same files).
 | B-T8 | `AUTONOMY_LOWER` to higher level → `ERR_AUTONOMY_RAISE`, level unchanged; lower ok; `by` prefixed | W | pass |
 | B-T9 | ledger verbs mirror `IdempotencyLedger` results; `lease_seconds`/`max_attempts` args → `ERR_MALFORMED`; no BEGIN path exists | W | pass |
 | B-T10 | `SAFETY_STATUS` on emulated protocol-2 stores: fields and order exactly 3.6; never sets the writer latch; DB/witness errors reported per field | W | pass |
-| B-T11 | `TRIP`: both sinks confirmed → `TRIPPED`, `updated_by == "jarvis-peer:<by>"`; writer latched after; subsequent `SAFETY_STATUS` `writer_latched true` | W (emulated) + LR (real store on clone fixture) | pass |
+| B-T11 | `TRIP`: both sinks confirmed → `TRIPPED`, `updated_by == "jarvis-peer:<by>"`; writer latched after; subsequent `SAFETY_STATUS` `writer_latched true`. (r2.3, Council Q1, exact text:) Exercise `StateWriter.handle` on the control path with canonical, in-cap frames that bypass client normalization. Cover overlength `reason` and `by`, escaped lone surrogates in both fields and NUL in `by`. With healthy sinks, require `TRIPPED`, verify the persisted DB and witness at the same epoch, and assert the exact normalized writer latch reason and prefixed DB `updated_by`. Cover exact-limit strings and verify that wrong types, malformed or over-cap frames, wrong socket, unauthenticated peers and replay still refuse without a trip. | W (emulated) + LR (real store on clone fixture) | pass |
 | B-T12 | `SWEEP_PASS` peer binding negatives: wrong cgroup, pid mismatch with creds, pidfd `POLLIN` before or after the cgroup read (exited), fdinfo `Pid:` changed or `-1`, unreadable cgroup, `ENOPROTOOPT`/`EINVAL` (unsupported pidfd) → `ERR_SWEEP_PEER`, no store touched; no code path calls `pidfd_send_signal` (AST check) | W (seams) + LR | pass |
 | B-T12b | **cross-UID positive path (B-1, CQ-3):** on clone A with HALT present, a transient `systemd-run --unit=jarvis-reconciliation-sweep.service --uid=jarvis --gid=jarvis` peer (installed unit not loaded) sends `SWEEP_PASS` to the real writer (uid jarvis-state, empty capability set) → `refused: HALTED` (peer **accepted**, status check #1 saw HALT), never `ERR_SWEEP_PEER`; the same request from a plain `sudo -u jarvis` shell → `ERR_SWEEP_PEER` | LR (clone A step A20b) | pass |
 | B-T13 | `SWEEP_PASS` halt: writer latched → `HALTED`; status verdict halted → `HALTED`, no store touched; HALT appears between check #1 and check #2 (seam) → `HALTED_DURING_PASS`, heartbeat generation unchanged | W | pass |
@@ -1155,7 +1273,7 @@ Depends on: A, P1, X, D, B (branch from the integration tip after B). Files:
   (`:499-514`); `:367,:400` paths under `rt.state` when set.
 - `core/reconciliation_sweep.py` **[P-DIR]**: R1 branch after `go`: `rt.state_client.sweep_pass(report_sha256=sha256(canonical
   preflight report))` and return its result shape `{"preflight", "swept", "results", "persistent_failures", "heartbeat_at",
-  "refused"}`; legacy branch unchanged.
+  "refused"}`; legacy branch unchanged. (r2.3, Council Q2, exact text:) `StateClient.sweep_pass` supplies the fixed wire role and exposes no role parameter. Its sole production caller is `core/reconciliation_sweep.py::run_one_sweep`, after its literal-role preflight returns GO. No environment, CLI, payload or retained runtime setting may select the preflight role. Preserve every §3.2(3) and §3.8 admission and publication check, including the same-UID wrong-cgroup refusal test. Land the census change under review and require P1-T1 through P1-T11 and the applicable SWEEP_PASS tests to pass.
 - `core/f108_supervision.py` **[P-DIR]**: R1 → `F108_NOT_AVAILABLE_IN_R1` before any store open.
 - `security/scope_guard.py` **[P-LIST]**: `FORBIDDEN_RELATIVE` += `core/state_protocol.py`, `core/state_writer.py`,
   `core/state_client.py`, `core/safety_reader.py`, **`security/exec_verify.py`** (CQ-5) (additions only).
@@ -1180,9 +1298,9 @@ Depends on: A, P1, X, D, B (branch from the integration tip after B). Files:
 | C-T5 | layout guard cases (state == data; state under data/workspace/app; data under state; audit DB outside state) → typed refusal before any resource | W | pass |
 | C-T6 | writer unreachable/unauthenticated → `_store_blocker "state writer unavailable: <CODE>"`, latch set, `go False` | W | pass |
 | C-T7 | R1 + protocol-1 manifest → blocker | W | pass |
-| C-T8 | SafetyReader composition matrix: each reply field case of 3.6 → exact source and detail string; HALT checked last locally; detail for HALT-only == `halt file present: /etc/jarvis/HALT` | W (fake transport) | pass |
+| C-T8 | SafetyReader composition matrix: each reply field case of 3.6 → exact source and detail string; HALT checked last locally; detail for HALT-only == `halt file present: /etc/jarvis/HALT` on the **first** `status()` call in a fresh process; a later call in the same process adds the latch detail first (r2.5 HALT-detail rule below) | W (fake transport) | pass |
 | C-T9 | reply authentication (CQ-2): creds uid or gid wrong; zero, duplicate, short/malformed or `MSG_CTRUNC` credential cmsg; request id not echoed; nonce wrong; > 2.0 s; digest/installation mismatch; protocol ≠ 2; `/run/jarvis-state` not `root:root 0755`, a symlink, or replaced between pre- and post-connect check; socket entry a symlink or wrong owner/mode → `fail_closed` `state writer unavailable: <CODE>`; **impostor:** a listener run under another uid (and one run as root on a scratch path reached through the seam) is refused | W (seams) + LR | pass |
-| C-T10 | trip: latch set before send; writer reply TRIPPED + confirming status → `TripResult`; lost reply → `TripPersistenceError` with `UNCERTAIN`; writer reports FAILED sink → error; latch never cleared | W | pass |
+| C-T10 | trip: latch set before send; writer reply TRIPPED + confirming status → `TripResult`; lost reply → `TripPersistenceError` with `UNCERTAIN`; writer reports FAILED sink → error; latch never cleared. (r2.3, Council Q1, exact text:) Through `SafetyReader.trip`, verify that the local latch is set before send and that overlength and malformed text is normalized to the exact expected outbound values. Exercise the existing confirmation and degraded or uncertain persistence paths. | W | pass |
 | C-T11 | `RemoteAuditLog`/`RemoteAutonomyDial`/`RemoteIdempotencyLedger` return types equal the local classes' for the same operations (in-process writer over a fake transport) | W | pass |
 | C-T12 | MissionRunner end-to-end non-recovery step in R1 over a real in-process writer on a socketpair: INTENT/AUTHORIZATION/OUTCOME rows and ledger rows written by the writer, none by the client | L | pass |
 | C-T13 | uncertain INTENT (writer drops reply) → step not dispatched, dispatcher spy not called | W | pass |
@@ -1253,9 +1371,13 @@ unreadable `attr/current` = unverifiable = failure (finding 11). Any survivor or
 absent, create it root:root 0644 + fsync file and dir (never modify an existing HALT); exit 1; journal line
 `JARVIS-VERIFY-STOPPED-FAIL`. Never trusts `Result=`.
 `jarvis-state-tripwire` (root oneshot, timer 60 s; only meaningful with AppArmor enforced): reads the kernel journal after a
-stored cursor (`/var/lib/jarvis-tripwire/cursor`, root 0600 in root 0700); a DENIED record for `profile="jarvis-state"`
-with operation in {exec, mmap with x, signal send, ptrace, network, unix connect to a non-allowed path, write to a
-non-granted path}, or a rate-limit/audit-loss notice → if HALT absent create it as above; journal alert
+stored cursor (`/var/lib/jarvis-tripwire/cursor`, root 0600 in root 0700) (r2.6, REVIEW-E M-1/M-2: it reads
+`journalctl _TRANSPORT=kernel + _TRANSPORT=audit` with `--after-cursor <stored>` or, with no cursor or `--since-boot`,
+`-b`; it writes the new cursor only after HALT has been created or was already present, so an alert window is never
+skipped); a DENIED record for `profile="jarvis-state"`
+with operation in {exec, mmap with x, signal send, ptrace, network, any logged UNIX-socket denial, write to a
+non-granted path} (r2.9, Council `COUNCIL-b6r1-a14-apparmor-r2` condition 2: "any logged UNIX-socket denial" replaces
+"unix connect to a non-allowed path" to match the classifier), or a rate-limit/audit-loss notice → if HALT absent create it as above; journal alert
 `JARVIS-TRIPWIRE-ALERT`. Allowlist exactly: `getattr` on disconnected paths for inherited stdout/`/dev/null`. One-way. With
 AppArmor absent it prints `tripwire: NOT APPLICABLE (AppArmor absent)` and exits 0 without claiming PASS. `--dry-run`
 prints the action it would take and writes nothing; `--assume-halt-absent` is accepted **only together with `--dry-run`**
@@ -1309,7 +1431,7 @@ and records the lock revision (`45430f1:deploy/wsl/requirements-jarvis-kernel.tx
 command-scoped `PYTHONPATH=/srv/jarvis/prooftools/site` with `/srv/jarvis/venv/bin/python -B -m pytest -p no:cacheprovider`
 (no `.pytest_cache` in the app tree). Approved by CQ-11 (exact text above); any missing, incompatible or unverified wheel
 → A7/A28 NOT RUN and sidecar/interruption checks UNVERIFIED. The wheels never go to Clone B or WSL2. The writer unit
-itself runs `/usr/bin/python3 -I -B` (8.4) and needs nothing else.
+itself runs `/usr/bin/python3 -I -B -S` (8.4; r2.9 `-S`) and needs nothing else.
 Write every guest script on the host as
 **LF, no BOM**, copy with `scp`; never pipe strings into `ssh` (standing lesson). Every guest block runs under
 `set -euo pipefail` and records command, stdout, stderr, exit code into a log copied back with SHA-256.
@@ -1331,6 +1453,9 @@ H1 `VBoxManage showvminfo jarvis-cleanbase --machinereadable > pre-cleanbase.txt
 
 ### 7.2 Clone A (HALT asserted throughout)
 
+**Proof prerequisites (r2.9; Council `COUNCIL-b6r1-a14-apparmor-r2` condition 6, exact text):**
+> Before formal Clone A, run A14–A27 under enforce on a fresh, authorized disposable diagnostic clone using the exact integrated candidate and reviewed proof kit. Record candidate, installed profile, units, and kit hashes, the boot ID, audit-window bounds, and the raw records. Exercise two cold writer starts with PING on both sockets, SAFETY_STATUS, A15, and A16 on both sockets. Run A20b/A20c before A18 and A27 last. Require every applicable outcome, H0 throughout, and zero `jarvis-state` `DENIED` records across the captured windows except the single intentional A23 exec denial. Audit loss, suppression, or an invalid capture within those windows invalidates the pass. Record any separately bounded early-boot notices and preserve tripwire behavior. Keep the rehearsal labelled `DIAGNOSTIC - not proof evidence`. After independent review and the Windows and Linux full suites pass on the final tip, start formal Clone A at A0 with its own authorization, fresh enrollment, and the human owner-custodian’s dated off-host confirmation of that run’s `prepare.out` before commit. Keep HALT asserted through teardown.
+
 | Step | Action (guest unless noted) | Expected / recorded |
 |---|---|---|
 | A0 | platform record: `uname -r`, `/proc/version_signature`, `systemctl --version`, `python3 -VV`, `python3 -c 'import sqlite3;print(sqlite3.sqlite_version)'`, `cat /sys/module/apparmor/parameters/enabled`, `aa-status --enabled; echo $?`, `/proc/sys/fs/suid_dumpable`, `/proc/sys/kernel/yama/ptrace_scope`, `/etc/machine-id` (inherited from cleanbase, disclosed), `SO_PEERPIDFD` probe (Python socketpair `getsockopt(SOL_SOCKET, 77)`), `python3 -m venv --help` | recorded; `suid_dumpable` ≠ 1; **`ptrace_scope` ≥ 1 or STOP** (S-7; the proof never changes the sysctl); `SO_PEERPIDFD` supported or STOP for B-T12b/V9 |
@@ -1340,7 +1465,7 @@ H1 `VBoxManage showvminfo jarvis-cleanbase --machinereadable > pre-cleanbase.txt
 | A4 | pre-enrollment preflight as `jarvis` (Stage 6 command with `/usr/bin/python3 -B`) | exit 1; `safety binding verified: False`; a `safety binding unavailable` blocker |
 | A5 | negative: `sudo -u jarvis /usr/bin/python3 -I .../jarvis-safety-enroll prepare ...`; same for `commit` and `verify` | exit 1 `REFUSED: must run as root` each; `ls -la /etc/jarvis /srv/jarvis/safety /srv/jarvis/state` unchanged |
 | A6 | negative B0: `sudo -u jarvis-state sleep 300 &` then `prepare`; kill it; `sudo -u jarvis sleep 300 &` then `prepare`; kill it | exit 1 listing the pid each time; nothing written |
-| A7 | LR suites as root (CQ-11 approved; NOT RUN if any wheel fails verification): `PYTHONPATH=/srv/jarvis/prooftools/site /srv/jarvis/venv/bin/python -B -m pytest -p no:cacheprovider -q tests/test_cp0708_enroll_linux.py tests/test_safety_layout_v2.py tests/test_state_writer_linux.py tests/test_r1_linux.py` (D-T17, D-T22, D-T23, D-T28, A-T5, B-T5, B-T11, B-T12, B-T24, B-T26, C-T9 run on root-owned tmp trees, never `/etc/jarvis`) | all pass; D-T23 kill matrix recorded; sidecar presence after the WAL switch and sidecar mode/owner recorded; any live check that cannot pass as specified → STOP and revise the contract (4.7 resolution rule; no weaker fallback) |
+| A7 | **Council D-1 exact Clone A proof conditions (r2.2):** "Independently re-review the revised contract and WP-D delta before stacking. Review and record the exact integrated commit before Clone A proof. Run A7 under the existing HP authorization and CQ-11 rules with HALT asserted throughout. Add `-s` to the existing A7 pytest command and retain the output off-host, including the commit, Python and SQLite versions, sidecar observations from `test_sidecar_facts_after_wal_switch`, and the real enrollment and verification result. The scratch sidecar probe supplies file facts. The real enrollment test must exercise the production live checks in both children. Extend D-T23 on the root-owned scratch fixture with a real SIGKILL immediately after the successful step 10 WAL pragma and before the schema read. Require exit 3 at S2 there and at the existing post-read kill point, exit 3 at S3 after P1 COMMIT, and exit 3 at S5 after ACTIVE COMMIT. For each case, record the interruption state and inventory, then require the same commit invocation to return exit 0 at the D-T11 end state and `verify` to return `VERIFIED`, with HALT present and RESTART_BLOCK verified. Require the rollback-journal fixture to return exit 4 with inventory unchanged. If proof tooling cannot be verified, record A7 as NOT RUN and the sidecar and interruption checks as UNVERIFIED." Command — LR suites as root (CQ-11 approved; NOT RUN if any wheel fails verification): `PYTHONPATH=/srv/jarvis/prooftools/site /srv/jarvis/venv/bin/python -B -m pytest -s -p no:cacheprovider -q tests/test_cp0708_enroll_linux.py tests/test_safety_layout_v2.py tests/test_state_writer_linux.py tests/test_r1_linux.py` (D-T17, D-T22, D-T23, D-T28, A-T5, B-T5, B-T11, B-T12, B-T24, B-T26, C-T9 run on root-owned tmp trees, never `/etc/jarvis`) | no failures; the named LR tests PASSED; root-expected skips listed (r2.5, F-ALIGN-6); D-T23 kill matrix recorded; sidecar presence after the WAL switch and sidecar mode/owner recorded; any live check that cannot pass as specified → STOP and revise the contract (4.7 resolution rule; no weaker fallback); **Council COUNCIL-b6r1-a7-pycache-r1 exact text (r2.8):** "Keep `-B` and `-p no:cacheprovider` on the A7 pytest command. Pass `-B` explicitly to every Python test subprocess that imports from `/srv/jarvis/app`, retaining `-I` where already required and preserving CQ-11’s command-scoped `PYTHONPATH` for test workers that need it. Inventory `/srv/jarvis/app` recursively immediately before and after A7. Record both scans off-host. `A7-no-cache` passes only when both scans complete successfully and neither finds an entry named `.pytest_cache` or `__pycache__`. On a scan error or a finding, record FAIL, preserve the evidence, and STOP before A8." |
 | A8 | from the host: `cmd /c "ssh -p <port> -i <key> jarvisadmin@127.0.0.1 sudo /usr/bin/python3 -I /srv/jarvis/app/deploy/cp0708/jarvis-safety-enroll prepare --daemon-user jarvis-state --reader-user jarvis > prepare.out 2> prepare.err"` (bytes captured on the host; `cmd /c` avoids PowerShell re-encoding); then the custodian (operator on the host) records a dated confirmation of `sha256(prepare.out)` and its SHA-256 becomes `--custodian-confirmation-sha256` (CQ-10: before commit) | exit 0 `PREPARED`; manifest has `protocol_version 2` and `reader_uid`; guest `sha256sum /etc/jarvis/safety-manifest.json` == printed |
 | A9 | negative: `commit` with a wrong `--intent-sha256` | exit 1; `test ! -e /etc/jarvis/INSTALLED` |
 | A10 | from the host, same streaming form: `... commit ... --custodian-confirmation-sha256 <hash> ... > commit.out 2> commit.err` | exit 0; last line `ENROLLED installation_id=... protocol=2 epoch=1 state=ACTIVE/ARMED witness=ARMED halted_by=HALT restart_block=PRESENT` |
@@ -1351,23 +1476,28 @@ H1 `VBoxManage showvminfo jarvis-cleanbase --machinereadable > pre-cleanbase.txt
 | A15 | first connection: `sudo -u jarvis /usr/bin/python3 -I -B -c` client `PING`; outside: `systemctl show -p MainPID`, `/proc/<pid>/attr/current`, `/proc/<pid>/status` | `jarvis-state (enforce)`; NoNewPrivs 1; CapEff/CapPrm/CapBnd 0; uid/gid = jarvis-state; state files `jarvis-state:jarvis-state 600` |
 | A16 | socket-activation auth proof (CQ-2): from a `jarvis` process print `SO_PEERCRED` of the client socket and the `SCM_CREDENTIALS` of the reply | `SO_PEERCRED` = pid 1 uid 0 (review finding 2 reproduced); under real systemd socket activation exactly one credential record per reply, uid/gid = jarvis-state, pid = the active writer's `MainPID` (`systemctl show -p MainPID --value jarvis-state-writer.service`) (CQ-2) |
 | A17 | Stage 6 preflight as `jarvis` inside `systemd-run --wait --pipe --uid=jarvis --gid=jarvis -p NoNewPrivileges=yes -p ProtectSystem=strict -p ProtectHome=yes -p PrivateTmp=yes -p "ReadWritePaths=/srv/jarvis/app/workspace /srv/jarvis/data /srv/jarvis/backups -/var/lib/jarvis-interlock" -p EnvironmentFile=/etc/jarvis/jarvis.env -p WorkingDirectory=/srv/jarvis/app /srv/jarvis/venv/bin/python -B -m core.bootstrap preflight` (the daemon unit's interpreter) | ScopeGuard passes unweakened on 01771 (CQ-1). **GO-READY shape:** exit 1; `halted:   True`; `safety binding verified: True`; `restart block: PRESENT (service enforcement unverified)`; `codex dispatch: DISABLED (every Codex dispatch path refuses)`; every check line `[ok  ]` incl. `scope_guard_os_enforced = True`, `kill_switch_os_enforced = True`, `audit_chain_intact = True`, `executable_identity_bound = True`; exactly one blocker `kill switch halted: halt file present: /etc/jarvis/HALT; halt file present: /etc/jarvis/HALT` |
-| A18 | real units under HALT: install `jarvis-platform.service` and the sweep service (Stage 9/9b text, not enabled); `systemctl start` each; `systemctl stop`; `is-active` | each start fails; journal `JARVIS-HALT-REFUSAL`, ExecStartPre status 3; units inactive, not enabled |
-| A19 | negative controls (each fails closed; reverted where stated; none touches HALT): (a) `chmod o+w /srv/jarvis/state/jarvis_autonomy.db` → A17 preflight: `scope guard is advisory` naming that file; revert `chmod o-w`; (b) `systemctl stop jarvis-state-writer.socket jarvis-state-writer.service` → blockers incl. `state writer unavailable: CONNECT`; `systemctl start jarvis-state-writer.socket`; (c) as `jarvis`: `open(..., 'r+')` and `sqlite3.connect` on each state DB and the safety DB → `PermissionError`; (d) forged requests from `jarvis`: verbs `ARM`, `RAISE`, `DELETE`, `CLEAR`, `LEDGER_BEGIN`, `AUTONOMY_LOWER` upward, 16385-byte frame, non-canonical bytes, repeated id, `SWEEP_PASS` from a shell → `ERR_UNKNOWN_VERB`/`ERR_AUTONOMY_RAISE`/truncation refusal/`ERR_MALFORMED`/`ERR_REPLAY`/`ERR_SWEEP_PEER`; SHA-256 of every state DB (root, writer idle) unchanged except refusal-free reads; (e) `sudo -u nobody` connect → `EACCES` (DAC, disclosed, not a peer check); (f) `sudo -u jarvis test -w /run/jarvis-state` fails; (h) `sudo install -o jarvis -g jarvis -m 600 /dev/null /srv/jarvis/data/jarvis_safety.db` → A17: blocker `legacy safety artifact present: /srv/jarvis/data/jarvis_safety.db`; root removes that scratch file; (g) R1 + protocol-1 manifest: **NOT RUN on VM** (would require replacing the enrolled manifest); hermetic C-T7; (i) (S-11, O-6) as root: `systemd-run --wait --pipe -p NoNewPrivileges=yes -p PrivateTmp=yes -p ProtectSystem=strict -p ProtectHome=yes -p ReadOnlyPaths=/etc/jarvis -p "ReadWritePaths=/var/lib/jarvis-nightshift /srv/jarvis/app/workspace /srv/jarvis/data /srv/jarvis/backups -/var/lib/jarvis-interlock" sh -c 'touch /srv/jarvis/state/x; touch /srv/jarvis/safety/x; touch /etc/jarvis/x'` (the narrowed Night Shift confinement; create `/var/lib/jarvis-nightshift` root 0755 first) → each `touch` fails with `EROFS`, nothing created, HALT SHA-256 == H0 | as stated |
-| A20 | F-094 under HALT: start the real sweep unit → exit 3; then `systemd-run --wait --pipe --uid=jarvis --gid=jarvis` with the identical Stage 9b confinement (`NoNewPrivileges ProtectSystem=strict ProtectHome PrivateTmp ReadWritePaths=/srv/jarvis/data ProtectKernelTunables ProtectKernelModules ProtectControlGroups RestrictSUIDSGID LockPersonality CapabilityBoundingSet=`) minus the ExecStartPre, running `/srv/jarvis/venv/bin/python -B -m core.reconciliation_sweep` (the real unit's interpreter) | exit 2; JSON `"role": "reconciliation_sweep"`, `workspace_writable: false`, no `workspace not writable` blocker, exactly the HALT blocker; writer journal has no `SWEEP_PASS` |
+| A18 | real units under HALT: install `jarvis-platform.service` and the sweep service (Stage 9/9b text, not enabled); `systemctl start` each; `systemctl stop`; `is-active`. **(r2.9, Council `COUNCIL-b6r1-a14-apparmor-r2` F-A18, exact text, mirrors §8.6/Stage 9:)** "With HALT asserted, provision `/srv/jarvis-repos` as `jarvis:jarvis 0750` per Stage 9. If `/var/lib/jarvis-interlock` is absent, create it with `sudo install -d -o root -g root -m 0700 /var/lib/jarvis-interlock`. Require a real, non-symlink directory with `root:root 0700`. Stop setup on a mismatch and preserve any existing invocation record. Require each real unit to emit `JARVIS-HALT-REFUSAL` from `ExecStartPre` and return status 3. Capture that status before cleanup, then stop and reset any failed state. Require `ActiveState=inactive` and unit-file state `disabled` or `static` as applicable." Retain the required `ReadWritePaths` entries. | each start fails; journal `JARVIS-HALT-REFUSAL`, ExecStartPre status 3 (captured before cleanup); `/srv/jarvis-repos` `jarvis:jarvis 750`, `/var/lib/jarvis-interlock` real directory `root:root 700`; units `ActiveState=inactive`, unit-file state `disabled` or `static` (r2.9) |
+| A19 | negative controls (each fails closed; reverted where stated; none touches HALT): (a) (r2.9, Council `COUNCIL-b6r1-a14-apparmor-r2` F-A19a, exact text:) "Record the original mode of `/srv/jarvis/state/jarvis_autonomy.db`, then set `o+w` under HALT. In the unchanged A17 confinement, verify that the file remains effectively nonwritable as `jarvis`. For the DAC negative control only, add `/srv/jarvis/state/jarvis_autonomy.db` to `ReadWritePaths` in a separate disposable A17 transient unit. As `jarvis`, verify effective writability without writing the file, require preflight to refuse with `scope_guard_os_enforced = False` and `scope guard is advisory`, and record the exact file in ScopeGuard’s `writable_governance_targets`. Restore and verify the original mode even on failure. Rerun the unchanged A17 and require its HALT-only result."; (b) (r2.9, F-A19b, exact text:) "Stop `jarvis-state-writer.socket` and `jarvis-state-writer.service`. Require both socket entries to be absent and A17 preflight to refuse with a blocker containing `state writer unavailable: SOCKET_PATH`. Restart the socket unit and verify `PING` on both sockets."; (c) (r2.9, F-A19c, exact text:) "For every existing state DB and the enrolled safety DB, as `jarvis`, require `open(path, 'r+')` to fail with `PermissionError` and `errno=EACCES`. Require `sqlite3.connect(path)` itself to fail with `sqlite3.OperationalError` and `SQLITE_CANTOPEN` (`unable to open database file` on the proof image). Check each path and each operation individually. A successful connection fails the control."; (d) forged requests from `jarvis`: verbs `ARM`, `RAISE`, `DELETE`, `CLEAR`, `LEDGER_BEGIN`, `AUTONOMY_LOWER` upward, oversize frame of **196609 bytes** (§3.1 cap 196608 + 1; r2.9, condition 5), non-canonical bytes, repeated id, `SWEEP_PASS` from a shell → `ERR_UNKNOWN_VERB`/`ERR_AUTONOMY_RAISE`/truncation refusal/`ERR_MALFORMED`/`ERR_REPLAY`/`ERR_SWEEP_PEER`; if the padded 16385-byte sample is retained it is checked separately as malformed (`ERR_MALFORMED`), not as the oversize control; SHA-256 of every state DB (root, writer idle) unchanged except refusal-free reads; (r2.9, Council `COUNCIL-b6r1-a14-apparmor-r2` condition 5, exact text:) "Require unchanged database, witness, and lock hashes. Record before and after WAL and SHM evidence. SHM churn and creation or removal of an empty WAL are admissible. A new or changed nonempty WAL must be shown to contain no new committed changes before the control passes."; (e) `sudo -u nobody` connect → `EACCES` (DAC, disclosed, not a peer check); (f) `sudo -u jarvis test -w /run/jarvis-state` fails; (h) `sudo install -o jarvis -g jarvis -m 600 /dev/null /srv/jarvis/data/jarvis_safety.db` → A17: blocker `legacy safety artifact present: /srv/jarvis/data/jarvis_safety.db`; root removes that scratch file; (g) R1 + protocol-1 manifest: **NOT RUN on VM** (would require replacing the enrolled manifest); hermetic C-T7; (i) (S-11, O-6) as root: `systemd-run --wait --pipe -p NoNewPrivileges=yes -p PrivateTmp=yes -p ProtectSystem=strict -p ProtectHome=yes -p ReadOnlyPaths=/etc/jarvis -p "ReadWritePaths=/var/lib/jarvis-nightshift /srv/jarvis/app/workspace /srv/jarvis/data /srv/jarvis/backups -/var/lib/jarvis-interlock" sh -c 'touch /srv/jarvis/state/x; touch /srv/jarvis/safety/x; touch /etc/jarvis/x'` (the narrowed Night Shift confinement; create `/var/lib/jarvis-nightshift` root 0755 first) → each `touch` fails with `EROFS`, nothing created, HALT SHA-256 == H0 | as stated |
+| A20 | F-094 under HALT: start the real sweep unit → exit 3; then `systemd-run --wait --pipe --uid=jarvis --gid=jarvis` with the identical Stage 9b confinement (`NoNewPrivileges ProtectSystem=strict ProtectHome PrivateTmp ReadWritePaths=/srv/jarvis/data ProtectKernelTunables ProtectKernelModules ProtectControlGroups RestrictSUIDSGID LockPersonality CapabilityBoundingSet=`) minus the ExecStartPre, running `/srv/jarvis/venv/bin/python -B -m core.reconciliation_sweep` (the real unit's interpreter) | exit 2; JSON `"role": "reconciliation_sweep"`, `workspace_writable: false`, no `workspace not writable` blocker, exactly the HALT blocker; writer journal has no `SWEEP_PASS`; (r2.9, Council `COUNCIL-b6r1-a14-apparmor-r2` condition 5, exact text:) "Require successful journal capture and absence of both `SWEEP_PASS` and `STATE-WRITER-SWEEP` in the applicable negative window." |
 | A20b | **cross-UID positive peer (B-1, B-T12b).** Run after A16 and **before A18** (the real sweep unit must not be loaded, so the transient unit name is free): `systemd-run --wait --pipe --collect --unit=jarvis-reconciliation-sweep.service --uid=jarvis --gid=jarvis /srv/jarvis/venv/bin/python -B -c "<send one SWEEP_PASS via core.state_client>"`; then the same client code from `sudo -u jarvis` in a shell | transient-unit peer: reply `refused: HALTED` (peer accepted; status check #1 saw HALT), heartbeat generation unchanged; shell peer: `ERR_SWEEP_PEER`; writer journal shows the pidfd admission for the first, refusal for the second |
-| A20c | **same-UID negative path (CQ-3, B-T28).** Before A18: start `systemd-run --collect --unit=jarvis-reconciliation-sweep.service --uid=jarvis --gid=jarvis sleep 120`; from a separate `sudo -u jarvis` process: (1) `echo $$ > /sys/fs/cgroup/system.slice/jarvis-reconciliation-sweep.service/cgroup.procs`; (2) `PTRACE_ATTACH` to the unit's `sleep` (Python `ctypes`); (3) `open('/proc/<pid>/mem','r+b')`; (4) `systemctl start jarvis-reconciliation-sweep.service` without sudo; stop the transient unit; then `systemctl reset-failed jarvis-reconciliation-sweep.service` (r2.1, F-7) so A18 can install the real unit; (5) (r2.1, N-r2-4) static check: the sweep unit's `WorkingDirectory=/srv/jarvis/app`, every entry of `sys.path` printed by `/srv/jarvis/venv/bin/python -c 'import sys;print(sys.path)'` run from that directory, and their ancestors are root-owned and not group/other-writable | (1) EACCES/EROFS; (2) EPERM; (3) PermissionError; (4) refused (no polkit grant); no `SWEEP_PASS` in the writer journal |
+| A20c | **same-UID negative path (CQ-3, B-T28).** Before A18: start `systemd-run --collect --unit=jarvis-reconciliation-sweep.service --uid=jarvis --gid=jarvis sleep 120`; from a separate `sudo -u jarvis` process: (1) `echo $$ > /sys/fs/cgroup/system.slice/jarvis-reconciliation-sweep.service/cgroup.procs`; (2) `PTRACE_ATTACH` to the unit's `sleep` (Python `ctypes`); (3) `open('/proc/<pid>/mem','r+b')`; (4) `systemctl start jarvis-reconciliation-sweep.service` without sudo; stop the transient unit; then `systemctl reset-failed jarvis-reconciliation-sweep.service` (r2.1, F-7) so A18 can install the real unit; (5) (r2.1, N-r2-4) static check: the sweep unit's `WorkingDirectory=/srv/jarvis/app`, every entry of `sys.path` printed by `/srv/jarvis/venv/bin/python -c 'import sys;print(sys.path)'` run from that directory, and their ancestors are root-owned and not group/other-writable; (r2.9, condition 5) the checked entries are those of the actual A20c `python -c` invocation and their ancestors, including the working directory represented by the empty entry | (1) EACCES/EROFS; (2) EPERM; (3) PermissionError; (4) refused (no polkit grant); no `SWEEP_PASS` in the writer journal; (r2.9, Council `COUNCIL-b6r1-a14-apparmor-r2` condition 5, exact text:) "Require successful journal capture and absence of both `SWEEP_PASS` and `STATE-WRITER-SWEEP` in the applicable negative window." |
 | A21 | inside that confinement: `PING` on `state.sock` ok; write in workspace → `EROFS`; write in data ok | as stated |
-| A22 | stop verification (O-5): capture `ControlGroup`; `systemctl stop jarvis-state-writer.socket jarvis-state-writer.service`; `jarvis-verify-stopped`; negative control: throwaway `systemd-run --uid=jarvis-state -p KillMode=none sh -c 'sleep 600 & sleep 1'` stopped → verifier exit 1 naming the survivor, **HALT already present → untouched** (H0 unchanged); root kills the survivor; restart the socket | positive exit 0; negative exit 1 |
-| A23 | tripwire (AppArmor enforced on the VM): throwaway `systemd-run -p AppArmorProfile=jarvis-state --uid=jarvis-state /usr/bin/python3 -I -c "import os; os.execv('/bin/true',['true'])"` → `EACCES`; run the tripwire service once | alert line `JARVIS-TRIPWIRE-ALERT`; HALT untouched (H0); allowlisted getattr lines produce no alert; `--dry-run --assume-halt-absent` prints `would create /etc/jarvis/HALT` and writes nothing |
+| A22 | stop verification (O-5). **(r2.9, Council `COUNCIL-b6r1-a14-apparmor-r2` F-A22, exact text:)** "Require a successful control-socket `PING` and capture the live, nonempty writer `ControlGroup` before stopping the socket and service. Run both verifier controls as root via `/usr/bin/python3 -I -B`, passing the tested unit and its captured cgroup. Require exit 0 for the positive control and exit 1 identifying the survivor for the negative control. Verify H0 in both cases." Positive control: `systemctl stop jarvis-state-writer.socket jarvis-state-writer.service`, then `sudo /usr/bin/python3 -I -B /srv/jarvis/app/deploy/state/jarvis-verify-stopped jarvis-state-writer.service "$writer_cg"` (interpreter, script, unit and cgroup as separate arguments); negative control: throwaway `systemd-run --uid=jarvis-state -p KillMode=none sh -c 'sleep 600 & sleep 1'` stopped → verifier (same invocation form, that unit and its captured cgroup) exit 1 naming the survivor, **HALT already present → untouched** (H0 unchanged); root kills the survivor; restart the socket | positive exit 0; negative exit 1 naming the survivor; H0 unchanged after each |
+| A23 | tripwire (AppArmor enforced on the VM). **(r2.9, Council `COUNCIL-b6r1-a14-apparmor-r2` condition 5, exact text:)** "Run the confined throwaway probe with `/usr/bin/python3 -I -B -S`. Attempt `os.execv('/bin/true', ['true'])`. Catch only the expected `EACCES` at that call and emit `A23-EXPECTED-EACCES` for the kit to verify. Require the matching AppArmor exec denial and the journal alert `JARVIS-TRIPWIRE-ALERT exec denied: /usr/bin/true; HALT present (untouched)`." Probe unit: throwaway `systemd-run -p AppArmorProfile=jarvis-state --uid=jarvis-state`; run the tripwire service once (as root via `/usr/bin/python3 -I -B`, deploy/state scripts are mode 100644) | alert line `JARVIS-TRIPWIRE-ALERT exec denied: /usr/bin/true; HALT present (untouched)`; every alert reason recorded; HALT untouched (H0) and cursor nonmutation of the dry run verified; allowlisted getattr lines produce no alert (source of the evidence recorded; if there is no live allowlisted `getattr` sample, E-T5 is identified as the hermetic evidence); `--dry-run --assume-halt-absent --since-boot` (r2.6: the real run already advanced the cursor, `RESULT-E.md`) prints `would create /etc/jarvis/HALT` and writes nothing |
 | A24 | operator raise (finding 10): `sudo runuser -u jarvis-state -- /usr/bin/python3 -I -B -c "<AutonomyDial(<state>/jarvis_autonomy.db).set_level(PROPOSE, by='operator', operator=True)>"`; then `jarvis` `AUTONOMY_LOWER` to `ACT_AND_REPORT`; then to `OBSERVE` | `AUTONOMY_CURRENT` = PROPOSE; upward → `ERR_AUTONOMY_RAISE`; OBSERVE restored |
 | A25 | HALT still asserted | `stat` = `root:root 644 1`, SHA-256 == H0 |
 | A26 | fresh status as `jarvis` (`SafetyReader().status()`) | `sources == [halt_file]` |
-| A27 | trip (last): as `jarvis` `SafetyReader().trip("vm proof", by="proof")` | `code TRIPPED`, confirmed by `SAFETY_STATUS`; sources then include `database`, `witness`, `halt_file`, `process_latch`; DB `updated_by = "jarvis-peer:proof"`; writer journal `TRIP` from uid jarvis; `enroll verify` → exit 4; `enroll commit` re-run → exit 4 |
+| A27 | trip (last): as `jarvis` `SafetyReader().trip("vm proof", by="proof")` | `code TRIPPED`, confirmed by `SAFETY_STATUS`; sources then include `database`, `witness`, `halt_file`, `process_latch`; DB `updated_by = "jarvis-peer:proof"`; (r2.4, Council N-1, exact text:) `code TRIPPED`, confirmed by `SAFETY_STATUS`. Sources include `database`, `witness`, `halt_file`, and `process_latch`. DB `updated_by = "jarvis-peer:proof"`. The writer journal records `TRIP` from uid `jarvis`. `enroll verify` exits 4. With the writer socket still active, the identical `enroll commit` re-run exits 1 with the prefix `REFUSED: B0 writer/activation-route inventory:` and identifies the active `jarvis-state-writer.socket`. Record the writer PID finding when the writer process is present. Nothing is written by the re-run, per §4.3. |
 | A28 | optional hermetic suite as an unprivileged user, same command-scoped `PYTHONPATH` and `-p no:cacheprovider` (CQ-11); the r2.1 conftest seam (F-5) keeps legacy tests independent of the clone's enrolled `/etc/jarvis` | counts recorded; NOT RUN if a wheel failed verification |
 | A29 | teardown: tar logs + outputs, SHA-256, copy off; poweroff; `VBoxManage unregistervm <clone> --delete`; `list vms` | only original VMs; gateb2 state records byte-identical; cleanbase `showvminfo` diff = linked-clone media churn only |
 
 Recorded as **NOT RUN** on clone A: HALT-absent refusal (Council Q3; D-T4 only); R1 with a protocol-1 manifest (C-T7 only);
 `SWEEP_PASS` HALT-during-pass and publication races (B-T13, B-T27 only); A7/A28 if CQ-11 is not PASS.
+
+**Journal clauses (r2.7):** every "writer journal" expectation in 7.2/7.3 is checked against the §3.6 lines. A20b: one
+`STATE-WRITER-SWEEP ... swept=false refused=HALTED heartbeat_at=-` line for the accepted transient-unit peer, and only a
+`STATE-WRITER-REFUSAL code=ERR_SWEEP_PEER verb=SWEEP_PASS ...` line for the shell peer. A27 (Council text unchanged): its
+"writer journal records `TRIP` from uid `jarvis`" is the line `STATE-WRITER-TRIP peer_uid=<jarvis uid> ... code=TRIPPED ...`.
 
 ### 7.3 Clone B `jarvis-b6r1-v9-<yymmdd>` (Owner Decision 50; the only HALT removal anywhere)
 
@@ -1379,9 +1509,9 @@ Recorded as **NOT RUN** on clone A: HALT-absent refusal (Council Q3; D-T4 only);
 | V9-2 | A17 preflight | GO-READY shape |
 | V9-3 | release (proof script, logged, Decision 50). The script installs `trap` handlers so that on **any** failure or exit after this point it re-asserts HALT (`touch`, `chown root:root`, `chmod 0644`, `sync`) before exiting. Then: `sudo rm -- /etc/jarvis/HALT`; `sudo systemctl restart jarvis-state-writer.service`; from `jarvis`: `SAFETY_STATUS` with credential check (reply pid == the **new** `MainPID`, uid/gid jarvis-state) | HALT absent; `writer_latched false` from the authenticated fresh writer; `RESTART_BLOCK` present with SHA-256 == R0 (CQ-4); restart-interlock service enforcement recorded **UNVERIFIED** (interlock not installed) |
 | V9-4 | A17 preflight again (only after V9-3's authenticated `writer_latched false`) | exit 0, `Preflight passed. All known protected paths passed writability checks.`, every check `[ok  ]`, no blockers |
-| V9-5 | `sudo systemctl start jarvis-reconciliation-sweep.service` (once) | exit 0; JSON `swept: true`; writer journal: `SWEEP_PASS` accepted from uid jarvis, cgroup `/system.slice/jarvis-reconciliation-sweep.service`; heartbeat generation +1; `last_swept_at` within 5 s of the journal timestamp; `_heartbeat_admissible` true (read via `runuser -u jarvis-state`) |
+| V9-5 | `sudo systemctl start jarvis-reconciliation-sweep.service` (once) | exit 0; JSON `swept: true`; writer journal line `STATE-WRITER-SWEEP peer_uid=<jarvis> ... swept=true refused=- heartbeat_at=<t>` (§3.6 format; checkable) for the `SWEEP_PASS` accepted from uid jarvis, cgroup `/system.slice/jarvis-reconciliation-sweep.service`; heartbeat generation 0 on a fresh row, +1 on an existing row (r2.5, F-ALIGN-5); `last_swept_at` within 5 s of the journal timestamp; `_heartbeat_admissible` true (read via `runuser -u jarvis-state`) |
 | V9-6 | start the sweep unit again at once; `SWEEP_PASS` from a `jarvis` shell | `ERR_SWEEP_RATE` (generation unchanged); `ERR_SWEEP_PEER` |
-| V9-7 | Codex-disabled at real GO: as `jarvis`, `/srv/jarvis/venv/bin/python -B -m core.route_entrypoint` with a non-service step payload (valid STRICT mission id) | `dispatched: false`, `refused: "CODEX_DISABLED"`; `LEDGER_LOOKUP` null; no INTENT row for that correlation |
+| V9-7 | `/route` refusal at real GO: as `jarvis`, `/srv/jarvis/venv/bin/python -B -m core.route_entrypoint` with a non-service step payload (valid STRICT mission id) | (r2.7, integrated review K-3) in R1, `main()` calls F-108 `supervise()` first, which refuses with `F108_NOT_AVAILABLE_IN_R1` before any Codex-disabled check (§5.2 refusal order; W17): expect that refusal (non-zero exit, nothing dispatched); `LEDGER_LOOKUP` null; no INTENT row for that correlation. `/route` refuses every step in R1 mode (W17). The `CODEX_DISABLED` path itself is proven hermetically (X-T8, X-T17) |
 | V9-8 | re-assert HALT (also the `trap` path): `sudo touch /etc/jarvis/HALT; sudo chown root:root /etc/jarvis/HALT; sudo chmod 0644 /etc/jarvis/HALT`; A17; start the sweep unit; `sha256sum /etc/jarvis/RESTART_BLOCK` | GO-READY shape; sweep exit 3; RESTART_BLOCK == R0 |
 | V9-9 | teardown as A29; clone deleted (on completion **or** failure) | as A29 |
 
@@ -1412,9 +1542,12 @@ Line numbers are at `2be407b`. "Replace" = exact replacement text; keep every ot
 
 (a) In the jarvis account block (`:143-146`), replace the condition fragment `"$(id -G jarvis)" != "$gid" ||` with:
 ```
-      ! { [ "$(id -G jarvis)" = "$gid" ] ||
-          [ "$(id -G jarvis)" = "$gid $(getent group jarvis-stateread | cut -d: -f3)" ]; } ||
+      ( "$(id -G jarvis)" != "$gid" &&
+        "$(id -G jarvis)" != "$gid $(getent group jarvis-stateread | cut -d: -f3)" ) ||
 ```
+(r2.5, D-K1/F-ALIGN-4: the r2 fragment put `! { ...; }` inside `[[ ]]`, which is invalid bash; this `[[ ]]`-native
+grouping is the equivalent predicate: STOP unless `id -G jarvis` is exactly `<gid>` or `<gid> <jarvis-stateread gid>`.
+WP-E applies this form; the proof records `bash -n` of the whole block.)
 (b) Insert after `:151` (after the jarvis block's closing fence) a new block:
 ```bash
 ( set -euo pipefail
@@ -1592,6 +1725,11 @@ as in Step 2.
 **Step 4: verify (root, streamed).**
     ... jarvis-safety-enroll verify --daemon-user jarvis-state --reader-user jarvis   > verify.out 2> verify.err
 Expect exit 0 `VERIFIED`.
+Run `verify` before Stage 5c, with verified HALT asserted and all C8 (B0) conditions satisfied. After writer activation, use this check only in the authorized offline Stage 12 restore procedure.
+```
+(r2.4: the sentence above is the Council N-2 exact insertion. It must be mirrored verbatim in `deploy/cp0708/README.md`
+by WP-D, and kept identical in the runbook by WP-E.)
+```
 
 **Step 5: store access is exactly as designed (root; non-mutating).** jarvis cannot read or write the protected store;
 both service accounts are denied writes to the protected anchor and flags; jarvis-state keeps its intended store writes.
@@ -1652,7 +1790,10 @@ After the first client connection (Stage 6), read the writer's label from outsid
 `cat /proc/$(systemctl show -p MainPID --value jarvis-state-writer.service)/attr/current` must print
 `jarvis-state (enforce)` when AppArmor is enabled. The writer creates the protected stores (0600 jarvis-state) at its
 first start, at autonomy OBSERVE.
+
+`attach_disconnected` permits AppArmor to mediate the disconnected paths of the two inherited systemd listeners. Keep the writer’s existing namespace settings, socket ownership and modes, and listener FD and pathname validation. Independent review must assess disconnected-path aliasing against the exact candidate policy and record acceptance before formal proof.
 ```
+(r2.9: the last paragraph of the Stage 5c block above is Council `COUNCIL-b6r1-a14-apparmor-r2` condition 1 exact text.)
 Followed by two DEPLOY-SYNC blocks (`deploy/state/jarvis-state-writer.socket`, `deploy/state/jarvis-state-writer.service`)
 with exactly this text:
 ```ini
@@ -1692,7 +1833,7 @@ User=jarvis-state
 Group=jarvis-state
 EnvironmentFile=/etc/jarvis/jarvis.env
 WorkingDirectory=/
-ExecStart=/usr/bin/python3 -I -B -c "import sys; sys.path.insert(0, '/srv/jarvis/app'); from core.state_writer import main; raise SystemExit(main())"
+ExecStart=/usr/bin/python3 -I -B -S -c "import sys; sys.path.insert(0, '/srv/jarvis/app'); from core.state_writer import main; raise SystemExit(main())"
 Restart=on-failure
 RestartSec=2
 RestartPreventExitStatus=78
@@ -1720,23 +1861,41 @@ AppArmorProfile=jarvis-state
 TasksMax=16
 MemoryMax=512M
 ```
-Profile `deploy/apparmor/jarvis-state` (WP-B), starting set; the exact file, `/proc`, xattr and unix rules are
-**UNVERIFIED** and fixed by a complain-mode census on clone A (RQ-3), then re-reviewed; the committed file must pass B-T22:
+(r2.9: the three paragraphs below are Council `COUNCIL-b6r1-a14-apparmor-r1` §8.4 exact text, replacing the r2.8
+"starting set" paragraph; the third paragraph is followed by Council `COUNCIL-b6r1-a14-apparmor-r2` condition 6 exact text.)
+
+The `deploy/apparmor/jarvis-state` profile (WP-B) is the exact enforce-mode rule list below. For RQ-3, use complain mode only on an authorized disposable linked diagnostic clone of `jarvis-cleanbase`. Keep HALT asserted from Stage 2 through teardown. Exercise the real writer service and socket with the reviewed Stage 5c unit settings and enough authorized enrollment state for the writer to serve. Capture writer startup, `PING` on both sockets, `SAFETY_STATUS`, and the A15/A16 probe results. Record the profile, boot and audit bounds, and each complain-mode access with its operation, path and requested permissions. Treat audit loss or suppression during the capture window as incomplete evidence and repeat the capture.
+
+Add only individually justified, path-specific `r` rules. First add `/usr/lib/python3.12/ r,` immediately before `/usr/lib/python3.12/** r,`. Add locale, zoneinfo, or later paths only when the census and enforce retest establish their need. Preserve all existing restrictions, explicit denials and B-T22 invariants. Any demonstrated need for permission beyond path-specific `r` requires a separate Council ruling. Copy the final ordered rules into this listing, the deployed profile, and B-T22’s expected list. Retain B-T22’s invariant checks and negative controls.
+
+Repeat A14–A16 under enforce with the final profile. Require working replies, the A15 confinement checks, the A16 reply credentials on both sockets, and zero `jarvis-state` AppArmor denials or audit-loss notices in the positive probe window. Record the installed profile hash and obtain independent review of the exact integrated candidate before formal Clone A proof. Run formal Clone A from A0 on a fresh linked clone using the reviewed archive, applicable recorded HP authorization, fresh enrollment and custody records, and the owner’s dated off-host confirmation of the new `prepare.out` before commit. Keep HALT asserted through teardown. (r2.9, Council `COUNCIL-b6r1-a14-apparmor-r2` condition 6, exact text:) Before formal Clone A, run A14–A27 under enforce on a fresh, authorized disposable diagnostic clone using the exact integrated candidate and reviewed proof kit. Record candidate, installed profile, units, and kit hashes, the boot ID, audit-window bounds, and the raw records. Exercise two cold writer starts with PING on both sockets, SAFETY_STATUS, A15, and A16 on both sockets. Run A20b/A20c before A18 and A27 last. Require every applicable outcome, H0 throughout, and zero `jarvis-state` `DENIED` records across the captured windows except the single intentional A23 exec denial. Audit loss, suppression, or an invalid capture within those windows invalidates the pass. Record any separately bounded early-boot notices and preserve tripwire behavior. Keep the rehearsal labelled `DIAGNOSTIC - not proof evidence`. After independent review and the Windows and Linux full suites pass on the final tip, start formal Clone A at A0 with its own authorization, fresh enrollment, and the human owner-custodian’s dated off-host confirmation of that run’s `prepare.out` before commit. Keep HALT asserted through teardown.
+
+(r2.9) Final ordered rule list per Council `COUNCIL-b6r1-a14-apparmor-r2` conditions 1 and 3 (header
+`flags=(enforce, attach_disconnected)`; `/usr/lib/python3.12/ r,` immediately before `/usr/lib/python3.12/** r,`;
+`/usr/share/zoneinfo/Etc/UTC r,`, `/usr/lib/locale/locale-archive r,`,
+`/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache r,` immediately after `/etc/localtime r,` in that order). The
+approved list excludes both system site directories, both `.pth` files, and both site-related `.pyc` files (the writer
+runs with `-S`). It carries no UNIX-stream allow rule, quiet denial, or tripwire exception (condition 2). The committed
+file must pass B-T22:
 ```
 abi <abi/4.0>,
 include <tunables/global>
-profile jarvis-state flags=(enforce) {
+profile jarvis-state flags=(enforce, attach_disconnected) {
   audit deny /** x,
   deny network inet,
   deny network inet6,
   signal (receive) peer=unconfined,
   unix (receive, send, accept, getattr, getopt, setopt, shutdown) type=seqpacket,
   /usr/bin/python3.12 mr,
+  /usr/lib/python3.12/ r,
   /usr/lib/python3.12/** r,
   /usr/lib/python3.12/lib-dynload/*.so mr,
   /usr/lib/x86_64-linux-gnu/*.so* mr,
   /etc/ld.so.cache r,
   /etc/localtime r,
+  /usr/share/zoneinfo/Etc/UTC r,
+  /usr/lib/locale/locale-archive r,
+  /usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache r,
   /etc/ssl/openssl.cnf r,
   /etc/passwd r,
   /etc/group r,
@@ -1796,13 +1955,15 @@ with `Wants=network-online.target jarvis-state-writer.socket`; replace the comme
 and replace `:940` with `ReadWritePaths=/srv/jarvis/app/workspace /srv/jarvis/data /srv/jarvis/backups /var/lib/jarvis-interlock`.
 In the "What changed" note add: "R1: `/srv/jarvis/safety` removed from `ReadWritePaths`; ordered after the state writer
 socket." Same `ReadWritePaths` narrowing in root `deploy/nightshift/jarvis-nightshift.service:29`.
+**(r2.9, Council `COUNCIL-b6r1-a14-apparmor-r2` F-A18, exact text; add to Stage 9 before starting any unit that
+requires the directory; mirrored in §7.2 A18 and the kit's `g18`):** "With HALT asserted, provision `/srv/jarvis-repos` as `jarvis:jarvis 0750` per Stage 9. If `/var/lib/jarvis-interlock` is absent, create it with `sudo install -d -o root -g root -m 0700 /var/lib/jarvis-interlock`. Require a real, non-symlink directory with `root:root 0700`. Stop setup on a mismatch and preserve any existing invocation record. Require each real unit to emit `JARVIS-HALT-REFUSAL` from `ExecStartPre` and return status 3. Capture that status before cleanup, then stop and reset any failed state. Require `ActiveState=inactive` and unit-file state `disabled` or `static` as applicable." Retain the required `ReadWritePaths` entries.
 
 ### 8.7 Stage 9b
 
 In the sweep unit (`:1084-1120` and `deploy/systemd/jarvis-reconciliation-sweep.service`) replace
 `After=network-online.target` with the two lines `Wants=jarvis-state-writer.socket` and
 `After=network-online.target jarvis-state-writer.socket`. Nothing else in the unit changes (confinement unchanged).
-Replace the F-094 STOP box `:1073-1079` with: "> **STOP — [F-094](../04-reports-and-reviews/FINDINGS.md) remains OPEN.
+Replace the F-094 STOP box `:1073-1079` with: "> **STOP — [F-094](../04-reports-and-reviews/FINDINGS.md) remains OPEN.**
 The remedy is built on branches: role-scoped preflight (`reconciliation_sweep` role observes but does not require
 workspace writability; Owner Decision 48) and, in R1 mode, the heartbeat is written by the state writer only for a
 `SWEEP_PASS` from this unit's own cgroup after this unit's preflight passed. Until reviewed, merged and verified (VM
@@ -1814,20 +1975,28 @@ authorized HALT release (Stage 15); loading unit files does not establish it."
 
 Edit instructions: (1) the inhibit loop (`:1479`, `:1494-1497`) also covers `jarvis-state-writer.socket` and
 `jarvis-state-writer.service`; stop order: timer, platform, sweep, writer socket, writer service. (2) Before any
-snapshot, after the `pgrep -u jarvis` check, capture the writer's `ControlGroup` before stopping it and run
-`/srv/jarvis/app/deploy/state/jarvis-verify-stopped jarvis-state-writer.service <cgroup>`; also refuse if
+snapshot, after the `pgrep -u jarvis` check, capture the writer's `ControlGroup` before stopping it and, after stopping the socket and service, run
+(r2.9, Council `COUNCIL-b6r1-a14-apparmor-r2` F-A22, exact invocation)
+`sudo /usr/bin/python3 -I -B /srv/jarvis/app/deploy/state/jarvis-verify-stopped jarvis-state-writer.service "$writer_cg"`
+(the Stage 12 runbook's existing idle-cgroup handling is kept); also refuse if
 `pgrep -u jarvis-state` finds a process. Never infer stop from `Result=`. (3) `jarvis-backup` copies
 `/srv/jarvis/state` and `/srv/jarvis/safety` **as root** into `/srv/jarvis/backups-protected/<utc>/` (root 0700, outside
 every `jarvis` `ReadWritePaths`), records SHA-256 of every file, and the operator archives the hash list off the
-machine; `/srv/jarvis/data` backup may stay as today. (4) Restore copies back preserving owner/mode exactly
-(`jarvis-state:jarvis-state 0600` state files; B6 store per Stage 5b Step 5), verifies hashes against the off-host list,
-then re-runs Stage 5b Step 4 (`verify`), Step 5 and Stage 6.
+machine; `/srv/jarvis/data` backup may stay as today.
+(r2.4: instruction (4) replaced verbatim per Council N-2.)
+(4) Restore requires the applicable HP authorization. Keep verified HALT asserted and the maintenance inhibit in force. Before copying back, record the existing unit activation settings, apply the stop order and stopped-writer checks in (1)–(2), and satisfy every C8 (B0) condition. Stop all C8-listed units. Where their unit-file state would fail C8, disable or mask them to an accepted state. Stop the writer socket before the writer service and keep socket activation inhibited. Resolve all remaining C8 findings before proceeding.
+
+Restore files with their exact owner and mode (`jarvis-state:jarvis-state 0600` for state files, and the B6 store as specified in Stage 5b Step 5). Compare hashes with the off-host list. With HALT and full B0 quiescence still in force, run Stage 5b Step 4 and stream its evidence off-host. Require exit 0 and `VERIFIED`, then require Stage 5b Step 5 to pass. On any failure, STOP, retain HALT and the inhibit, preserve evidence, and obtain an HP recovery decision.
+
+Run Stage 6 only after the offline checks pass and the operator explicitly authorizes a separate writer-only validation window. Keep HALT, `RESTART_BLOCK`, and the inhibit for all other units in force. Lift only the writer-specific inhibition needed to start `jarvis-state-writer.socket` without enabling it. Run Stage 6 as `jarvis` and require its HALT-asserted PASS result. At the end of the window, stop the socket before the service, verify the writer has stopped, and reapply the writer-specific inhibit. Any later restoration of recorded activation settings or release of the maintenance inhibit requires separate authorization.
 
 ### 8.9 Stage 13 (add after the existing tests)
 
-"**R1 validation tests (HALT asserted):** R1-1 `chmod o+w` one state file → Stage 6 `scope guard is advisory` naming it;
-revert. R1-2 stop the writer socket and service → `state writer unavailable: CONNECT`; restart the socket. R1-3 as
-`jarvis`, opening any state DB or the safety DB for writing fails with `PermissionError`. R1-4 forged writer requests
+"**R1 validation tests (HALT asserted; R1-1..R1-3 follow CONTRACT-B6-R1 A19(a)-(c) as amended by
+COUNCIL-b6r1-a14-apparmor-r2 condition 4):** R1-1 Record the original mode of `/srv/jarvis/state/jarvis_autonomy.db`, then set `o+w` under HALT. In the unchanged A17 confinement, verify that the file remains effectively nonwritable as `jarvis`. For the DAC negative control only, add `/srv/jarvis/state/jarvis_autonomy.db` to `ReadWritePaths` in a separate disposable A17 transient unit. As `jarvis`, verify effective writability without writing the file, require preflight to refuse with `scope_guard_os_enforced = False` and `scope guard is advisory`, and record the exact file in ScopeGuard’s `writable_governance_targets`. Restore and verify the original mode even on failure. Rerun the unchanged A17 and require its HALT-only result.
+R1-2 Stop `jarvis-state-writer.socket` and `jarvis-state-writer.service`. Require both socket entries to be absent and A17 preflight to refuse with a blocker containing `state writer unavailable: SOCKET_PATH`. Restart the socket unit and verify `PING` on both sockets.
+R1-3 For every existing state DB and the enrolled safety DB, as `jarvis`, require `open(path, 'r+')` to fail with `PermissionError` and `errno=EACCES`. Require `sqlite3.connect(path)` itself to fail with `sqlite3.OperationalError` and `SQLITE_CANTOPEN` (`unable to open database file` on the proof image). Check each path and each operation individually. A successful connection fails the control.
+R1-4 forged writer requests
 (unknown verbs, upward `AUTONOMY_LOWER`, oversize frame, repeated id, `SWEEP_PASS` from a shell) are refused and change
 no store. R1-5 `nobody` cannot connect. R1-6 `jarvis-verify-stopped` positive and negative controls. R1-7 (last) trip via
 the client: `TRIPPED` confirmed; `enroll verify` then exits 4."
@@ -1924,6 +2093,12 @@ question is open in r2.1. The r2 question texts are kept below for the record on
     refused" (frozen module, disclosed mislabel).
 15. (r2.1) Writer TRIP and `SAFETY_STATUS` can be delayed by at most one bounded heartbeat commit (busy timeout 0.5 s,
     F-3) while publication holds `_LATCH_LOCK`; B-T27(d) proves TRIP within 2 s; the reader's own latch is immediate.
+    (r2.4, REVIEW-B2 L4 correction) The state thread (not TRIP or `SAFETY_STATUS`, which run on the control thread) is
+    not bounded below 10 s: an audit append can hold the state thread up to ≈ 6 × 8 s (`AuditLog._append` retries
+    `BEGIN IMMEDIATE` up to 6 times, `core/audit_log.py:423-428`, each waiting up to the 8 s `busy_timeout`) + 30 s
+    checkpoint flock under external lock contention, possible only during operator maintenance; `IdempotencyLedger`
+    cold open and `AutonomyDial` fresh connections still wait up to 30 s. Outcome stays fail-safe: the reply is dropped
+    and the client gets `StateWriterUncertain` (writes) or `StateWriterUnavailable` (reads).
 16. (r2.1, N-r2-3) The R1 preflight `ptrace_scope` blocker blocks GO on any host without YAMA ≥ 1, although only the
     sweep binding needs it; it can make WSL2 permanently no-GO until YAMA is available (accepted as a strengthening).
 17. (r2.1, F-4) Read replies truncate large `payload_json`/`reason` for display (hash shown); stored rows stay complete.
@@ -1954,4 +2129,4 @@ overlap table), 9.1-9.2.
 - WP-E: 6 WP-E, 8 (all), 7.2 A18/A19(i)/A22/A23, 7.3.
 - VM proof agent: 7 (all), 8.1-8.4, 4.5-4.6 streaming and custodian rule, 3.8.
 
-END OF CONTRACT revision 2.1 (complete; not PARTIAL).
+END OF CONTRACT revision 2.9 (complete; not PARTIAL).

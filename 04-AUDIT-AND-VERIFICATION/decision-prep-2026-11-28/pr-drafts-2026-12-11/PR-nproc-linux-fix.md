@@ -52,8 +52,9 @@ Head: `m1/nproc-linux-fix` at `62e6fc1`. Base: `m1/pin-sandbox-base` (`4e2e808`)
 - Log: `D:\jarvis-work\linux-runs\p6-linux-nproc-fix3\out\fix2-full.txt`, sha256 `ea95160602b1f9f29bc7fac05969481fe2c820ef2457c1f0c9b4de38f0c6e70f` (`SHA256SUMS.txt`). Driver tree line: `2be407b884beaefd4819d17b59744760f2e22db9`.
 - The run user was `jarvisadmin`, not root. No `SKIPPED` line names `test_containment_nproc_linux.py`, so the new pressure and smoke tests ran.
 - `62e6fc1` adds only the module docstring change on top of `2be407b` (`git diff --stat 2be407b 62e6fc1`: 1 file, +4/-1). The Linux evidence therefore covers the code of this tip, but no full run was made on `62e6fc1` itself.
+- Later full Linux run on a tree that contains `62e6fc1`: `m1/review-fixes` `5d5a40d` (top of the stack), **4,573 passed, 0 failed, 187 skipped** (plus 2 xfailed and 25 deselected; `D:\jarvis-work\linux-runs\m1-revfix-5d5a40d\out\revfix-full.txt`, sha256 `67c2234d...7a27a`, unprivileged user, hash-verified).
 
-**Windows:** the `tools1` directory gave 471 passed on `5eeaab0` and again on `03e20b3` (LOGBOOK-M1, entries 12:05 and 12:20). The Council noted it could not verify that number from artifacts.
+**Windows:** the `tools1` directory gave 471 passed on `5eeaab0` and again on `03e20b3` (LOGBOOK-M1, entries 12:05 and 12:20). The Council noted it could not verify that number from artifacts. Later, a full Windows chunked run on `m1/host-pins` `45430f1` (contains `62e6fc1`) had all 21 chunks rc=0, 0 failed, `platform-tools1` 471 passed / 12 skipped / 1 deselected (`D:\jarvis-work\m1\logs\stack-tip-45430f1\SUMMARY.txt`).
 
 **Council:** `D:\jarvis-work\council\COUNCIL-nproc-linux-r1-RULING.md`, **ACCEPT-WITH-CONDITIONS**.
 - C1 (docstrings) is met by `03e20b3` (helpers) and `62e6fc1` (module).
@@ -78,7 +79,7 @@ Head: `m1/nproc-linux-fix` at `62e6fc1`. Base: `m1/pin-sandbox-base` (`4e2e808`)
 - Recorded as a finding candidate, Medium, "Linux `RLIMIT_NPROC`" (Council `COUNCIL-open-items-pr-decisions-r1` §3 d). The fix belongs in the fix and audit evidence once verified.
 
 ## Stack / merge order
-#83 -> #84 (`bundle/platform`) -> M1 Night Shift (`integrate/m1-night-shift`, `ec1c093`) -> `m1/pin-sandbox-base` (`4e2e808`) -> **this PR** (`m1/nproc-linux-fix`, `62e6fc1`) -> `m1/host-pins` (`45430f1`). Master untouched. This PR is the "separate NPROC follow-up" that the M1 Night Shift Decision record refers to.
+#83 -> #84 (`bundle/platform`) -> M1 Night Shift (`integrate/m1-night-shift`, `ec1c093`) -> `m1/pin-sandbox-base` (`4e2e808`) -> **this PR** (`m1/nproc-linux-fix`, `62e6fc1`) -> `m1/host-pins` (`45430f1`) -> `m1/review-fixes` (`5d5a40d`, PR 6, which carries the M1 integration review fixes). Master untouched. This PR is the "separate NPROC follow-up" that the M1 Night Shift Decision record refers to.
 
 ## Decision
 Approve the Linux containment fix on `m1/nproc-linux-fix` through `2be407b`, subject to `COUNCIL-nproc-linux-r1`. The old flat `RLIMIT_NPROC` value caused thread and fork failures under same-real-UID load.

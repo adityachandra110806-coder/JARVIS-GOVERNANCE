@@ -1,0 +1,137 @@
+tree=final commit=3dd8b5b044d25df0cacd2ff1478774fc78792219 run=full
+cmd: /home/jarvisadmin/lrvenv/bin/python -m pytest -q -p no:cacheprovider -rfE --continue-on-collection-errors -rfE
+............ssssssss.................................................... [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+...............s...s.................................................... [  9%]
+........................................................................ [ 11%]
+...............................s..ss..........s.......s................. [ 12%]
+.........................................................s.............. [ 13%]
+.....ss.sssssssssss...s.................ssss.....................s...... [ 14%]
+........................................................................ [ 16%]
+............................sss......................................... [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+......................s................................................. [ 21%]
+.........................................ssss........................... [ 22%]
+............................................s............s..s.sss....... [ 23%]
+...............................s...s.........sssss....ss................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+..............s....................s.................................... [ 28%]
+............................................................sssss....... [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................randomized temp-name polling race wins: 24/25, fail-closed rejections: 1/25
+................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+.........................................................sssssss........ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+...............ssssssss................................................. [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+.......................................................s................ [ 54%]
+........................................................................ [ 55%]
+..sssss................................................................. [ 57%]
+........................................................ss...s.......... [ 58%]
+.........................................x.............................. [ 59%]
+................................ssssssssssssssssssssssssssssssssssssssss [ 60%]
+ssssssssssssssssss.........x............................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+..............................ss.s...sss..ss............................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+............................ssssss...................................... [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+.....s.................................................................. [ 83%]
+.........................ssssssssss..................................... [ 84%]
+........s....sss........................................................ [ 85%]
+........................................................................ [ 87%]
+..................................................ssssssssssssssssssssss [ 88%]
+ssss.................................................................... [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+..................................................sssss................. [ 93%]
+........................................................................ [ 94%]
+...................................s....s............................... [ 95%]
+........ssssssssss.ss...................................ss..ss...s.s.... [ 97%]
+...............................................................s........ [ 98%]
+........................................................................ [ 99%]
+.............................                                            [100%]
+=============================== warnings summary ===============================
+tests/test_f092_unauth_drain.py:15
+  /home/jarvisadmin/lr/final/01-CORE-ENGINE/tests/test_f092_unauth_drain.py:15: DeprecationWarning: capabilities.cross_device_sync is DEPRECATED (owner decision 8, 2026-12-10); use jarvis_platform.tools.batch2.sync instead
+    import capabilities.cross_device_sync as cross_device_sync
+
+tests/test_fable_periph_capabilities_validation.py:19
+  /home/jarvisadmin/lr/final/01-CORE-ENGINE/tests/test_fable_periph_capabilities_validation.py:19: DeprecationWarning: capabilities.scheduling is DEPRECATED (owner decision 8, 2026-12-10); use jarvis_platform.tools.batch2.scheduling instead
+    from capabilities import scheduling
+
+capabilities/local_dispatcher.py:124
+  /home/jarvisadmin/lr/final/01-CORE-ENGINE/capabilities/local_dispatcher.py:124: DeprecationWarning: capabilities.image_understanding is DEPRECATED (owner decision 8, 2026-12-10); use jarvis_platform.tools.batch2.vision instead
+    from capabilities.image_understanding import ImageUnderstandingError, describe_image
+
+capabilities/local_dispatcher.py:125
+  /home/jarvisadmin/lr/final/01-CORE-ENGINE/capabilities/local_dispatcher.py:125: DeprecationWarning: capabilities.video_understanding is DEPRECATED (owner decision 8, 2026-12-10); use jarvis_platform.tools.batch2.vision instead
+    from capabilities.video_understanding import VideoUnderstandingError, analyze_video
+
+capabilities/tests/test_smart_home.py:3
+  /home/jarvisadmin/lr/final/01-CORE-ENGINE/capabilities/tests/test_smart_home.py:3: DeprecationWarning: capabilities.smart_home is DEPRECATED (owner decision 8, 2026-12-10); use jarvis_platform.tools.batch2.smarthome instead
+    from capabilities.smart_home import scan_for_devices
+
+capabilities/tests/test_voice.py:6
+  /home/jarvisadmin/lr/final/01-CORE-ENGINE/capabilities/tests/test_voice.py:6: DeprecationWarning: capabilities.voice is DEPRECATED (owner decision 8, 2026-12-10); use jarvis_platform.tools.batch2.voice instead
+    from capabilities.voice import synthesize_speech, recognize_speech, VoiceError
+
+tests/test_cp0708_enroll_linux.py::test_d_t16_real_as_daemon_without_privilege
+tests/test_cp0708_enroll_linux.py::test_d_t16_real_as_daemon_without_privilege
+  /home/jarvisadmin/lr/final/01-CORE-ENGINE/deploy/cp0708/jarvis-safety-enroll:895: DeprecationWarning: This process (pid=1476) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+tests/test_state_writer_linux.py::test_b_t18_sigkill_mid_audit_append_then_restart[checkpoint_fsynced_before_db_commit-0]
+tests/test_state_writer_linux.py::test_b_t18_sigkill_mid_audit_append_then_restart[after_db_commit_before_reply-1]
+  /home/jarvisadmin/lr/final/01-CORE-ENGINE/tests/test_state_writer_linux.py:172: DeprecationWarning: This process (pid=1476) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+tests/test_state_writer_linux.py: 10 warnings
+  /home/jarvisadmin/lr/final/01-CORE-ENGINE/core/state_writer.py:391: DeprecationWarning: This process (pid=1476) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+tests/test_state_writer_linux.py::test_b_t26_two_hundred_checks_under_load_then_kill_and_eof
+tests/test_state_writer_linux.py::test_b_t26_two_hundred_checks_under_load_then_kill_and_eof
+  /home/jarvisadmin/lr/final/01-CORE-ENGINE/core/state_writer.py:484: DeprecationWarning: This process (pid=1476) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    pid = os.fork()
+
+capabilities/tests/test_scheduling_demo.py::test_direct_demo_simulates_lifecycle_without_scheduler_calls
+  <frozen runpy>:128: RuntimeWarning: 'capabilities.scheduling_demo' found in sys.modules after import of package 'capabilities', but prior to execution of 'capabilities.scheduling_demo'; this may result in unpredictable behaviour
+
+capabilities/tests/test_scheduling_demo.py::test_direct_demo_simulates_lifecycle_without_scheduler_calls
+  <frozen runpy>:88: DeprecationWarning: capabilities.scheduling_demo is DEPRECATED (owner decision 8, 2026-12-10); use jarvis_platform.tools.batch2.scheduling instead
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5559 passed, 230 skipped, 25 deselected, 2 xfailed, 24 warnings in 1379.93s (0:22:59)
+exit=0 wall_seconds=1387.429950298

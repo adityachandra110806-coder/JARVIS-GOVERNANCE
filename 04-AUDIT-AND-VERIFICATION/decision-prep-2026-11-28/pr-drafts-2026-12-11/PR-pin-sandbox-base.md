@@ -31,6 +31,8 @@ The "Still open: no `--require-hashes`" line stays in the Dockerfile at this com
 
 **Full Linux suite on a tree that contains this commit:** `m1/nproc-linux-fix` tree `2be407b` is stacked on `4e2e808`. On a clean Ubuntu 24.04.5 clone it gave **4,497 passed, 0 failed, 187 skipped** (plus 2 xfailed and 25 deselected). Log: `D:\jarvis-work\linux-runs\p6-linux-nproc-fix3\out\fix2-full.txt`, sha256 `ea951606...c6e70f`. The hermetic Dockerfile tests are part of that run; the `requires_docker` tests are skipped there.
 
+**Later runs on trees that contain this commit:** full Windows chunked run on `m1/host-pins` `45430f1`, all 21 chunks rc=0, 0 failed (`D:\jarvis-work\m1\logs\stack-tip-45430f1\SUMMARY.txt`); full Linux on `m1/review-fixes` `5d5a40d` (top of the stack), 4,573 passed, 0 failed, 187 skipped (`D:\jarvis-work\linux-runs\m1-revfix-5d5a40d\out\revfix-full.txt`, sha256 `67c2234d...7a27a`).
+
 Review findings and where they were handled:
 1. SHOULD-FIX: stale "PIN-PENDING" text in `CLAUDE.md:153` and `deploy/nightshift/OWNER-CHECKLIST.md`. Both are handled in the stacked `m1/host-pins` PR (`66cce16`, `45430f1`), not on this branch. The `CLAUDE.md` wording follows the Council ruling `COUNCIL-claudemd-pin-line-r1`.
 2. NIT: the docstrings of `tests/test_sandbox_validation_docker.py` (lines 14-15 and 619-621) still describe the old state. Optional; not changed.
@@ -43,7 +45,7 @@ Review findings and where they were handled:
 - The image holds Python and pytest only. A repository whose tests need other packages fails inside it (known gap).
 
 ## Stack / merge order
-#83 -> #84 (`bundle/platform`) -> M1 Night Shift (`integrate/m1-night-shift`, `ec1c093`) -> **this PR** (`m1/pin-sandbox-base`, `4e2e808`) -> `m1/nproc-linux-fix` (`62e6fc1`) -> `m1/host-pins` (`45430f1`, the linked dependency hash-lock follow-up). Master untouched.
+#83 -> #84 (`bundle/platform`) -> M1 Night Shift (`integrate/m1-night-shift`, `ec1c093`) -> **this PR** (`m1/pin-sandbox-base`, `4e2e808`) -> `m1/nproc-linux-fix` (`62e6fc1`) -> `m1/host-pins` (`45430f1`, the linked dependency hash-lock follow-up) -> `m1/review-fixes` (`5d5a40d`, PR 6, which carries the M1 integration review fixes). Master untouched.
 
 ## Decision
 Approve `m1/pin-sandbox-base` (`4e2e808`) as a draft follow-up under Decisions 40 and 45. Pin `python:3.12-slim` by digest in `deploy/sandbox/Dockerfile` to make the base image reproducible.

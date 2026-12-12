@@ -148,7 +148,7 @@ Source: `RESULT-pr84-candidate.md` section 4.
 Caveat: the Windows run was made on the trial tip `f5a4f93`, which **contains** the candidate `21532d6` merged on top of #80 to #83 and #85 to #87. The candidate alone, on top of `bundle/platform` without the other combined PRs, was not run separately. Skip reasons are not itemized: the runs used `-rfE`, not `-rs`.
 
 ### Clean Linux tests (exact candidate)
-<LINUX-RESULT>
+**Linux (clean disposable clone of jarvis-cleanbase, Ubuntu 24.04, Python 3.12.3, with HARDWARE_RUNBOOK Stage 4 packages installed offline: Pillow 12.3.0, opencv-python-headless 5.0.0.93, numpy 2.5.2, playwright 1.62.0, pytest 9.2.0): 3619 passed, 0 failed, 131 skipped, 25 deselected, 2 xfailed** on the rebuilt merge-trial tip `2544d9d` (master + #82, #86, #81, #87, #85, #80, #83 + this candidate `c3ad34b`). Windows on the same tip: 3697 passed / 0 failed. The earlier clean-clone run without those packages (`f5a4f93`) had 16 failures, all ModuleNotFoundError for PIL/cv2/playwright (Council COUNCIL-pr84-linux-r1 required this re-run). The separate Linux RLIMIT_NPROC follow-up is in the stacked m1/nproc-linux-fix PR.
 _Still pending: `RESULT-pr84-candidate.md` says "Linux runs out of scope". No clean-Linux run of `21532d6` or `f5a4f93` exists yet. The full SHAs for that run are in section 5 of that file. Earlier Linux evidence covers only the containment4 branch on its own. `wp00a-r2` at `b8a579d` had 353 passed, 4 failed, 37 skipped; the 4 failures were sim tests missing PIL/cv2, handled later by `m0/test-parity` (LOGBOOK-M1, WP-00a entry). That is not evidence for this candidate._
 
 ### Opus review of the exact candidate

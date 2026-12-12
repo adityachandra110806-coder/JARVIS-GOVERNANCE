@@ -172,3 +172,15 @@ Decided by: Aditya (owner) 2026-12-11. Second-person check: pending (Javed)
 APPROVE as worded: HP-AUTH-B6R1-V9-261212 (Decision 50 HALT removal only on clone jarvis-b6r1-v9-261212, V9 proof only, HALT re-asserted, clone deleted) and HP-AUTH-B6R1-A-261212 (Decision 47 enrollment + proof steps on disposable jarvis-b6r1-a-<date> clones, HALT asserted throughout). Records: D:\jarvis-work\b6r1\vmproof\hp-records\. If the V9 run happens on another date, a new authorization is required.
 Decided by: Aditya (owner) 2026-12-11. Second-person check: pending (Javed)
 
+
+## Decision 52 - 2026-12-12 ~03:20 - custody handling for tonight's VM proofs
+Aditya (owner) approved in chat: (1) for the DIAGNOSTIC clone jarvis-b6r1-diag-261212 only (rehearsal, not proof), Claude may copy prepare.out to the owner's USB drive and SHA-256-verify it, labelled 'diagnostic only, NOT a custodian confirmation' - subject to COUNCIL-b6r1-diag-custody-r1; formal Clone A and Clone B keep the human custodian confirmation. (2) formal runs may wait up to 600 minutes for the custodian (-CustodianWaitMinutes 600). Claude declined the owner's offer to self-approve the formal custodian step (contract CQ-10; human custodian rule).
+Decided by: Aditya (owner) 2026-12-12. Second-person check: pending (Javed).
+
+## Decision 53 - 2026-12-12 ~03:40 - OWNER OVERRULE: AI-attested custody for tonight's B6/R1 VM proofs
+Aditya (owner), in chat, after being told the consequences ('I don't care. I trust in you... Let's do this.'), overrules contract CQ-10 (human custodian confirmation before commit) and COUNCIL-b6r1-diag-custody-r1 for three runs only: the diagnostic clone jarvis-b6r1-diag-261212, formal Clone A, and Clone B V9 (jarvis-b6r1-v9-261212). For these, Claude copies prepare.out to the owner's USB drive (E:), verifies the copy's SHA-256, and writes custodian-confirmation.txt stating plainly that Claude (AI) did so under this decision and that no independent human custodian attested. Every affected result and the blocker PR are labelled 'custody: AI-attested, not independent (owner overrule, Decision 53)'. Reviewers may treat this evidence as weaker and may require a re-run with a human custodian. Nothing else changes: HALT stays asserted except V9-3 under Decision 50; no other rule is waived.
+Decided by: Aditya (owner) 2026-12-12. Second-person check: pending (Javed).
+
+## Decision 54 - 2026-12-12 ~03:45 - overnight operation
+(a) Laptop kept awake on AC (standby/hibernate AC = never; prior settings saved in D:\jarvis-work\scripts\powercfg-before-1212.txt, restore when done) and Windows Update paused 1 day. (b) Blocker draft PR Decision section APPROVED as written: 'Decided by: Aditya (owner) 2026-12-11/12: build and propose under Decisions 47-53 (incl. Decision 53 AI-attested custody for the VM proofs). Second-person check: pending (Javed).' (c) Further real defects found overnight: fixer + independent review + Council ruling per fix, then continue (product code included).
+Decided by: Aditya (owner) 2026-12-12. Second-person check: pending (Javed).
