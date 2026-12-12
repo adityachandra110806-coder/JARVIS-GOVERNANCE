@@ -1,6 +1,6 @@
 # CONTRACT-B6-R1: one reconciled build contract for B6 enrollment + F-093/F-094 remedy (R1 account split, typed state writer, K-2 SAFETY_STATUS), P1 role preflight, Codex-disabled mode
 
-Status: CONTRACT **revision 2.9** (design only; r2.1-r2.9 change logs follow the r2 log). r1 written 2026-12-11; r2 written 2026-12-11 by the same read-only Opus
+Status: CONTRACT **revision 3.1** (design only; r2.1-r3.1 change logs follow the r2 log). r1 written 2026-12-11; r2 written 2026-12-11 by the same read-only Opus
 design agent (r1 kept verbatim at `CONTRACT-B6-R1.r1.md`). Nothing here is built, run or reviewed; r2 must pass the
 independent Opus contract review before building (Council CQ-10). This file supersedes `DESIGN-B6-ENROLLMENT.md` and `DESIGN-F093-F094.md` for building; where this file is
 silent, those designs do NOT apply by default; ask.
@@ -11,6 +11,12 @@ exception on ONE named disposable linked clone for V9). Council rulings `COUNCIL
 (Q1-Q7) and `COUNCIL-f093-remedy-design-r1-RULING.md` (O-1..O-8). Reviews `REVIEW-DESIGN-B6-ENROLLMENT.md`
 (F1-F13, N1-N9) and `REVIEW-DESIGN-F093-F094.md` (findings 1-13, W1-W9, Conflicts C1-C9).
 Decided by: Aditya (owner) 2026-12-11 (Decisions 47-50). Second-person check: pending (Javed).
+r3.0 authority: Owner Decision 58 (2026-12-12: full restart-interlock redesign for layout v2; the Council rules every
+design question including G5 under G-3) and Owner Decision 59 (2026-12-12: follow the Council recommendation on Q-12
+and Q-6); Council `COUNCIL-b6r1-interlock-v2-r1-RULING.md` (AMEND). Decided by: Aditya (owner) 2026-12-12 (Decisions 58, 59).
+Second-person check: pending (Javed).
+r3.1 authority: Council `COUNCIL-b6r1-interlock-v2-r2-RULING.md` (AMEND; delegated by Aditya, G-3, Decision 58). Second-person check:
+pending (Javed).
 
 Code pin and **base (r2)**. Code citations were verified at `2be407b`. **The contract base is `m1/host-pins` at
 `45430f1`** (= `m1/nproc-linux-fix` `62e6fc1` + three pin commits `4af7547`, `66cce16`, `45430f1`). `git diff --stat
@@ -185,6 +191,51 @@ S-1..S-12, N-1..N-12), Lead builder facts (BF-a..BF-f). "verbatim" = Council exa
 | custody | Formal Clone A/B custody: Owner Decision 53 (2026-12-12) overrules CQ-10 for tonight's diag, formal Clone A and Clone B V9 runs: AI-attested, not independent. Record: Owner Decision 53 in C:\Users\DELL\Downloads\jarvis-audit-2026-09-25\followups\proto-2026-12-09\audit-2026-12-10\OWNER-DECISIONS-2026-12-10.md (names the diag clone, formal Clone A and Clone B V9 explicitly). For those three runs only, this owner overrule supersedes the human-custodian wording in the r1 §8.4 text and in condition 6 (the quoted texts are left verbatim). | disclosure only |
 | label | header/footer revision label updated to 2.9 | header, footer |
 
+**r3.0 change log** (sources: Council `COUNCIL-b6r1-interlock-v2-r1-RULING.md` (AMEND; CONDITIONS 1-7 and the Q-12/Q-6 recommendations);
+Owner Decision 58 and the Decision 59 outcome in `OWNER-DECISIONS-2026-12-10.md` (Q-12 `Restart=no` while the interlock
+is installed; Q-6 exit 1 and one correlated writer TRIP after a run that observed a halt); every quoted text pasted
+verbatim and byte-compared against the ruling file, "> " quote markers stripped; record
+`D:\jarvis-work\b6r1\RESULT-interlock-contract.md`). Header and footer now read revision 3.0. Service enforcement of the
+interlock stays **UNVERIFIED** until A27i and V9-3-interlock pass on the reviewed candidate.
+
+| Item | Change | Sections changed |
+|---|---|---|
+| authority | Decisions 58/59 and the ruling added to the authority block | header |
+| Condition 7 CQ-4 | new §0 row CQ-4 (r3.0) with the exact text (r2 "interlock enforcement UNVERIFIED" condition superseded; the other CQ-4 checks retained) | 0, 7.3 |
+| Condition 7 R-17 | R-17 (r2) row replaced by R-17 (r3.0) with the exact text | 0 |
+| Condition 7 S-8/BF-e and §6 | new §0 row S-8/BF-e (r3.0) with the exact text; new WP-I; WP-D's obsolete "Layout v2 incompatibility" README requirement, its death-check ownership and the D-T27 row replaced; WP-D PASS line and the overlap table aligned | 0, 6 preamble, 6 WP-D, 6 WP-I |
+| Condition 7 W21 | W21 (r2) row replaced by W21 (r3.0) with the exact text | 2 |
+| Condition 7 C8(d) | operative check kept through the last `*.d/` path; rationale replaced by the exact text | 4.4 |
+| Conditions 1-4 | exact texts (unit, record and refusal; marker and exit receipt; response ordering and fallback removal; writer and alert) pasted into WP-I as normative build requirements | 6 WP-I |
+| Condition 5 | exact Stage 5b/9i, Stage 12 and Stage 13/15 runbook texts; new §8.6a Stage 9i; Stage 9 `Restart=no` note (Decision 59, Q-12 exact record text) | 8.3, 8.6, 8.6a, 8.8, 8.10 |
+| Condition 6 | A27i-0..A27i-9 rows (exact) inserted after A27 and before A28; Condition 6 placement text (exact); Clone A R0 defined; A29 archives A27i evidence; NOT RUN list extended | 7.2 |
+| Condition 6 V9 | V9-3-interlock exact proof requirement inserted (full text in its own row; its V9-1 and V9-8 sentences repeated verbatim in those rows); V9-3 UNVERIFIED wording replaced; V9 proof rules paragraph (exact) | 7.3 |
+| Condition 7 §9.2 | items 5 and 13 replaced by the exact texts; items 20-22 added (Condition 2 limit, Council DISSENT/RISKS, systemd-version scope) | 9.2 |
+| Q-12 / Q-6 | Decision 59 outcome recorded (follow the Council): Q-12 exact record text; Q-6 conditions | 0 R-17, 6 WP-I, 8.6, 9.1 |
+| G5 | `jarvis-platform.service` only; `jarvis-daemon.service` retired as an interlock target; legacy `jarvis.service` stays absent | 0, 6 WP-I |
+| paths | `/var/lib/jarvis-interlock` and `/var/lib/jarvis-clean-exit` rows added | 1.2 |
+| label | header/footer revision label updated to 3.0; §9.1, §9.3 and §9.4 updated | header, 9.1, 9.3, 9.4, footer |
+
+**r3.1 change log** (source: Council `COUNCIL-b6r1-interlock-v2-r2-RULING.md` (AMEND; CONDITIONS 1-8): B1 alert sandbox, B2 lock inventory,
+stop ordering, Kit B-1 A27i scope, F-3 action order, F-4 A27i-6c, review follow-ups, Linux gates; every quoted text pasted
+verbatim and byte-compared against the ruling file, list indentation and "> " quote markers stripped; record
+`D:\jarvis-work\b6r1\RESULT-interlock-contract.md` section r2). Header and footer now read revision 3.1. Service
+enforcement stays **UNVERIFIED**; formal proof is blocked on `07282b1` until the revised candidate and kit pass independent
+review, the Linux gates, formal A27i and V9-3-interlock.
+
+| Item | Change | Sections changed |
+|---|---|---|
+| Condition 1 (B1) | r1 Condition 4 alert sandbox paragraph superseded (its TRIP-child, writer, incident-recovery and transport requirements kept); new sandbox text, alert `[Service]` section, Linux-root integration test and pin-policy text (exact); Stage 9i verifies effective alert properties and absence of writer activation dependencies | 6 WP-I, 7.2, 8.6a |
+| Condition 2 (B2) | lazy `.lock` / `.handler.lock` retained; inventory definition (exact) applied to Stage 9i, Stage 13 test 1, A27i refusal rows, V9-3-interlock, V9-8 | 6 WP-I, 7.2, 7.3, 8.6a, 8.9 |
+| Condition 3 | production drop-in `[Unit]` section (exact); stop-ordering text (exact); probe 5a/5b stimulus target and requirement (exact) | 6 WP-I, 7.2, 8.6, 8.8 |
+| Condition 4 (Kit B-1) | §7.2 A27i placement, scope and proof rows replaced (exact scope text and four-row location table; the r3.0 A27i rows removed); Stage 12 `IN_STAGE12=no` text (exact) | 7.2, 8.8 |
+| Condition 5 (F-3) | r1 Condition 3 action-order sentences superseded by the exact replacement | 6 WP-I |
+| Condition 6 (F-4) | A27i-6c replaced (exact) | 7.2 |
+| Condition 7 | Stage 12 Q-6 incident text, restart-block UID rule, admission wording and classification, shared alert instance / `--status` text and the A27i-8 overlap case (exact) | 6 WP-I, 7.2, 8.6a, 8.8 |
+| Condition 8 | Linux gates (exact) before formal Clone A and in A7 | 7.2 |
+| DISSENT/RISKS | residual risks 23-25 (exact) | 9.2 |
+| label | header/footer 3.1; §9.1 r3.1 ruled | header, 9.1, footer |
+
 ---
 
 ## 0. Reconciliation decisions (read first; every conflict and how it was settled)
@@ -197,7 +248,7 @@ S-1..S-12, N-1..N-12), Lead builder facts (BF-a..BF-f). "verbatim" = Council exa
 | R-4 | Writer authentication under socket activation: client `SO_PEERCRED` returns PID 1 / uid 0 (F-093 review finding 2); option (a) accept uid 0, option (b) drop socket activation; Council O-8 "Prove client authentication identifies the responding writer under actual socket activation" | **Keep socket activation.** Client authenticates **every reply** by kernel-attached `SCM_CREDENTIALS` (client sets `SO_PASSCRED` before `connect`): reply uid must equal manifest `daemon_uid`, gid must equal `store_gid`. Plus a check of `/run/jarvis-state` (root:root 0755) through a no-follow directory descriptor and of the socket entry relative to it (`jarvis-state:jarvis 0660`, `S_ISSOCK`) (3.2, CQ-2 text). `SO_PEERCRED` is used only server-side (on the accepted fd it names the real client). | Identifies the responding process, not the listener (option (a) would only authenticate "root made the listener"). An uncapable process cannot forge `SCM_CREDENTIALS` for another uid (kernel `scm_check_creds`; writer has an empty capability bounding set). **UNVERIFIED** on each target until proven there (A16 on the clone). | ruled CQ-2 AMEND (applied) |
 | R-5 | `SWEEP_PASS` admitted from any `jarvis` peer (F-093 design) vs O-8 "bind SWEEP_PASS to an authorized sweep invocation that passed preflight; a same-UID peer calling the socket directly must be unable to publish a heartbeat; define HALT-during-pass refusal and heartbeat credit" | Writer admits `SWEEP_PASS` only if the peer process (identified by `SO_PEERPIDFD`, cross-checked with the request's `SCM_CREDENTIALS` pid) is uid `jarvis` **and** its cgroup is exactly `0::/system.slice/jarvis-reconciliation-sweep.service`; pidfd liveness by zero-timeout `poll()` (B-1; no signal probe); `kernel.yama.ptrace_scope` ≥ 1 required (S-7); at most one pass per peer process and per 150 s (writer monotonic clock); halt checked in fresh bounded children spawned by a single-threaded supervisor (S-1) before and after the pass; final latch + protected-HALT check and heartbeat commit ordered against TRIP; heartbeat written last. No `SO_PEERPIDFD` → `SWEEP_PASS` refused (no heartbeat; recovery stays fail-closed). | A `jarvis` process cannot enter a root-owned system-slice cgroup, start that unit (no sudo/polkit, Stage 2 gate) or, with YAMA ≥ 1, ptrace the sweep process. The sweep code in that unit is root-owned and sends only after `preflight(role="reconciliation_sweep")["go"]`. | ruled CQ-3 AMEND (applied, 3.2/3.8) |
 | R-6 | B6 review F2 (prove HALT-absent refusal on the VM by running `prepare` before Stage 2 creates HALT) vs Council Q3 ("Use T4 with a hermetic fixture initialized without HALT. Keep the real flag asserted throughout the VM proof") | **Council Q3.** HALT-absent refusal is proven hermetically (D-T4) only. On VM clone A, HALT is created in Stage 2 before anything else and stays. Stage 2's `sudo -u jarvis rm -f /etc/jarvis/HALT` and Stage 5b's deletion-attempt loop become non-mutating `test -w` checks. | Ruled; stricter. VM HALT-absent refusal recorded **NOT RUN**. | no |
-| R-7 | V9 (real GO + heartbeat): Council O-3 REJECT under Decision 47; Owner Decision 50 later grants ONE named disposable clone | V9 runs **only** on clone `jarvis-b6r1-v9-<yymmdd>` (clone B), created for V9 alone, deleted after. Clone A keeps HALT throughout. `RESTART_BLOCK` is **not** removed in V9 (Decision 50 names HALT only; preflight does not fail on `RESTART_BLOCK`, `core/bootstrap.py:355-358` only blocks on `verified`). | Decision 50 scope kept literally. | ruled CQ-4 APPROVE (conditions in 7.3) |
+| R-7 | V9 (real GO + heartbeat): Council O-3 REJECT under Decision 47; Owner Decision 50 later grants ONE named disposable clone | V9 runs **only** on clone `jarvis-b6r1-v9-<yymmdd>` (clone B), created for V9 alone, deleted after. Clone A keeps HALT throughout. `RESTART_BLOCK` is **not** removed in V9 (Decision 50 names HALT only; preflight does not fail on `RESTART_BLOCK`, `core/bootstrap.py:355-358` only blocks on `verified`). | Decision 50 scope kept literally. | ruled CQ-4 APPROVE (conditions in 7.3; r3.0 text in row CQ-4 (r3.0)) |
 | R-8 | Codex: O-4 "retain blocker unless a separately approved disabled mode"; Decision 49 approves it | Explicit `JARVIS_CODEX_BIN=disabled` (exact literal) → Codex-disabled mode (section 5.2). `JARVIS_SYSTEMCTL_BIN` keeps full binding, no disabled form. `security/exec_verify.py` becomes protected (WP-X marks it; WP-C lists it in lockstep). | Decision 49. | ruled CQ-5 AMEND (applied, 5.2) |
 | R-9 | Ledger verbs: F-093 design exposes `LEDGER_BEGIN` (UPSERT resets rows, `core/idempotency.py:286-289`, review W6/finding 7) | No `LEDGER_BEGIN`. Verbs are exactly what MissionRunner calls: lookup (`mission_runner.py:1238`), resume_action (`:1242`), claim (`:1333`, code-default lease/attempts), complete (`:1426`), fail (`:1430`). Writer fixes `lease_seconds`/`max_attempts` to code defaults (`idempotency.py:349-350`). | Removes the non-monotone verb; carries today's semantics for the rest (disclosed: claim/complete keep today's re-claim behaviour). | no |
 | R-10 | Audit `actor` is caller-chosen (review finding 6) | Writer stores `actor = "jarvis-peer:" + actor` for every `AUDIT_RECORD` and `"jarvis-peer:" + by` for `TRIP`. Nothing in production parses `actor` (checked: only `audit_log.py:216,435` write it). | Rows written by `jarvis` are attributable in the row itself; no audit_log.py change. The suffix stays the caller's claim, never evidence of operator identity or authorization; reports preserve the prefix. | ruled CQ-6 APPROVE |
@@ -207,7 +258,9 @@ S-1..S-12, N-1..N-12), Lead builder facts (BF-a..BF-f). "verbatim" = Council exa
 | R-14 (r2) | Protocol field caps and ASCII rule would block required writes (review B-2) | ASCII applies to wire bytes only; caps request 196608, `payload`/`result` 131072 canonical bytes, `reason`/`error` 16384; overflow refused pre-dispatch where the step has not run; post-dispatch OUTCOME/COMPLETE overflow uses a hash envelope (3.4a). | F-093 "do not prevent required DB writes". | **YES, CQ-12** (envelope) |
 | R-15 (r2) | Base branch (review S-3) | `m1/host-pins` 45430f1 for every WP and the integration branch; linear stacking only (CQ-8). | Avoids unreviewed commits entering by merge. | ruled CQ-8 |
 | R-16 (r2) | R1 selected by one env variable could split the audit log (review S-6) | `r1_required()` = `JARVIS_STATE` set **or** manifest protocol 2; protocol 2 without `JARVIS_STATE` → typed refusal at every client constructor; never a new unregistered `data/jarvis_audit.db`. | No unregistered writer. | no |
-| R-17 (r2) | cp0708 interlock (`jarvis-death-check:16,58,77` pins `/srv/jarvis/data` as a `root:store_gid 0o1770` store) is incompatible with layout v2 (review S-8, BF-e) | Code unchanged (draft, not installed); on a protocol-2 host its pin raises and it refuses (fail closed); enrollment refuses if the interlock is installed; WP-D adds D-T27 and the README note; redesign separately authorized. | Not weakened, not installed. | no |
+| R-17 (r3.0) | cp0708 interlock under layout v2 (r2: the draft pinned `/srv/jarvis/data` as a 1770 store, was incompatible with layout v2 and stayed uninstalled; review S-8, BF-e). Redesign authorized by Owner Decision 58 | Decision 58 authorizes the protocol‑2 interlock redesign. G5 guards `jarvis-platform.service` only. A root-owned admission record stays unresolved until matching systemd clean-exit evidence and the daemon marker are accepted. On an admitted abnormal or unresolved outcome, attempt root HALT, root `RESTART_BLOCK`, authenticated writer TRIP from the manifest reader, then alert. Direct DB/witness fallback and quarantine are removed. Stage 9i installs after enrollment under both flags. Stage 12 requires uninstall before offline `verify`. Q‑12 and Q‑6 require recorded owner decisions. Acceptance requires reviewed code and kit, A27i and V9‑3-interlock PASS, and separate target and arming authorization. | Not weakened; installed after enrollment with both flags held; enrollment code, C8(d) checks and HELPER/KERNEL pins unchanged. Decision 59: Q-12 `Restart=no` while installed, Q-6 per the Council recommendation. | ruled `COUNCIL-b6r1-interlock-v2-r1` (AMEND; G5 ruled; Q-12/Q-6 decided by Decision 59) |
+| CQ-4 (r3.0) | V9 conditions once the interlock exists (r2 CQ-4 condition "interlock enforcement UNVERIFIED") | V9 conditions: named clone and authorization recorded, `RESTART_BLOCK` unchanged, fresh writer authenticated with `writer_latched=false`, and HALT reasserted on completion or failure. Production-unit restart-block enforcement remains UNVERIFIED until V9‑3-interlock PASS on the reviewed candidate. | Decision 50 scope kept literally (HALT only, named clone only). | ruled `COUNCIL-b6r1-interlock-v2-r1` Condition 7 |
+| S-8/BF-e (r3.0) | enrollment vs an installed interlock, and ownership of the redesigned interlock | C8 continues to require interlock absence during enrollment. WP‑D retains enrollment and its C8 tests. WP‑I owns the reviewed protocol‑2 helpers, drop-in, alert unit, marker integration, runbook, and VM kit. Replace the historical D‑T27 incompatibility test for the redesigned helper with protocol‑2 acceptance and protocol‑1 refusal controls. Retain the C8 installed-artifact refusal controls and update the reviewed death-check LF hash. The enrollment, maintenance and kernel hash pins are unchanged. | Option U: enrollment refusal and pins unchanged; the interlock is installed only after enrollment. | ruled `COUNCIL-b6r1-interlock-v2-r1` Conditions 5, 7 |
 
 ---
 
@@ -247,6 +300,8 @@ S-1..S-12, N-1..N-12), Lead builder facts (BF-a..BF-f). "verbatim" = Council exa
 | `/run/jarvis-state` | root:root 0755 (systemd `DirectoryMode=0755`) | systemd | all |
 | `/run/jarvis-state/control.sock`, `state.sock` | jarvis-state:jarvis 0660, `SOCK_SEQPACKET` | systemd (listen), writer (accept) | `jarvis` (connect by DAC) |
 | `/srv/jarvis/backups-protected` | root:root 0700 | root (Stage 12) | root |
+| `/var/lib/jarvis-interlock` (r3.0) | root:root 0700, real non-symlink directory (F-A18) | root interlock helpers only: admission, post-stop and incident records (Condition 2) | root |
+| `/var/lib/jarvis-clean-exit` (r3.0) | jarvis:jarvis 0700 (Stage 9i); marker reader-owned 0600 | the daemon's clean-exit marker only: non-safety state (Condition 2); claimed by root `--post-stop` | root |
 
 Manifest protocol 2 fields, in this exact order: `protocol_version`(=2), `installation_id`, `db`, `witness`, `halt`,
 `daemon_uid`(=jarvis-state uid), `store_gid`(=jarvis-state gid), `reader_uid`(=jarvis uid), `mount_policy`
@@ -318,7 +373,7 @@ Protected state = everything registered by `security/protected_state_registry.py
 | W18 | `core/continuous_cycle.py:280` (A5, frozen Decision 42) | via `run_one_step` + UNRESOLVED decision/campaign stores | - | unchanged code; through `run_one_step` it gets R1 ledger; its own unregistered stores are out of scope (disclosed) |
 | W19 | B6 enrollment `deploy/cp0708/jarvis-safety-enroll` (new) | manifest, flags, safety DB, witness | - | root + `jarvis-state` children (section 4) |
 | W20 | Operator maintenance (Stage 12 backup/restore, autonomy raise, HALT) | all | root / `jarvis` today | root, or `runuser -u jarvis-state` under HALT (section 8) |
-| W21 (r2) | cp0708 interlock (draft, not installed): `deploy/cp0708/jarvis-death-check` marker pin `MARKER_DIR=/srv/jarvis/data` with `writable_group=current.gid` (`:16,:58-59,:77-78`, requires `root:store_gid 0o1770`), daemon-uid DB trip (`:112-124`), root witness quarantine (`:127-144`); drop-in `deploy/cp0708/10-cp0708-interlock.conf`, `jarvis-halt-alert@.service` | safety DB, witness, marker | root / daemon-uid | **Unchanged code; incompatible with layout v2.** Under R1 `/srv/jarvis/data` is `jarvis:jarvis 0750`, so the marker pin raises `BindingError` and the check refuses every start (fail closed). Enrollment refuses if the interlock is installed (4.4 C8(b)/(d)); WP-D adds D-T27 + README note; redesign separately authorized. `RESTART_BLOCK` service enforcement stays UNVERIFIED |
+| W21 (r3.0) | cp0708 interlock v2 on `jarvis-platform.service` (G5): `deploy/cp0708/jarvis-restart-block-check`, `deploy/cp0708/jarvis-death-check` (start admission, `--post-stop`, incident path), drop-in `deploy/cp0708/10-cp0708-interlock.conf`, `deploy/cp0708/jarvis-halt-alert@.service`; daemon clean-exit marker | HALT, `RESTART_BLOCK`, root admission and incident records; marker (non-safety); safety DB/witness only through the writer's `TRIP` | root (flags, records); manifest reader `jarvis` via the writer (`TRIP`); daemon (marker) | cp0708 interlock v2, `jarvis-platform.service` only. Root owns HALT, `RESTART_BLOCK`, admission records and incident records. The daemon supplies only a non-safety clean-exit marker. The manifest reader requests TRIP through the authenticated state writer, the sole runtime writer of the protected DB and witness. A27i proves the component cases. V9‑3-interlock proves production-unit restart-block refusal on the disposable target. Record target deployment enforcement separately. |
 | W22 (r2) | Legacy-mode clients on an R1 host (review S-6): a `jarvis` process started without `JARVIS_STATE` (e.g. `sudo -u jarvis python -m jarvis_platform cancel 7`, sudo resets the environment) → intake `_open_audit` (`intake.py:251-254`) would build `AuditLog(<data>/jarvis_audit.db)` and write rows (`intake.py:193`) outside the authoritative chain | audit | direct | `core.state_client.r1_required()` (6 WP-C) returns True when `JARVIS_STATE` is set **or** the manifest is protocol 2; then a missing `JARVIS_STATE` is a typed refusal (`R1_STATE_MISSING`) at every client constructor site (Runtime, intake `_open_audit`, morning report, `jarvis_platform/__main__`, `ledger_factory`, `switch_for_environment`); no new unregistered `data/jarvis_audit.db` is ever created |
 
 Not protected state (unchanged, stay in `data`): `platform_memory.db`, `platform_queue.db`, `platform_reflection.db`,
@@ -731,7 +786,8 @@ other than `inactive`/`failed`; (c) absent:
 (d) (r2, S-8, R-17) the cp0708 interlock is not installed: `lstat` of `/usr/local/libexec/jarvis-death-check`,
 `/usr/local/libexec/jarvis-restart-block-check`, `/var/lib/jarvis-interlock/last-invocation` raise `FileNotFoundError`, and
 no file named `10-cp0708-interlock.conf` exists under `/etc/systemd/system/*.d/`, `/usr/local/lib/systemd/system/*.d/`,
-`/run/systemd/system/*.d/` (the interlock pins `/srv/jarvis/data` as a 1770 store and is incompatible with layout v2).
+`/run/systemd/system/*.d/` (Stage 9i installs the interlock after enrollment. Stage 12 requires confirmed uninstall and full B0 quiescence before offline `verify`, including absence of the live invocation record.) (r3.0: rationale replaced verbatim per `COUNCIL-b6r1-interlock-v2-r1` Condition 7; the check itself
+is unchanged.)
 Any finding → exit 1 listing pids/units/paths. C9 `/proc/sys/fs/suid_dumpable` must not read `1` (F9);
 `/proc/sys/kernel/yama/ptrace_scope` must read an integer ≥ 1 (r2, S-7; missing → exit 1); record both. C10 `host_key` = `/etc/machine-id` matching `[0-9a-f]{32}`.
 
@@ -977,18 +1033,22 @@ recovery and F-108 refused in R1), the R1 amendment of Decision 24's reason (O-6
 
 Parallel waves: Wave 1 = A, P1, X (each from `45430f1`; already in progress). Wave 2 = B, D (from integration after A).
 Wave 3 = C (from integration after A, P1, X, D, B). Wave 4 = E (from integration after C; may draft runbook text earlier
-from section 8).
+from section 8). (r3.0) WP-I: on the integration branch `b6r1/integration-final` after E; independently reviewed
+before any A27i or V9 proof.
 
 File-overlap control (re-checked for r2): `core/bootstrap.py`: P1, X, C (linear; X rebased on P1, C on both);
 `core/route_entrypoint.py`: X, then C; `core/reconciliation_sweep.py`: P1, then C; `core/f108_supervision.py`: X, then C;
 `security/exec_verify.py`: X only (code); its protection-list entries are added by C in `scope_guard.py`/registry;
 `tests/test_bootstrap.py`: P1 only (C adds new test files only); `tests/test_route_entrypoint.py`: P1 only;
 `tests/test_reconciliation_scheduler.py`: P1 only; `tests/test_cp13_proposal.py`: X only; `tests/_cp0708_service_worker.py`:
-A only (B, C, D read it); `deploy/cp0708/README.md`: D only; `deploy/cp0708/jarvis-death-check`: nobody (unchanged);
+A only (B, C, D read it); `deploy/cp0708/README.md`: D (enrollment text), then (r3.0) WP-I (interlock text only); `deploy/cp0708/jarvis-death-check`,
+`jarvis-restart-block-check`, `10-cp0708-interlock.conf`, `jarvis-halt-alert@.service`: (r3.0) WP-I only;
 `security/scope_guard.py`, `security/protected_state_registry.py`: C only; `HARDWARE_RUNBOOK.md`,
 `tests/test_deploy_runbook_sync.py`, every env/unit file, `deploy/nightshift/*`, `deploy/wsl/*`, `deploy/sandbox/*`
-checks: E only. WP-B's unit files under `deploy/state/` are created by B and only mirrored (not edited) by E. No other
-file is in two WPs.
+checks: E only (r3.0: except the interlock runbook text of Stages 5b, 9, 9i, 12, 13 and 15, which WP-I owns). WP-B's
+unit files under `deploy/state/` are created by B and only mirrored (not edited) by E. No other file is in two WPs
+(r3.0: `deploy/cp0708/README.md`, `HARDWARE_RUNBOOK.md` and `tests/test_cp0708_enroll.py` are shared with WP-I, which
+changes only the interlock README and runbook text, D-T27 and the death-check LF hash pin).
 
 ### WP-A `b6r1/a-layout-v2` (size M) - versioned B6 layout (protocol 2, reader role)
 
@@ -1114,15 +1174,11 @@ Depends on: WP-A (branch from integration after A). Files: `deploy/cp0708/jarvis
 safety-critical, not ScopeGuard-listed per Council Q6); `deploy/cp0708/README.md` ("Ceremony gates": the enroll CLI
 implements P1 at protocol 2 with operator-attested INTENT, custody/quiescence attestation and fresh-host B0 inventory;
 M1, C1, release, backup/restore and the signed off-host adapter remain unimplemented; exact LF SHA-256 of the new file
-recorded after review; **and (r2, S-8/BF-e) a "Layout v2 incompatibility" paragraph: the interlock files
-(`jarvis-death-check`, `jarvis-restart-block-check`, `10-cp0708-interlock.conf`, `jarvis-halt-alert@.service`) are
-unchanged drafts that assume the protocol-1 layout; `jarvis-death-check` pins `/srv/jarvis/data` as a
-`root:store_gid 0o1770` marker store (`:16,:58-59,:77-78`), which layout v2 makes `jarvis:jarvis 0750`, so on a
-protocol-2 host it raises `BindingError` and refuses every start (fail closed); do not install the interlock on a
-layout-v2 host; `jarvis-safety-enroll` refuses while it is installed; redesign needs a separate authorization**);
+recorded after review; (r3.0, `COUNCIL-b6r1-interlock-v2-r1` Condition 7: the r2 "Layout v2 incompatibility" README requirement is
+retired; the README's interlock text belongs to WP-I and states "The cp0708 layout-v2 restart interlock guards `jarvis-platform.service` only.");
 `tests/test_cp0708_enroll.py` (new, hermetic); `tests/test_cp0708_enroll_linux.py` (new, LR).
-`deploy/cp0708/jarvis-safety-maintenance` and `deploy/cp0708/jarvis-death-check` unchanged (death-check behaviour on
-protocol-2 hosts is owned here: documented + D-T27, no code change). Seams (monkeypatched in tests, F10): `_require_root`, `_lock_anchor`,
+`deploy/cp0708/jarvis-safety-maintenance` unchanged. (r3.0) `deploy/cp0708/jarvis-death-check` and the other interlock
+files belong to WP-I; the r2 assignment "owned here: documented + D-T27, no code change" is withdrawn. Seams (monkeypatched in tests, F10): `_require_root`, `_lock_anchor`,
 `_list_store`, `_require_app_acl_free`, `_machine_id`, `_accounts`, `_writer_inventory(proc_root, systemctl, spool_root)`,
 `_as_daemon`, `_env_file`.
 
@@ -1154,10 +1210,10 @@ protocol-2 hosts is owned here: documented + D-T27, no code change). Seams (monk
 | D-T24 | `suid_dumpable == 1` → exit 1; 0/2 → recorded in evidence; `ptrace_scope` 0 or missing → exit 1; 1/2/3 → recorded | W | pass |
 | D-T25 | env file `JARVIS_DATA`/`JARVIS_STATE` non-default → exit 1; absent → ok | W | pass |
 | D-T26 | evidence record contains `"acknowledgement":"operator-attested"`, `"custody":"attested-not-verified"` and the custodian-confirmation hash; no on-host file created | W | pass |
-| D-T27 | death-check on layout v2 (r2, BF-e): load `jarvis-death-check` with a protocol-2 emulated binding whose `/srv/jarvis/data` stand-in is `jarvis:jarvis 0750`; the marker pin raises `BindingError` and the check takes its refusal path (`block_and_alert`/non-zero), never a pass; the file is byte-identical to the base | W (emulated) | pass |
+| D-T27 | (r3.0, `COUNCIL-b6r1-interlock-v2-r1` Condition 7; replaces the r2 layout-v2 incompatibility test) redesigned death-check: protocol-2 acceptance control (a protocol-2 emulated binding is accepted and the protocol-2 paths run) and protocol-1 refusal control (a protocol-1 binding is refused, fail closed, exit 1); the C8 installed-artifact refusal controls stay in D-T9 unchanged; the reviewed death-check LF hash pin is updated to the reviewed bytes; built by WP-I | W (emulated) | pass |
 | D-T28 | verify child #1 asserts `jarvis-state` store writes stay possible (store, db, witness, live sidecars writable); child #2 asserts reader `stat` of live sidecars succeeds and reads fail | W (emulated) + LR | pass |
 
-PASS: only the four listed files plus no change to the helper or death-check (`git diff` empty); D-T1..T28 pass (T16/T17/T22/T23 may skip on
+PASS: only the four listed files plus no change to the helper (`git diff` empty; r3.0: the death-check is WP-I's); D-T1..T28 pass (T16/T17/T22/T23 may skip on
 Windows only); the enroll file contains no `CREATE TABLE`, `INSERT`, `UPDATE`, no manifest construction of its own
 (manifest bytes only from `binding.manifest_bytes`), `canonical(` only for the deterministic RESTART_BLOCK fields and the
 INTENT rebuild; every write path is a helper/kernel primitive (reviewer maps each write to R1-R17); suite green.
@@ -1400,6 +1456,141 @@ parameters with production defaults (N-3), so tests (including Linux-root CI) ne
 
 PASS: listed files only; E-T1..T11 pass; suite green; no unit is enabled or started by any script.
 
+### WP-I (r3.0) cp0708 restart interlock v2 (layout v2, manifest protocol 2)
+
+Authority: Owner Decisions 58 and 59; Council `COUNCIL-b6r1-interlock-v2-r1-RULING.md` (AMEND). Built on the integration branch
+`b6r1/integration-final` after WP-E; independently reviewed before any A27i or V9 proof. G5: the interlock guards
+`jarvis-platform.service` only; `jarvis-daemon.service` is retired as an interlock target in the cp0708 README; the legacy
+`jarvis.service` stays absent; the state writer, sweep, Night Shift and Docker units are outside this interlock.
+
+**Ownership (§0 S-8/BF-e (r3.0); `COUNCIL-b6r1-interlock-v2-r1` Condition 7, exact text):**
+> C8 continues to require interlock absence during enrollment. WP‑D retains enrollment and its C8 tests. WP‑I owns the reviewed protocol‑2 helpers, drop-in, alert unit, marker integration, runbook, and VM kit. Replace the historical D‑T27 incompatibility test for the redesigned helper with protocol‑2 acceptance and protocol‑1 refusal controls. Retain the C8 installed-artifact refusal controls and update the reviewed death-check LF hash. The enrollment, maintenance and kernel hash pins are unchanged.
+
+Files: `deploy/cp0708/jarvis-restart-block-check`, `deploy/cp0708/jarvis-death-check`,
+`deploy/cp0708/10-cp0708-interlock.conf`, `deploy/cp0708/jarvis-halt-alert@.service`, the daemon clean-exit marker
+integration, the interlock text of `deploy/cp0708/README.md`, the interlock hermetic tests, D-T27 and the death-check LF
+hash pin in `tests/test_cp0708_enroll.py`, the interlock runbook text (§8.3, §8.6, §8.6a, §8.8, §8.10) and the VM kit
+steps A27i and V9-3-interlock. Unchanged: `jarvis-safety-enroll`, `jarvis-safety-maintenance`, `core/safety.py`,
+`core/safety_binding.py` (enrollment, maintenance and kernel hash pins), the writer profile, protocol and admission rules,
+and the platform unit of record (`Restart=no` lives in the reviewed drop-in, not in the unit).
+
+(r3.1, `COUNCIL-b6r1-interlock-v2-r2`) Two passages of the r1 block below are superseded and are kept only as the r3.0 record: the alert
+unit sandbox paragraph of Condition 4 ("The safety alert unit uses ...") by r2 Condition 1, except its TRIP-child,
+writer, incident-recovery and transport requirements, which stay in force; and the action-order sentences of
+Condition 3 ("Attempt durable HALT first ... as it completes.") by r2 Condition 5. The replacements follow the block.
+
+**Normative requirements (`COUNCIL-b6r1-interlock-v2-r1` CONDITIONS 1-4, exact text; each line below is the ruling line with one "> " added):**
+
+> **1. Q‑1, Q‑9 and Q‑13 — unit, record and refusal.** Use one root-owned record for `jarvis-platform.service`. Bind the production helper and alert instance to that literal unit. The README shall say “The cp0708 layout-v2 restart interlock guards `jarvis-platform.service` only.” Accept exit 4 for verified `RESTART_BLOCK`, 0 for verified absence, and 1 for any check error. Log every return 1, including bad execution identity or helper custody. For exit 4 emit exactly `JARVIS-RESTART-BLOCK-REFUSAL: /etc/jarvis/RESTART_BLOCK present`. Keep the unit-of-record HALT command first. The appended precommands, in order, are:
+>
+> ```ini
+> ExecStartPre=+/usr/local/libexec/jarvis-restart-block-check
+> ExecStartPre=+/usr/local/libexec/jarvis-death-check
+> ExecStopPost=+/usr/local/libexec/jarvis-death-check --post-stop
+> ```
+>
+> Keep `OnFailure=jarvis-halt-alert@%n.service` and the marker write path in the reviewed drop-in. Add `Restart=no` only on recorded Q‑12 approval. Verify the effective unit, all drop-ins, and both environment files. Reserve the marker setting and manager identity/result variables. Refuse competing assignments and loader or interpreter injection variables before installing the drop-in. `EnvironmentFile=` can override `Environment=`. The `+` commands are privileged and require separately reviewed executable, import, and environment custody. [Base unit](/D:/jarvis-work/b6r1/final/deploy/systemd/jarvis-platform.service) · [systemd 255 execution environment](https://www.freedesktop.org/software/systemd/man/255/systemd.exec.html)
+>
+> **2. Q‑4 — marker and exit receipt.** Accept `/var/lib/jarvis-clean-exit` (`jarvis:jarvis 0700`) and a reader-owned `0600` marker as non-safety state. Add this code requirement:
+>
+> > Serialize root admission, post-stop, and incident record updates in a pinned root-private directory. Admission requires verified absence of both flags, a valid `RELEASED` or `CLEAN` record, and an empty marker directory. Immediately before allowing `ExecStart`, durably write `PENDING` with the literal unit, manager invocation ID, and boot ID. Only the same invocation’s root `--post-stop` may publish `CLEAN`. Require manager evidence `SERVICE_RESULT=success`, `EXIT_CODE=exited`, `EXIT_STATUS=0`, and the canonical matching marker. A missing, invalid, or unresolved record refuses admission. A verified clean receipt from a previous boot is admissible. A previous-boot `PENDING` requires incident handling and HP recovery.
+> >
+> > Pin the marker parent and record directory and enforce the mount and ACL policy on directories and files. Atomically claim the marker entry by moving it into a unique, root-private staging name on the same verified mount. Validate the claimed entry’s type, ownership, mode, link count, ACL, and size before reading it. Bound the read, verify metadata and canonical bytes, and publish only a root-owned receipt. The claimed inode remains untrusted, including through existing writer FDs. Reject detectable changes and preserve refused artifacts without interpreting them as paths or recursively traversing them. A crash before the receipt is durable leaves `PENDING`. Require a fresh empty marker directory before the next admission.
+> >
+> > The daemon emits its marker only after an orderly stop request, completed shutdown including API shutdown, and a final fail-closed safety check. Track whether the run ever observed a halt separately from `_latched`, which `resume()` can clear. Publish the marker atomically without replacing an existing entry. A write or verification error leaves the invocation unresolved and returns failure.
+>
+> A forged marker cannot convert an observed nonzero exit, signal, or incomplete invocation into `CLEAN`. A compromised `jarvis` process can still arrange a matching marker and deliberately exit 0. The receipt establishes the observed exit and a daemon assertion.
+>
+> **3. Q‑2 and Q‑3 — response ordering and fallback removal.** Accept root-direct HALT and remove F2/F3/F4. Use the following replacement for design §§3.5–3.7:
+>
+> > The synchronous post-stop path handles admitted abnormal, unknown, and markerless outcomes, including explicit stop and shutdown. An unresolved prior invocation discovered by the start gate also enters the incident path. Attempt durable HALT first and `RESTART_BLOCK` second, record each outcome, and preserve a root-owned incident before dispatching optional work. Continue after each failed step. Then attempt authenticated writer TRIP as the manifest reader and attempt alert delivery. Persist each leg’s outcome as it completes. Keep admission blocked while the incident is unresolved, including if an assertion, event write, helper, or alert job fails. No interlock path removes or replaces either flag or writes the protected DB or witness directly.
+> >
+> > Classify positively evidenced pre-main HALT and `RESTART_BLOCK` refusals as `REFUSED_START`, with a journal record only. Give launch/setup failures and check errors distinct outcomes. Absence or mismatch of a record, malformed manager metadata, and an uncorrelated callback are insufficient evidence for benign classification. Correlate by unit, invocation and boot, retain the original event, and ensure duplicate or delayed callbacks cannot clear, misattribute, or repeat a completed incident. Treat missing or inconsistent evidence as unresolved and fail closed. `OnFailure` is a reporting and recovery trigger. Durable admission state and the synchronous flag path supply the restart barrier independently.
+>
+> Recheck both protected flags at the final privileged admission boundary, after record preparation. A flag appearing after that boundary can race process creation. Retain the daemon’s fail-closed preflight and live halt enforcement, and state the limit explicitly.
+>
+> **4. Q‑7, Q‑8 and Q‑10 — writer and alert.** Adopt this unit and runbook text:
+>
+> > The alert unit has no `Wants=` or `Requires=` on the writer socket or service. Its TRIP attempt may use a listening socket and ordinary socket activation. A deliberately stopped, masked, inhibited, or unavailable socket yields `TRIP UNCONFIRMED`. The incident stays blocked for authorized recovery. Stopping the writer therefore remains effective during maintenance. The writer keeps its existing restart policy and gets no platform interlock. Independent HALT-on-writer-death is a separate design question.
+> >
+> > The safety alert unit uses `NoNewPrivileges=yes`, `RestrictAddressFamilies=AF_UNIX`, `ProtectSystem=strict`, `ProtectHome=yes`, `PrivateTmp=yes`, `PrivateDevices=yes`, and explicit write paths limited to `/etc/jarvis` and `/var/lib/jarvis-interlock`. The TRIP child uses an absolute `/usr/bin/python3 -I -B -S`, a fixed working directory, closed inherited descriptors, the manifest reader’s real/effective/saved UID and GID, no supplementary groups, and zero effective, permitted and ambient capabilities. Verify these credentials in the actual unit. Use a fixed minimal environment and trusted import paths, including the transitive imports and any usable bytecode. Use `StateClient.from_environment()` and `SafetyReader` directly. This client constructor obtains its identity from the manifest, so it needs no `JARVIS_STATE` or daemon environment file. Confirm TRIP only from a valid bounded child result following the reader’s authenticated fresh status check. Keep the writer profile, protocol and admission rules unchanged.
+> >
+> > Keep a durable incident and per-leg results independent of transport. A missing executable, refused service start, timeout, killed handler, rate limit, invalid output or journal failure must leave a visible failure or unresolved incident. Give operations a bounded means to detect an incident without a handler terminal record and replay only unfinished legs by incident ID. Record local `NO_TRANSPORT` as a failed delivery leg. That is acceptable in disposable proof and pre-arming; Stage 15 requires a reviewed, separately confined transport and verified end-to-end receipt. Bound retries and descendant lifetime. Delivery never gates flag assertion.
+
+**r3.1 amendments (`COUNCIL-b6r1-interlock-v2-r2`, exact texts):**
+
+Alert sandbox (Condition 1, replaces the r1 Condition 4 sandbox paragraph):
+> The root alert service uses the service settings below. Its effective `ProtectSystem` is `no` and its effective `ReadWritePaths` is empty. Reject any additional namespace setting that introduces a mount boundary rejected by the protected binding or record pin. Preserve the existing writer dependency, TRIP child, incident recovery and transport requirements of Condition 4. Stage 15 requires a separately confined and reviewed transport.
+
+Alert unit `[Service]` section (Condition 1, exact):
+
+```ini
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/jarvis-death-check --alert
+TimeoutStartSec=240s
+WorkingDirectory=/
+UMask=0077
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+RestrictSUIDSGID=yes
+```
+
+Linux-root integration test before formal proof (Condition 1):
+> Before formal proof, run a Linux-root integration test on an enrolled disposable clone. Use `systemd-run` with the exact alert execution properties to exercise the installed helper’s `--status`, both flag pins and the real TRIP child. Judge `--status` against the fixture’s known census and expected exit. Record mount-ID checks, the child’s real, effective and saved IDs, empty supplementary groups, capability masks, inherited descriptor census, `NoNewPrivs`, and the authenticated writer’s peer and read-back evidence. Also trigger the installed, literal `OnFailure` instance through systemd. Require a correlated journal-only refusal and a correlated incident whose TRIP reaches the real writer. A transient unit under another name supplies sandbox evidence only. Verify the effective alert properties and absence of writer activation dependencies in Stage 9i and the kit. Re-pin `SHA_ALERT` from independent review.
+
+Keep the protected pin policy. A path-scoped AppArmor profile or a split privileged flag service is a separate design option with its own review and live proof.
+
+Inventory (Condition 2; applies to Stage 9i, Stage 13 test 1, the A27i refusal rows, V9-3-interlock and V9-8):
+> Stage 9i requires both directories empty before fresh installation or reinstall. On first use, the helpers may create `.lock` and `.handler.lock` in `/var/lib/jarvis-interlock`. For an unchanged-inventory proof, record both lock names separately. An absent lock may become a root:root `0600`, single-link regular file on the verified record mount with no extended ACL. A pre-existing lock must retain its identity and verified custody. Any other lock change fails. Compare every other record entry and every marker entry by no-follow inventory, including identity, custody and regular-file content. Verify both parent directories’ identity and custody. Exclude parent size and timestamps from the comparison because lock creation can change them. A failed scan, stat, mount check, ACL check or hash invalidates the observation. Preserve both captures and the lock census.
+
+Production drop-in `[Unit]` section (Condition 3, retained exactly; the drop-in's ordering comment is replaced to match):
+
+```ini
+[Unit]
+OnFailure=jarvis-halt-alert@%n.service
+After=jarvis-state-writer.service
+```
+
+Stop ordering (Condition 3, runbook and contract text):
+> The platform orders after the writer service and, through the base unit, after the writer socket. When their stop jobs are queued together, systemd completes the platform stop, including `ExecStopPost`, before stopping the writer service or socket. For an operator stop, issue a blocking stop of `jarvis-platform.service` alone. Check the manager result and the correlated receipt or incident, and drain any alert or transport work while the writer remains available. Then follow the applicable runbook sequence, stopping the writer socket before the writer service. A multi-unit `systemctl stop` call supplies no transaction guarantee. An orderly admitted run with a verified final safety check, exit 0 and a matching marker must produce `CLEAN` with no incident. If the run observed HALT, lost the writer before completing its final check, or lacks a valid receipt, preserve the incident under Condition 3 and Decision 59.
+
+Action order (Condition 5, replaces the r1 Condition 3 action-order sentences):
+> The incident header may be journaled before either flag attempt. HALT is the first safety action and `RESTART_BLOCK` is the second. Persist each outcome as it becomes available and preserve the root-owned incident before dispatching optional work. A failed assertion or persistence step does not skip either flag attempt. Then attempt authenticated writer TRIP and alert delivery, persisting each leg’s outcome. Verify durable state independently of journal order. The journal header alone is insufficient evidence of a persisted incident.
+
+Restart-block check (Condition 7): Require real and effective UID 0 before flag inspection. Log a UID mismatch and exit 1. Keep the exit-4 refusal line exclusive to that helper and retain the base HALT precommand’s exact line.
+
+Admission wording and classification (Condition 7): Use `JARVIS-INTERLOCK-ADMISSION-FLAG phase=<initial|final> unit=<unit> invocation=<id> flag=<HALT|RESTART_BLOCK>` for death-check flag refusals. Require the judge to attribute the exit and wording to the expected precommand. Production `REFUSED_START` also requires positive evidence of the refusing precommand and its matching flag. A correlated helper check error must have a distinct outcome. A present flag plus missing main-exit metadata is insufficient on its own. Exercise the check-error control while a flag is present.
+
+Shared alert instance (Condition 7): Keep the existing instance name. Add to the runbook: “After any interlock incident, run `jarvis-death-check --status` within the bounded handler window and after the handler becomes quiescent. Account for every incident ID, including one with no terminal handler record. Under authorized recovery, replay only unfinished legs by incident ID. Reconcile an indeterminate TRIP against authenticated writer evidence before retrying. A durably confirmed TRIP must never be replayed.” Add an A27i-8 overlap case in which the first callback remains active when the second failure arrives. Prove distinct durable incidents, bounded discovery of the unhandled incident, and replay without repeating a confirmed TRIP. An ambiguous commit remains unresolved for authorized recovery.
+
+**Decision 59 outcome (2026-12-12; owner: follow the Council).** Q-12: `Restart=no` is in the reviewed drop-in while the
+interlock is installed; the Council's record text, exact:
+> For `jarvis-platform.service` with the reviewed cp0708 layout-v2 interlock installed, an abnormal exit requires HP recovery and the manager shall not automatically restart the service.
+
+It supersedes Decision 44's exit-1 automatic restart for the guarded unit while the drop-in is installed, and for that
+case only. Q-6: a run that observed a halt ends with exit 1 and one correlated writer TRIP attempt; the clean receipt is
+withheld, both flags are asserted or verified, a fresh HP release is required, and the repeated attempt is recorded
+against the same incident; an API-held daemon stays visibly halted until stopped.
+Decided by: Aditya (owner) 2026-12-12 via Decision 59 (follow the Council). Second-person check: pending (Javed).
+
+Hermetic tests: the code builder records the test list and counts in its RESULT file; at minimum they cover exit 4 / 0 /
+1 of the restart-block check and the exact refusal line, the admission record states (`RELEASED`, `CLEAN`, `PENDING`,
+missing, invalid, previous boot), `CLEAN` only on the full manager evidence and the canonical claimed marker, the ordered
+incident path (HALT, `RESTART_BLOCK`, writer TRIP as the manifest reader, alert) continuing after each failed leg,
+replay of unfinished legs by incident ID, `REFUSED_START` journal-only classification, the protocol-1 refusal (D-T27),
+the absence of any direct DB/witness write, and the marker writer (orderly stop only, no replacement of an existing
+entry). PASS: independent review PASS on the exact candidate; Windows and Linux suites green; enrollment, maintenance and
+kernel pins unchanged; acceptance additionally requires A27i and V9-3-interlock PASS and separate target and arming
+authorization (R-17 (r3.0)).
+
 ---
 ## 7. VM proof plan (disposable linked clones of `jarvis-cleanbase`; never `jarvis-gateb2`, never cleanbase itself)
 
@@ -1456,6 +1647,9 @@ H1 `VBoxManage showvminfo jarvis-cleanbase --machinereadable > pre-cleanbase.txt
 **Proof prerequisites (r2.9; Council `COUNCIL-b6r1-a14-apparmor-r2` condition 6, exact text):**
 > Before formal Clone A, run A14–A27 under enforce on a fresh, authorized disposable diagnostic clone using the exact integrated candidate and reviewed proof kit. Record candidate, installed profile, units, and kit hashes, the boot ID, audit-window bounds, and the raw records. Exercise two cold writer starts with PING on both sockets, SAFETY_STATUS, A15, and A16 on both sockets. Run A20b/A20c before A18 and A27 last. Require every applicable outcome, H0 throughout, and zero `jarvis-state` `DENIED` records across the captured windows except the single intentional A23 exec denial. Audit loss, suppression, or an invalid capture within those windows invalidates the pass. Record any separately bounded early-boot notices and preserve tripwire behavior. Keep the rehearsal labelled `DIAGNOSTIC - not proof evidence`. After independent review and the Windows and Linux full suites pass on the final tip, start formal Clone A at A0 with its own authorization, fresh enrollment, and the human owner-custodian’s dated off-host confirmation of that run’s `prepare.out` before commit. Keep HALT asserted through teardown.
 
+**Linux gates (r3.1, `COUNCIL-b6r1-interlock-v2-r2` Condition 8, exact text):**
+> Before formal Clone A starts, pass the Windows and non-root Linux full suites on the final independently reviewed tip. Run Linux on a disposable clone with unified cgroup v2 and the target systemd 255 environment. Require all 12 named Linux interlock cases and their collected parameter variants to pass. Run all three `test_lr_` interlock tests as root on an authorized diagnostic VM with `JARVIS_INTERLOCK_LR=1`. Complete the live alert and stop-order proofs in Conditions 1 and 3 there before formal proof. Repeat the three LR cases in formal Clone A A7, before A8, using `python -B -m pytest -s -p no:cacheprovider -q -rA tests/test_cp0708_interlock_v2_linux.py -k test_lr_` from the engine tree. Retain the existing command-scoped test environment, app-tree scans and off-host evidence. Each required node must show PASS. A skip, missing result, failed capture or failure stops the gate.
+
 | Step | Action (guest unless noted) | Expected / recorded |
 |---|---|---|
 | A0 | platform record: `uname -r`, `/proc/version_signature`, `systemctl --version`, `python3 -VV`, `python3 -c 'import sqlite3;print(sqlite3.sqlite_version)'`, `cat /sys/module/apparmor/parameters/enabled`, `aa-status --enabled; echo $?`, `/proc/sys/fs/suid_dumpable`, `/proc/sys/kernel/yama/ptrace_scope`, `/etc/machine-id` (inherited from cleanbase, disclosed), `SO_PEERPIDFD` probe (Python socketpair `getsockopt(SOL_SOCKET, 77)`), `python3 -m venv --help` | recorded; `suid_dumpable` ≠ 1; **`ptrace_scope` ≥ 1 or STOP** (S-7; the proof never changes the sysctl); `SO_PEERPIDFD` supported or STOP for B-T12b/V9 |
@@ -1465,7 +1659,7 @@ H1 `VBoxManage showvminfo jarvis-cleanbase --machinereadable > pre-cleanbase.txt
 | A4 | pre-enrollment preflight as `jarvis` (Stage 6 command with `/usr/bin/python3 -B`) | exit 1; `safety binding verified: False`; a `safety binding unavailable` blocker |
 | A5 | negative: `sudo -u jarvis /usr/bin/python3 -I .../jarvis-safety-enroll prepare ...`; same for `commit` and `verify` | exit 1 `REFUSED: must run as root` each; `ls -la /etc/jarvis /srv/jarvis/safety /srv/jarvis/state` unchanged |
 | A6 | negative B0: `sudo -u jarvis-state sleep 300 &` then `prepare`; kill it; `sudo -u jarvis sleep 300 &` then `prepare`; kill it | exit 1 listing the pid each time; nothing written |
-| A7 | **Council D-1 exact Clone A proof conditions (r2.2):** "Independently re-review the revised contract and WP-D delta before stacking. Review and record the exact integrated commit before Clone A proof. Run A7 under the existing HP authorization and CQ-11 rules with HALT asserted throughout. Add `-s` to the existing A7 pytest command and retain the output off-host, including the commit, Python and SQLite versions, sidecar observations from `test_sidecar_facts_after_wal_switch`, and the real enrollment and verification result. The scratch sidecar probe supplies file facts. The real enrollment test must exercise the production live checks in both children. Extend D-T23 on the root-owned scratch fixture with a real SIGKILL immediately after the successful step 10 WAL pragma and before the schema read. Require exit 3 at S2 there and at the existing post-read kill point, exit 3 at S3 after P1 COMMIT, and exit 3 at S5 after ACTIVE COMMIT. For each case, record the interruption state and inventory, then require the same commit invocation to return exit 0 at the D-T11 end state and `verify` to return `VERIFIED`, with HALT present and RESTART_BLOCK verified. Require the rollback-journal fixture to return exit 4 with inventory unchanged. If proof tooling cannot be verified, record A7 as NOT RUN and the sidecar and interruption checks as UNVERIFIED." Command — LR suites as root (CQ-11 approved; NOT RUN if any wheel fails verification): `PYTHONPATH=/srv/jarvis/prooftools/site /srv/jarvis/venv/bin/python -B -m pytest -s -p no:cacheprovider -q tests/test_cp0708_enroll_linux.py tests/test_safety_layout_v2.py tests/test_state_writer_linux.py tests/test_r1_linux.py` (D-T17, D-T22, D-T23, D-T28, A-T5, B-T5, B-T11, B-T12, B-T24, B-T26, C-T9 run on root-owned tmp trees, never `/etc/jarvis`) | no failures; the named LR tests PASSED; root-expected skips listed (r2.5, F-ALIGN-6); D-T23 kill matrix recorded; sidecar presence after the WAL switch and sidecar mode/owner recorded; any live check that cannot pass as specified → STOP and revise the contract (4.7 resolution rule; no weaker fallback); **Council COUNCIL-b6r1-a7-pycache-r1 exact text (r2.8):** "Keep `-B` and `-p no:cacheprovider` on the A7 pytest command. Pass `-B` explicitly to every Python test subprocess that imports from `/srv/jarvis/app`, retaining `-I` where already required and preserving CQ-11’s command-scoped `PYTHONPATH` for test workers that need it. Inventory `/srv/jarvis/app` recursively immediately before and after A7. Record both scans off-host. `A7-no-cache` passes only when both scans complete successfully and neither finds an entry named `.pytest_cache` or `__pycache__`. On a scan error or a finding, record FAIL, preserve the evidence, and STOP before A8." |
+| A7 | **Council D-1 exact Clone A proof conditions (r2.2):** "Independently re-review the revised contract and WP-D delta before stacking. Review and record the exact integrated commit before Clone A proof. Run A7 under the existing HP authorization and CQ-11 rules with HALT asserted throughout. Add `-s` to the existing A7 pytest command and retain the output off-host, including the commit, Python and SQLite versions, sidecar observations from `test_sidecar_facts_after_wal_switch`, and the real enrollment and verification result. The scratch sidecar probe supplies file facts. The real enrollment test must exercise the production live checks in both children. Extend D-T23 on the root-owned scratch fixture with a real SIGKILL immediately after the successful step 10 WAL pragma and before the schema read. Require exit 3 at S2 there and at the existing post-read kill point, exit 3 at S3 after P1 COMMIT, and exit 3 at S5 after ACTIVE COMMIT. For each case, record the interruption state and inventory, then require the same commit invocation to return exit 0 at the D-T11 end state and `verify` to return `VERIFIED`, with HALT present and RESTART_BLOCK verified. Require the rollback-journal fixture to return exit 4 with inventory unchanged. If proof tooling cannot be verified, record A7 as NOT RUN and the sidecar and interruption checks as UNVERIFIED." Command — LR suites as root (CQ-11 approved; NOT RUN if any wheel fails verification): `PYTHONPATH=/srv/jarvis/prooftools/site /srv/jarvis/venv/bin/python -B -m pytest -s -p no:cacheprovider -q tests/test_cp0708_enroll_linux.py tests/test_safety_layout_v2.py tests/test_state_writer_linux.py tests/test_r1_linux.py` (D-T17, D-T22, D-T23, D-T28, A-T5, B-T5, B-T11, B-T12, B-T24, B-T26, C-T9 run on root-owned tmp trees, never `/etc/jarvis`) | no failures; the named LR tests PASSED; root-expected skips listed (r2.5, F-ALIGN-6); D-T23 kill matrix recorded; sidecar presence after the WAL switch and sidecar mode/owner recorded; any live check that cannot pass as specified → STOP and revise the contract (4.7 resolution rule; no weaker fallback); **Council COUNCIL-b6r1-a7-pycache-r1 exact text (r2.8):** "Keep `-B` and `-p no:cacheprovider` on the A7 pytest command. Pass `-B` explicitly to every Python test subprocess that imports from `/srv/jarvis/app`, retaining `-I` where already required and preserving CQ-11’s command-scoped `PYTHONPATH` for test workers that need it. Inventory `/srv/jarvis/app` recursively immediately before and after A7. Record both scans off-host. `A7-no-cache` passes only when both scans complete successfully and neither finds an entry named `.pytest_cache` or `__pycache__`. On a scan error or a finding, record FAIL, preserve the evidence, and STOP before A8."; (r3.1, `COUNCIL-b6r1-interlock-v2-r2` Condition 8) also run the three `test_lr_` interlock tests before A8 with `python -B -m pytest -s -p no:cacheprovider -q -rA tests/test_cp0708_interlock_v2_linux.py -k test_lr_` from the engine tree, each required node PASS (a skip, missing result, failed capture or failure stops the gate) |
 | A8 | from the host: `cmd /c "ssh -p <port> -i <key> jarvisadmin@127.0.0.1 sudo /usr/bin/python3 -I /srv/jarvis/app/deploy/cp0708/jarvis-safety-enroll prepare --daemon-user jarvis-state --reader-user jarvis > prepare.out 2> prepare.err"` (bytes captured on the host; `cmd /c` avoids PowerShell re-encoding); then the custodian (operator on the host) records a dated confirmation of `sha256(prepare.out)` and its SHA-256 becomes `--custodian-confirmation-sha256` (CQ-10: before commit) | exit 0 `PREPARED`; manifest has `protocol_version 2` and `reader_uid`; guest `sha256sum /etc/jarvis/safety-manifest.json` == printed |
 | A9 | negative: `commit` with a wrong `--intent-sha256` | exit 1; `test ! -e /etc/jarvis/INSTALLED` |
 | A10 | from the host, same streaming form: `... commit ... --custodian-confirmation-sha256 <hash> ... > commit.out 2> commit.err` | exit 0; last line `ENROLLED installation_id=... protocol=2 epoch=1 state=ACTIVE/ARMED witness=ARMED halted_by=HALT restart_block=PRESENT` |
@@ -1488,11 +1682,50 @@ H1 `VBoxManage showvminfo jarvis-cleanbase --machinereadable > pre-cleanbase.txt
 | A25 | HALT still asserted | `stat` = `root:root 644 1`, SHA-256 == H0 |
 | A26 | fresh status as `jarvis` (`SafetyReader().status()`) | `sources == [halt_file]` |
 | A27 | trip (last): as `jarvis` `SafetyReader().trip("vm proof", by="proof")` | `code TRIPPED`, confirmed by `SAFETY_STATUS`; sources then include `database`, `witness`, `halt_file`, `process_latch`; DB `updated_by = "jarvis-peer:proof"`; (r2.4, Council N-1, exact text:) `code TRIPPED`, confirmed by `SAFETY_STATUS`. Sources include `database`, `witness`, `halt_file`, and `process_latch`. DB `updated_by = "jarvis-peer:proof"`. The writer journal records `TRIP` from uid `jarvis`. `enroll verify` exits 4. With the writer socket still active, the identical `enroll commit` re-run exits 1 with the prefix `REFUSED: B0 writer/activation-route inventory:` and identifies the active `jarvis-state-writer.socket`. Record the writer PID finding when the writer process is present. Nothing is written by the re-run, per §4.3. |
+| A27i | (r3.1, `COUNCIL-b6r1-interlock-v2-r2` Condition 4) placement, scope and proof rows: the A27i block below this table (it replaces the r3.0 A27i-0..A27i-9 rows) | as stated there |
 | A28 | optional hermetic suite as an unprivileged user, same command-scoped `PYTHONPATH` and `-p no:cacheprovider` (CQ-11); the r2.1 conftest seam (F-5) keeps legacy tests independent of the clone's enrolled `/etc/jarvis` | counts recorded; NOT RUN if a wheel failed verification |
-| A29 | teardown: tar logs + outputs, SHA-256, copy off; poweroff; `VBoxManage unregistervm <clone> --delete`; `list vms` | only original VMs; gateb2 state records byte-identical; cleanbase `showvminfo` diff = linked-clone media churn only |
+| A29 | teardown: (r3.0) include the A27i archive (A27i-9: hashes, configuration, journals and teardown evidence, and the removal of every probe artifact); tar logs + outputs, SHA-256, copy off; poweroff; `VBoxManage unregistervm <clone> --delete`; `list vms` | only original VMs; gateb2 state records byte-identical; cleanbase `showvminfo` diff = linked-clone media churn only |
+
+**A27i placement, scope and rows (r3.1, `COUNCIL-b6r1-interlock-v2-r2` Condition 4, exact text; it replaces the r3.0 placement text
+and rows; all existing incident, writer and journal evidence requirements are kept except where the r2 ruling refines them):**
+> Run A27i after all of A27 and before A28/A29. Keep H0 and R0 verified, byte- and identity-unchanged, through the teardown of Clone A and every diagnostic fixture. The reviewed proof-only drop-in may use the literal guarded unit with an inert main on those named disposable clones. For admission-dependent rows only, it may use a separately named, root-owned, independently reviewed and hash-pinned admission executable derived from the candidate. Its only semantic fixture substitution is the source of the two admission flag observations. Use a fixed, root-private fixture anchor for those observations and verify both real flags at entry and at the final boundary. Fail closed on any custody, clone identity, effective-command or flag-verification error. Keep the candidate’s manager identity, record checks, locking and `PENDING` publication. Post-stop, alert, status, replay and writer use the reviewed production bytes. Install the variant outside the production install set. Revalidate the inert `ExecStart` before each use and after each boot. No environment switch or proof mode is allowed in the production helper.
+
+| Location | Required rows and evidence |
+|---|---|
+| **Formal Clone A** | Run **A27i-0, -1, -2 and -3h** with production helpers. Require reviewed installation and effective configuration, the production HALT exit 3, the inert probe’s restart-block exit 4, and the stock helper’s initial HALT exit 3 respectively. Require the applicable correlated refusal and negative execution, record and TRIP evidence. Then run **-3a/-3b and -4 through -8** with the admission fixture and inert main. Require missing and previous unresolved record refusal, two `PENDING` → `CLEAN` cycles, and the prescribed stop, marker, boot, writer and handler fault cases. Keep the original invocation/boot evidence, persisted state, cursor-bounded captures, writer peer PID/UID and correlation ID, and authenticated DB/witness read-back. This proves the components exercised and re-TRIP on the post-A27 clone. Retain a deterministic late-flag test that introduces a fixture flag after `PENDING` preparation and proves that main execution is refused. |
+| **Authorized HALT-held diagnostic clone** | Rehearse the amended kit before formal proof. On an enrolled, untripped fixture, run **D-IL-S12** with the maintenance inhibit, C8 quiescence, a residual-file negative control, and the uninstall → `VERIFIED` → reinstall sequence. Establish `ARMED/ARMED` and an authenticated writer reporting `writer_latched=false` immediately before **D-IL-ARMED**. Use the inert admission fixture to open one incident and prove its correlated first persisted transition to TRIPPED by the real writer. Use a fresh untripped fixture if that precondition is lost. Run the V9 capture positive control and failure paths in rehearsal. Label rehearsals diagnostic. |
+| **Clone B / authorized V9D** | Run the existing V9 sequence. At V9-3-interlock use the production unit and stock helpers, inside the existing authorized HALT trap, with R0 unchanged. At V9-8 require HALT precedence after reassertion. Keep the original V9 evidence and apply Condition 2’s inventory definition. No admission fixture, synthetic release record, or incident injection belongs in V9. |
+| **A27i-9 and A29** | On Clone A, drain jobs, remove every proof helper, anchor, drop-in, mode file and fault artifact, and confirm the base production command before uninstall. Prove C8 absence and H0/R0, retain post-A27 `verify` exit 4, and archive candidate and fixture hashes, configuration, journals, and teardown evidence at A29. |
+
+**A27i-6c (r3.1, Condition 6, exact text):**
+> A27i-6c runs two interruption cases. First, kill the identified post-stop control process while it waits for the record lock. Record the live control PID and manager state and require the matching `PENDING` record, no `CLEAN`, and refusal of the next admission. Second, use a separately reviewed Linux-root fault harness to stop the post-stop process after the real marker rename into the private claim and before durable CLEAN publication. Establish the claim and matching `PENDING` before killing the process. Require preserved evidence, no CLEAN receipt and refusal of the next admission. Keep I2-T22 as a regression for the publication-exception path. Report all three observations by the point of interruption they actually cover.
+
+**A27i-8 overlap case and incident status (r3.1, Condition 7, exact text):** Keep the existing instance name. Add to the runbook: “After any interlock incident, run `jarvis-death-check --status` within the bounded handler window and after the handler becomes quiescent. Account for every incident ID, including one with no terminal handler record. Under authorized recovery, replay only unfinished legs by incident ID. Reconcile an indeterminate TRIP against authenticated writer evidence before retrying. A durably confirmed TRIP must never be replayed.” Add an A27i-8 overlap case in which the first callback remains active when the second failure arrives. Prove distinct durable incidents, bounded discovery of the unhandled incident, and replay without repeating a confirmed TRIP. An ambiguous commit remains unresolved for authorized recovery.
+
+**Inventory in A27i refusal rows (r3.1):** "unchanged root record and marker inventory" is judged by the Condition 2
+definition quoted in §6 WP-I (lazy `.lock` / `.handler.lock` rules; every other entry by no-follow identity, custody and
+content; a failed scan, stat, mount check, ACL check or hash invalidates the observation).
+
+**Stop-order probe (r3.1, Condition 3, exact text):** Replace probe 5a/5b’s stop stimulus with starting this test-only target once per trial, from inactive, with both stand-ins confirmed live.
+
+```ini
+[Unit]
+Description=Stop both systemd ordering proof stand-ins
+Conflicts=sdprobe-pl.service sdprobe-wr.service
+After=sdprobe-pl.service sdprobe-wr.service
+```
+
+> Capture the single transaction’s jobs and monotonic events. With the ordering edge, require platform post-stop completion before writer TERM. For the negative control, remove only the writer ordering edge and retain the same delayed post-stop. Require the writer to stop while the platform stop is still outstanding. Keep the separate restart-policy controls. A27i-6d additionally requires a real orderly reboot and the previous-boot CLEAN receipt. Host shutdown ordering covers the platform stop. It does not guarantee time for an asynchronous failure handler during an abnormal shutdown.
+
+**Alert sandbox evidence (r3.1, Condition 1):** the Linux-root integration test quoted in §6 WP-I runs on an enrolled
+disposable clone before formal proof; `SHA_ALERT` is re-pinned from independent review.
+
+Clone A R0 (r3.0): `sha256sum /etc/jarvis/RESTART_BLOCK` recorded after A10, as V9-0 records it on Clone B.
 
 Recorded as **NOT RUN** on clone A: HALT-absent refusal (Council Q3; D-T4 only); R1 with a protocol-1 manifest (C-T7 only);
-`SWEEP_PASS` HALT-during-pass and publication races (B-T13, B-T27 only); A7/A28 if CQ-11 is not PASS.
+`SWEEP_PASS` HALT-during-pass and publication races (B-T13, B-T27 only); A7/A28 if CQ-11 is not PASS; (r3.0) the real
+platform's admitted lifecycle (HALT forbids it on Clone A; the inert main and admission fixture prove only the exercised
+components, Council DISSENT/RISKS of both interlock rulings).
 
 **Journal clauses (r2.7):** every "writer journal" expectation in 7.2/7.3 is checked against the §3.6 lines. A20b: one
 `STATE-WRITER-SWEEP ... swept=false refused=HALTED heartbeat_at=-` line for the accepted transient-unit peer, and only a
@@ -1505,15 +1738,19 @@ Recorded as **NOT RUN** on clone A: HALT-absent refusal (Council Q3; D-T4 only);
 |---|---|---|
 | V9-pre | the HP authorization record names the exact clone `jarvis-b6r1-v9-<date>` and Decision 50; the proof script carries that name and refuses to run on any other VM name (`VBoxManage showvminfo` name check on the host, `hostname`/machine marker file written at V9-0 on the guest) | record present |
 | V9-0 | H1-H3; A0-A3 (incl. venv provisioning), A8, A10 (host-streamed, custodian confirmation recorded), A11, A14, A15 scripted (same commands); record `sha256sum /etc/jarvis/RESTART_BLOCK` as **R0** | as clone A |
-| V9-1 | install the sweep service + timer (Stage 9b text; timer **not** enabled) | `systemd-analyze verify` clean |
+| V9-1 | install the sweep service + timer (Stage 9b text; timer **not** enabled); (r3.0, `COUNCIL-b6r1-interlock-v2-r1` Condition 6, exact text:) V9‑1 installs the reviewed Stage 9 platform unit and Stage 9i interlock under HALT, without enabling the platform. (Stage 9 text including the F-A18 provisioning; Stage 9i text, §8.6a) | `systemd-analyze verify` clean; (r3.0) every Stage 9i check passes (hashes equal the review record, merged configuration, command order, helper custody, mount policy, modes); platform not enabled; HALT and `RESTART_BLOCK` held |
 | V9-2 | A17 preflight | GO-READY shape |
-| V9-3 | release (proof script, logged, Decision 50). The script installs `trap` handlers so that on **any** failure or exit after this point it re-asserts HALT (`touch`, `chown root:root`, `chmod 0644`, `sync`) before exiting. Then: `sudo rm -- /etc/jarvis/HALT`; `sudo systemctl restart jarvis-state-writer.service`; from `jarvis`: `SAFETY_STATUS` with credential check (reply pid == the **new** `MainPID`, uid/gid jarvis-state) | HALT absent; `writer_latched false` from the authenticated fresh writer; `RESTART_BLOCK` present with SHA-256 == R0 (CQ-4); restart-interlock service enforcement recorded **UNVERIFIED** (interlock not installed) |
+| V9-3 | release (proof script, logged, Decision 50). The script installs `trap` handlers so that on **any** failure or exit after this point it re-asserts HALT (`touch`, `chown root:root`, `chmod 0644`, `sync`) before exiting. Then: `sudo rm -- /etc/jarvis/HALT`; `sudo systemctl restart jarvis-state-writer.service`; from `jarvis`: `SAFETY_STATUS` with credential check (reply pid == the **new** `MainPID`, uid/gid jarvis-state) | HALT absent; `writer_latched false` from the authenticated fresh writer; `RESTART_BLOCK` present with SHA-256 == R0 (CQ-4); (r3.0) production-unit restart-block enforcement is proven only by V9-3-interlock and stays **UNVERIFIED** until it passes (CQ-4 (r3.0)) |
+| V9-3-interlock | (r3.0, `COUNCIL-b6r1-interlock-v2-r1` Condition 6, exact text; inside the V9-3 trap window, before V9-4; HALT is not touched by this step:) V9‑1 installs the reviewed Stage 9 platform unit and Stage 9i interlock under HALT, without enabling the platform. In the existing Decision 50 trap window, after authenticating the fresh writer and verifying R0, record the boot ID and journal cursor. Start the production unit once. Wait within a bounded deadline for the corresponding manager result and a unique handler terminal record. Require a failed start, attributable restart-block precommand exit 4, and the exact refusal line. Correlate by trusted unit, boot and invocation evidence. Require a successful capture showing no death-check admission, no `ExecStart` execution, no HALT-refusal line and no writer TRIP. Prove the execution capture with a live positive control on an inert probe in rehearsal. Require unchanged root record and marker inventory, HALT absent, R0 unchanged, and an authenticated writer still reporting `writer_latched=false`. Fail inside the trap before V9‑4 on any missing, ambiguous or invalid observation. At V9‑8, repeat the correlated production refusal with HALT restored and require status 3 to win. | `V9-3-interlock PASS` only when every required observation holds; on any missing, ambiguous or invalid observation: FAIL inside the trap before V9-4 (the trap reasserts HALT); (r3.1, `COUNCIL-b6r1-interlock-v2-r2` Conditions 2 and 4) production unit and stock helpers only, no admission fixture, synthetic release record or incident injection; "unchanged root record and marker inventory" judged by the Condition 2 definition (§6 WP-I) |
 | V9-4 | A17 preflight again (only after V9-3's authenticated `writer_latched false`) | exit 0, `Preflight passed. All known protected paths passed writability checks.`, every check `[ok  ]`, no blockers |
 | V9-5 | `sudo systemctl start jarvis-reconciliation-sweep.service` (once) | exit 0; JSON `swept: true`; writer journal line `STATE-WRITER-SWEEP peer_uid=<jarvis> ... swept=true refused=- heartbeat_at=<t>` (§3.6 format; checkable) for the `SWEEP_PASS` accepted from uid jarvis, cgroup `/system.slice/jarvis-reconciliation-sweep.service`; heartbeat generation 0 on a fresh row, +1 on an existing row (r2.5, F-ALIGN-5); `last_swept_at` within 5 s of the journal timestamp; `_heartbeat_admissible` true (read via `runuser -u jarvis-state`) |
 | V9-6 | start the sweep unit again at once; `SWEEP_PASS` from a `jarvis` shell | `ERR_SWEEP_RATE` (generation unchanged); `ERR_SWEEP_PEER` |
 | V9-7 | `/route` refusal at real GO: as `jarvis`, `/srv/jarvis/venv/bin/python -B -m core.route_entrypoint` with a non-service step payload (valid STRICT mission id) | (r2.7, integrated review K-3) in R1, `main()` calls F-108 `supervise()` first, which refuses with `F108_NOT_AVAILABLE_IN_R1` before any Codex-disabled check (§5.2 refusal order; W17): expect that refusal (non-zero exit, nothing dispatched); `LEDGER_LOOKUP` null; no INTENT row for that correlation. `/route` refuses every step in R1 mode (W17). The `CODEX_DISABLED` path itself is proven hermetically (X-T8, X-T17) |
-| V9-8 | re-assert HALT (also the `trap` path): `sudo touch /etc/jarvis/HALT; sudo chown root:root /etc/jarvis/HALT; sudo chmod 0644 /etc/jarvis/HALT`; A17; start the sweep unit; `sha256sum /etc/jarvis/RESTART_BLOCK` | GO-READY shape; sweep exit 3; RESTART_BLOCK == R0 |
+| V9-8 | re-assert HALT (also the `trap` path): `sudo touch /etc/jarvis/HALT; sudo chown root:root /etc/jarvis/HALT; sudo chmod 0644 /etc/jarvis/HALT`; A17; start the sweep unit; (r3.0, exact text:) At V9‑8, repeat the correlated production refusal with HALT restored and require status 3 to win.; `sha256sum /etc/jarvis/RESTART_BLOCK` | GO-READY shape; sweep exit 3; (r3.0) production unit refused with HALT status 3 winning, correlated by unit, boot and invocation; RESTART_BLOCK == R0; (r3.1) record and marker inventory judged by the Condition 2 definition |
 | V9-9 | teardown as A29; clone deleted (on completion **or** failure) | as A29 |
+
+**V9 proof rules (r3.0, `COUNCIL-b6r1-interlock-v2-r1` Condition 6, exact text):**
+> Use trusted journal fields, live manager/job evidence and positive-control execution observation. Post-exit `ExecMainPID`, `InvocationID`, timestamp-only windows, and a failed journal query cannot satisfy a proof gate. Live-test the exact packaged shell and its failure paths on a separately authorized throwaway clone before the HALT-removal run. Preserve the AppArmor ruling’s diagnostic, review, suites and formal-proof gates. V9 removes only HALT, only on the named clone, and the existing trap, controller reassertion, and teardown remain mandatory.
 
 ### 7.4 After the clones: WSL2 `jarvis-kernel`
 
@@ -1534,7 +1771,7 @@ access bypass DAC; Decision 34 W4).
 
 ---
 
-## 8. Runbook changes (`02-DOCUMENTATION/03-governance/HARDWARE_RUNBOOK.md`, applied only by WP-E)
+## 8. Runbook changes (`02-DOCUMENTATION/03-governance/HARDWARE_RUNBOOK.md`, applied only by WP-E; r3.0: the interlock text by WP-I)
 
 Line numbers are at `2be407b`. "Replace" = exact replacement text; keep every other line.
 
@@ -1760,6 +1997,12 @@ both service accounts are denied writes to the protected anchor and flags; jarvi
 Keep `RESTART_BLOCK`. Its removal belongs to the HP-only release (Stage 15). Preflight reports it but does not fail on it.
 ```
 
+(r3.0, WP-I) In the runbook's Stage 5b introduction, the interlock sentence ("It also refuses while any cp0708
+interlock file or `10-cp0708-interlock.conf` drop-in is installed (... "Layout v2 incompatibility"): install no
+interlock before enrollment.") is replaced by a sentence that keeps the C8(d) refusal and points to Stage 9i, followed
+by the Stage 5b / 9i text of `COUNCIL-b6r1-interlock-v2-r1` Condition 5, exact:
+> Complete enrollment before installing the interlock. Under verified HALT and verified `RESTART_BLOCK`, and with the platform quiescent and no pending jobs, install only the exact reviewed bytes. Compare source and installed hashes to the review record and verify effective units, helper custody, mount policy, modes, and command order. Refuse symlinks, unexpected residue and partial installation. Reload and verify. Leave activation settings and both flags in force.
+
 ### 8.4 New Stage 5c (insert after Stage 5b)
 
 ```
@@ -1958,6 +2201,45 @@ socket." Same `ReadWritePaths` narrowing in root `deploy/nightshift/jarvis-night
 **(r2.9, Council `COUNCIL-b6r1-a14-apparmor-r2` F-A18, exact text; add to Stage 9 before starting any unit that
 requires the directory; mirrored in §7.2 A18 and the kit's `g18`):** "With HALT asserted, provision `/srv/jarvis-repos` as `jarvis:jarvis 0750` per Stage 9. If `/var/lib/jarvis-interlock` is absent, create it with `sudo install -d -o root -g root -m 0700 /var/lib/jarvis-interlock`. Require a real, non-symlink directory with `root:root 0700`. Stop setup on a mismatch and preserve any existing invocation record. Require each real unit to emit `JARVIS-HALT-REFUSAL` from `ExecStartPre` and return status 3. Capture that status before cleanup, then stop and reset any failed state. Require `ActiveState=inactive` and unit-file state `disabled` or `static` as applicable." Retain the required `ReadWritePaths` entries.
 
+(r3.0, WP-I; Decision 59 outcome, Q-12) Add a Stage 9 note outside the unit-of-record block (the unit stays
+byte-identical): while the reviewed Stage 9i interlock is installed, its drop-in sets `Restart=no` for
+`jarvis-platform.service`, superseding Decision 44's exit-1 restart for that case only; the Council record text, exact:
+> For `jarvis-platform.service` with the reviewed cp0708 layout-v2 interlock installed, an abnormal exit requires HP recovery and the manager shall not automatically restart the service.
+
+(r3.1, `COUNCIL-b6r1-interlock-v2-r2` Condition 3, exact text; Stage 9 note and Stage 12 stop instructions):
+> The platform orders after the writer service and, through the base unit, after the writer socket. When their stop jobs are queued together, systemd completes the platform stop, including `ExecStopPost`, before stopping the writer service or socket. For an operator stop, issue a blocking stop of `jarvis-platform.service` alone. Check the manager result and the correlated receipt or incident, and drain any alert or transport work while the writer remains available. Then follow the applicable runbook sequence, stopping the writer socket before the writer service. A multi-unit `systemctl stop` call supplies no transaction guarantee. An orderly admitted run with a verified final safety check, exit 0 and a matching marker must produce `CLEAN` with no incident. If the run observed HALT, lost the writer before completing its final check, or lacks a valid receipt, preserve the incident under Condition 3 and Decision 59.
+
+### 8.6a New Stage 9i - restart interlock v2 (r3.0, WP-I; insert after Stage 9)
+
+After Stage 5b enrollment, Stage 5c and Stage 9 (unit installed, not enabled), with HALT and `RESTART_BLOCK` asserted.
+`COUNCIL-b6r1-interlock-v2-r1` Condition 5, Stage 5b / 9i text, exact:
+> Complete enrollment before installing the interlock. Under verified HALT and verified `RESTART_BLOCK`, and with the platform quiescent and no pending jobs, install only the exact reviewed bytes. Compare source and installed hashes to the review record and verify effective units, helper custody, mount policy, modes, and command order. Refuse symlinks, unexpected residue and partial installation. Reload and verify. Leave activation settings and both flags in force.
+
+The runbook block implements every sentence: verified HALT and verified `RESTART_BLOCK` (`root:root 644 1`); enrollment
+present; platform inactive with no pending job and no active `jarvis-halt-alert@*` instance; source hashes compared to the
+review record before copying and installed hashes after; no symlink or unexpected residue at any target (no existing
+interlock file, drop-in, record or marker directory, unless it is the same reviewed install being re-verified); helpers
+installed `root:root 0755` in `/usr/local/libexec`, units and drop-in `root:root 0644`, marker directory
+`/var/lib/jarvis-clean-exit` `jarvis:jarvis 0700` (empty), record directory `/var/lib/jarvis-interlock` `root:root 0700`
+untouched (F-A18) with no release record; `systemctl daemon-reload`; `systemd-analyze verify`; effective configuration and
+all drop-ins inspected (`systemctl cat`, `systemctl show`): the unit's HALT `ExecStartPre` first, then exactly the three
+Condition 1 precommands in order, `OnFailure=jarvis-halt-alert@%n.service`, the marker setting, `Restart=no`; both
+environment files checked for the reserved and refused variables (Condition 1). Any mismatch: STOP (no partial
+installation is left in force without HALT and `RESTART_BLOCK`). Nothing is enabled or started; activation settings and
+both flags stay. Uninstall is the Stage 12 text (§8.8).
+
+(r3.1, `COUNCIL-b6r1-interlock-v2-r2`) Stage 9i also carries: the alert sandbox text (Condition 1, exact):
+> The root alert service uses the service settings below. Its effective `ProtectSystem` is `no` and its effective `ReadWritePaths` is empty. Reject any additional namespace setting that introduces a mount boundary rejected by the protected binding or record pin. Preserve the existing writer dependency, TRIP child, incident recovery and transport requirements of Condition 4. Stage 15 requires a separately confined and reviewed transport.
+
+and verifies the alert instance's effective properties (the Condition 1 `[Service]` settings, effective `ProtectSystem`
+`no`, empty `ReadWritePaths`, no other namespace path setting, no drop-ins) and the absence of writer activation
+dependencies (`Wants`, `Requires`, `Requisite`, `BindsTo`, `Upholds` name no `jarvis-state-writer` unit); the inventory
+text (Condition 2, exact):
+> Stage 9i requires both directories empty before fresh installation or reinstall. On first use, the helpers may create `.lock` and `.handler.lock` in `/var/lib/jarvis-interlock`. For an unchanged-inventory proof, record both lock names separately. An absent lock may become a root:root `0600`, single-link regular file on the verified record mount with no extended ACL. A pre-existing lock must retain its identity and verified custody. Any other lock change fails. Compare every other record entry and every marker entry by no-follow inventory, including identity, custody and regular-file content. Verify both parent directories’ identity and custody. Exclude parent size and timestamps from the comparison because lock creation can change them. A failed scan, stat, mount check, ACL check or hash invalidates the observation. Preserve both captures and the lock census.
+
+and the incident status text (Condition 7, exact):
+> After any interlock incident, run `jarvis-death-check --status` within the bounded handler window and after the handler becomes quiescent. Account for every incident ID, including one with no terminal handler record. Under authorized recovery, replay only unfinished legs by incident ID. Reconcile an indeterminate TRIP against authenticated writer evidence before retrying. A durably confirmed TRIP must never be replayed.
+
 ### 8.7 Stage 9b
 
 In the sweep unit (`:1084-1120` and `deploy/systemd/jarvis-reconciliation-sweep.service`) replace
@@ -1990,6 +2272,16 @@ Restore files with their exact owner and mode (`jarvis-state:jarvis-state 0600` 
 
 Run Stage 6 only after the offline checks pass and the operator explicitly authorizes a separate writer-only validation window. Keep HALT, `RESTART_BLOCK`, and the inhibit for all other units in force. Lift only the writer-specific inhibition needed to start `jarvis-state-writer.socket` without enabling it. Run Stage 6 as `jarvis` and require its HALT-asserted PASS result. At the end of the window, stop the socket before the service, verify the writer has stopped, and reapply the writer-specific inhibit. Any later restoration of recorded activation settings or release of the maintenance inhibit requires separate authorization.
 
+(r3.0, WP-I) Interlock in Stage 12 (`COUNCIL-b6r1-interlock-v2-r1` Condition 5, Stage 12 text, exact; the runbook places it in the
+restore procedure before Stage 5b Step 4 `verify` and gives the uninstall, absence check, archive and reinstall commands):
+> Keep verified HALT and the maintenance inhibit in force. Drain platform, alert, and transport jobs, preserve the existing stop order and writer cgroup checks, and verify C8 quiescence before invoking `verify`. Archive the root record and marker evidence with collision-safe names. Remove the installed interlock files and reload. Confirm absence by no-follow inspection, including C8(d)’s exact paths and drop-in search locations. Require the authorized restored enrollment’s exact `RESTART_BLOCK`, exit 0 with `VERIFIED`, and Stage 5b Step 5. Reinstall the same reviewed interlock under HALT with an empty, verified marker directory and no release record. Keep the maintenance inhibit in force. Stop on any mismatch or unfinished job and preserve evidence.
+
+(r3.1, `COUNCIL-b6r1-interlock-v2-r2` Condition 4, Stage 12 uninstall instructions, exact):
+> `IN_STAGE12=no` is permitted for partial Stage 9i rollback and the reviewed A27i-9 teardown on the named disposable Clone A. The teardown path requires verified H0/R0, drained jobs, removal of proof overrides, and the same custody, archive and C8 absence checks. A production restore requires the maintenance inhibit. Archive directory entries by top-level no-follow moves. Inventory and hash eligible top-level artifacts without descending into a refused claim that is itself a directory.
+
+(r3.1, `COUNCIL-b6r1-interlock-v2-r2` Condition 7, Stage 12, exact):
+> An admitted platform run that observes Stage 12 HALT exits 1 under Q-6 and opens an incident. Keep the writer available while the platform stops and the handler resolves or records its TRIP outcome. Capture and archive the correlated incident before offline restore. A platform already quiescent creates no new stop incident. Preserve the halt, inhibit, writer stop and offline verification requirements.
+
 ### 8.9 Stage 13 (add after the existing tests)
 
 "**R1 validation tests (HALT asserted; R1-1..R1-3 follow CONTRACT-B6-R1 A19(a)-(c) as amended by
@@ -2001,7 +2293,14 @@ R1-4 forged writer requests
 no store. R1-5 `nobody` cannot connect. R1-6 `jarvis-verify-stopped` positive and negative controls. R1-7 (last) trip via
 the client: `TRIPPED` confirmed; `enroll verify` then exits 4."
 
+(r3.1, `COUNCIL-b6r1-interlock-v2-r2` Condition 2) Stage 13 test 1 with the interlock installed judges the record and marker inventory by
+the Condition 2 definition (§6 WP-I); the runbook gives the snapshot and comparison commands.
+
 ### 8.10 Stage 15 (replace the numbered list `:1946-1961`; the STOP paragraph `:1937-1941` and `:1963-1968` stay)
+
+(r3.0, WP-I) Interlock in Stages 13 and 15 (`COUNCIL-b6r1-interlock-v2-r1` Condition 5, Stage 13 / 15 text, exact; the runbook adds it to
+Stage 13 test 1 (HALT precedence on the production unit) and to the Stage 15 procedure):
+> With HALT asserted, verify HALT precedence on the production unit. Before arming, require accepted candidate and target proof, the reviewed receipt path, and explicit owner authorization. Under quiescence and while HALT is still asserted, archive incident and marker evidence, verify writer recovery and flag custody at the applicable Stage 15 gates, and durably publish a fresh `RELEASED` record as part of the HP-only procedure. Keep `RESTART_BLOCK` until the separately authorized release, after the applicable safety, preflight, and sweep gates. A failed release retains or reasserts the safety barriers. This revision supplies no HP release command.
 
 ```
 1. Confirm deployed confinement unchanged or separately approved; explicitly authorize releasing any Stage 12
@@ -2039,6 +2338,18 @@ command-scoped `PYTHONPATH`); CQ-12 AMEND (exact text in 3.4a: typed overflow fo
 OUTCOME and the original 32-hex `payload_hash` fingerprint for the ledger; the r2 envelope is withdrawn). No Council
 question is open in r2.1. The r2 question texts are kept below for the record only.
 
+**r3.0 (interlock v2) ruled in `COUNCIL-b6r1-interlock-v2-r1-RULING.md` (AMEND):** G5/Q-1 `jarvis-platform.service` only; Q-2/Q-3
+root-direct HALT first, `RESTART_BLOCK` second, then writer TRIP as the manifest reader and alert, F2/F3/F4 removed
+(Condition 3); Q-4 marker as non-safety state plus a root receipt (Condition 2); Q-5 Option U (Condition 5); Q-7, Q-8,
+Q-10 alert unit and writer (Condition 4); Q-9, Q-13 one root record, exit 4 / 0 / 1 (Condition 1); Q-11 A27i after A27
+and V9-3-interlock (Condition 6); Q-12 and Q-6 were owner decisions: Decision 59 follows the Council recommendation.
+No interlock question is open in r3.0; service enforcement stays UNVERIFIED until A27i and V9-3-interlock pass.
+
+**r3.1 ruled in `COUNCIL-b6r1-interlock-v2-r2-RULING.md` (AMEND):** B1 alert sandbox (`ProtectSystem` effectively `no`, no `ReadWritePaths`),
+B2 lazy-lock inventory, writer ordering edge retained with a corrected stop-order probe, Kit B-1 admission-only fixture
+on Clone A and the diagnostic clone, F-3 action order, F-4 A27i-6c, review follow-ups, Linux gates. Formal proof is
+blocked on `07282b1` until the revised candidate and kit pass independent review.
+
 - **CQ-11 (proof tools under Decision 11; RULED APPROVE).** Council CQ-10 requires provisioning "the exact interpreter and
   dependencies used by the real sweep unit and proof suites within the authorized resource limits", and O-8 applies
   Decision 11's download limit (the clone may download only `sqlite3`, `apparmor-utils`, `dpkg-dev`). The real units'
@@ -2068,9 +2379,7 @@ question is open in r2.1. The r2 question texts are kept below for the record on
    is immediate, only the durable trip may be delayed. The sandbox must never mount `/run/jarvis-state` (E-T9).
    The `jarvis-peer:` suffix is the caller's claim, never evidence of operator identity (CQ-6).
 4. `01771`: any local user can stat known names in the store (size, mtime, owner), not list or read them (CQ-1).
-5. Enrollment: operator-attested acknowledgement and attested custody; point-in-time B0 (re-run before each child step);
-   coordinated DB+witness rollback by a compromised `jarvis-state` remains (B6 F6); `RESTART_BLOCK` service enforcement
-   unverified (interlock not installed).
+5. (r3.0, `COUNCIL-b6r1-interlock-v2-r1` Condition 7, exact text:) Enrollment acknowledgement and custody are attested. B0 is a point-in-time inventory checked at the contract’s specified boundaries. Coordinated DB and witness rollback by a compromised `jarvis-state` remains B6 F6. Restart-block enforcement applies only to the guarded service and remains UNVERIFIED for each target until its applicable proof passes.
 6. ACTIVE/P1 live sidecar checks bracket the helper's transaction (before BEGIN, after COMMIT) but cannot run between
    BEGIN and COMMIT without changing the reviewed helper; a mid-transaction sidecar swap is caught after commit → exit 4.
 7. `SWEEP_PASS` depends on `SO_PEERPIDFD` (Linux ≥ 6.5), readable `/proc/<pid>/cgroup` (writer unit must not use
@@ -2085,8 +2394,7 @@ question is open in r2.1. The r2 question texts are kept below for the record on
 11. Recovery and F-108 are unavailable in R1 mode (explicit refusals) until writer verbs are designed and reviewed.
 12. (r2) Objection log stays outside the writer and outside the protected-state claim; processes running as `jarvis` can
     alter it; carried under F-002 (CQ-9).
-13. (r2) The cp0708 interlock is incompatible with layout v2 and stays uninstalled; `RESTART_BLOCK` has no service
-    effect (R-17, W21).
+13. (r3.0, `COUNCIL-b6r1-interlock-v2-r1` Condition 7, exact text:) The marker is a same-UID assertion. Root clean-exit evidence limits what it can authorize. An unresolved invocation blocks a later start, including after power loss. A flag published after final start admission can race process creation. This interlock cannot stop an already-running daemon. Writer unavailability can leave persistence unconfirmed, and alert failure can leave delivery unconfirmed. Preserve incident evidence and require HP recovery. Probe results establish only the exercised components. Neither clone authorizes production arming or removal of `RESTART_BLOCK`.
 14. (r2.1) Oversize post-dispatch results are recorded in R1 as a typed summary (byte count + full SHA-256; the ledger
     keeps the original fingerprint, CQ-12); size and digest are client assertions and the original value is not retained
     (Council dissent); error truncation discards detail. `continuous_cycle` labels a Codex-disabled refusal as "preflight
@@ -2105,12 +2413,22 @@ question is open in r2.1. The r2 question texts are kept below for the record on
 18. (r2.1, N-r2-1) P1's suggested CLAUDE.md "Bootstrap" wording is deferred (instruction file; owner's call).
 19. (r2.1, F-9) Large non-English INTENT payloads hit the 131072-byte cap at about 21k characters (ASCII escaping) and are
     refused pre-dispatch.
+20. (r3.0, `COUNCIL-b6r1-interlock-v2-r1` Condition 2, exact text:) A forged marker cannot convert an observed nonzero exit, signal, or incomplete invocation into `CLEAN`. A compromised `jarvis` process can still arrange a matching marker and deliberately exit 0. The receipt establishes the observed exit and a daemon assertion.
+21. (r3.0, `COUNCIL-b6r1-interlock-v2-r1` DISSENT/RISKS, exact text:) The proof authorization leaves the real platform’s admitted lifecycle unexercised on both clones. V9 can establish production-unit refusal, while the inert probe establishes the exercised lifecycle components. The real entry point and arming path still require separately authorized target evidence. A deliberately clean same-UID exit, a positive HALT after final admission, writer outage, and failed external delivery remain material limits. The candidate, proof kit, and installed systemd behavior were reviewed statically here. No files were changed, and no VM proof was run.
+22. (r3.0) The `+` precommands, `OnFailure=` and environment semantics were reviewed against systemd 255 only; the
+    alert transport is `NO_TRANSPORT` (a failed delivery leg) until a reviewed, separately confined transport exists
+    (required before Stage 15, Condition 4).
+23. (r3.1, `COUNCIL-b6r1-interlock-v2-r2` DISSENT/RISKS, exact text:) Removing the alert service’s filesystem write allowlist broadens its root filesystem access. The remaining hardening and verified executable, import and path custody are required. The transport gate remains a separate Stage 15 prerequisite.
+24. (r3.1, `COUNCIL-b6r1-interlock-v2-r2` DISSENT/RISKS, exact text:) The admission fixture proves the record state machine and downstream production components under held real flags. The inert main supplies its own marker. A27i therefore does not establish that the production daemon emitted a marker on a live armed shutdown. V9 establishes the production unit’s restart-block refusal within its authorized window. Neither result authorizes arming.
+25. (r3.1, `COUNCIL-b6r1-interlock-v2-r2` DISSENT/RISKS, exact text:) `OnFailure` can coalesce callbacks, and an interrupted TRIP can leave the writer’s commit outcome indeterminate. The acceptance claims are durable incident discovery, correlation, authenticated read-back and suppression of replay for a durably confirmed leg.
 
 ### 9.3 What stays with people
 
 Aditya: CQ answers (via Council or overrule), HP authorization and custody sheet for every enrollment, the off-host
 archive/acknowledgement, the Stage 5b lift decision, every exit-4 recovery decision, HALT removal on any real host,
-`RESTART_BLOCK` release, the CQ-11 and CQ-12 answers. Javed: second-person checks, #83 P1-P4 proofs (Decision 22), all
+`RESTART_BLOCK` release, the CQ-11 and CQ-12 answers; (r3.0) the HP-only interlock release (fresh `RELEASED` record
+under HALT, then the separately authorized `RESTART_BLOCK` release; this revision supplies no HP release command) and
+every interlock incident recovery. Javed: second-person checks, #83 P1-P4 proofs (Decision 22), all
 merges to master (order #83 before #84, O-6). Deferred outside this build: drafting the F-093/F-094 register candidate
 text (Council O-7; drafted after the VM evidence exists). Not delegable to any AI agent: `commit` on a non-disposable
 host, HALT/RESTART_BLOCK removal outside clone B, recovery after exit 4, merging.
@@ -2127,6 +2445,8 @@ overlap table), 9.1-9.2.
 - WP-C: 1.4, 2 (all, incl. W21/W22 and the CQ-9 text), 3.2 client part, 3.4a, 3.4b, 3.6, 3.7, 3.9, 5.2 refusal order,
   6 WP-C, 7.2 A17/A19.
 - WP-E: 6 WP-E, 8 (all), 7.2 A18/A19(i)/A22/A23, 7.3.
-- VM proof agent: 7 (all), 8.1-8.4, 4.5-4.6 streaming and custodian rule, 3.8.
+- VM proof agent: 7 (all), 8.1-8.4, 4.5-4.6 streaming and custodian rule, 3.8; (r3.0) 8.6a, 8.8 interlock text.
+- WP-I (r3.0): 0 R-17/CQ-4/S-8 (r3.0), 1.2, 2 W21, 4.4 C8(d), 6 WP-D and WP-I, 7.2 A27i, 7.3 V9-1/V9-3-interlock/V9-8,
+  8.3, 8.6, 8.6a, 8.8, 8.10, 9.2.
 
-END OF CONTRACT revision 2.9 (complete; not PARTIAL).
+END OF CONTRACT revision 3.1 (complete; not PARTIAL).

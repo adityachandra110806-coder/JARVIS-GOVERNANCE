@@ -196,3 +196,15 @@ Decided by: Aditya (owner) 2026-12-12. Second-person check: pending (Javed).
 ## Decision 57 - 2026-12-12 ~10:25
 (a) If Clone B run 3 fails in V9-6..V9-8 on a kit-only problem: fix the kit, test it live on a throwaway clone, get it independently reviewed, then ask the owner for another one-time HALT authorization before a run 4. (b) When finished, restore the saved sleep settings and remove the Windows Update pause before the reboot.
 Decided by: Aditya (owner) 2026-12-12. Second-person check: pending (Javed).
+
+## Decision 58 - 2026-12-12 ~11:00 - close PR #94 open items (plan approved)
+Aditya (owner) approved the plan C:\Users\DELL\.claude\plans\pasted-content-id-8d4e-no-it-eager-teapot-of-38bd47b4-f929-4046-b233-f3391383a183.md: (1) full restart-interlock redesign for layout v2 before the reboot; the Council rules on every design question including G5 (which unit the interlock guards) under G-3, owner may overrule. (2) HP-AUTH-B6R1-V9D-261212 (and V9E once, only for a kit-only failure after fix + live test + review): one-time HALT removal on a new disposable clone jarvis-b6r1-v9-261212, V9 proof only, via v9-03-release.sh under its trap, HALT re-asserted, clone deleted. (3) Custody stays AI-attested (Decision 53): the owner declined human-custodian steps ('I gave you permission, don't need [me] for anything'); the human-custody item stays open and disclosed. (4) Fix the cp0708 LF .gitattributes and the A28 kit gap. (5) WSL2: read-only probes only.
+Decided by: Aditya (owner) 2026-12-12. Second-person check: pending (Javed).
+
+## Decision 59 - 2026-12-12 - interlock crash-restart rule (design Q-12) and Q-6
+Aditya (owner): follow the Council's recommendation on whether a daemon crash is auto-restarted once the interlock is installed (Restart=no vs Decision 44's restart-on-crash), and on Q-6; the owner may overrule later.
+Decided by: Aditya (owner) 2026-12-12. Second-person check: pending (Javed).
+
+## Decision 59 outcome - 2026-12-12 - per COUNCIL-b6r1-interlock-v2-r1 recommendation (owner: follow the Council)
+Q-12: For `jarvis-platform.service` with the reviewed cp0708 layout-v2 interlock installed, an abnormal exit requires HP recovery and the manager shall not automatically restart the service (Restart=no while the drop-in is installed; supersedes Decision 44's exit-1 restart for that case only). Q-6: approve exit 1 and one correlated writer TRIP attempt after a run that observed a halt; withhold a clean receipt, assert or verify both flags, require a fresh HP release; record the repeated attempt against the same incident.
+Decided by: Aditya (owner) 2026-12-12 via Decision 59 (follow the Council). Second-person check: pending (Javed).
