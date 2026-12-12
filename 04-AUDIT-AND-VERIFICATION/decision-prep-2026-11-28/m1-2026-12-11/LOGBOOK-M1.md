@@ -863,3 +863,41 @@ Logbook closed by the lead after the 10th builder finished, per the owner's inst
 ## Entry - 2026-12-12 07:10 - REVIEW-r8-v9 PASS (contract V9-5 never required ExecMainPID/peer_pid; no Council note needed; no false-PASS path). N1 wording applied (evidence text only): v9-03-release.sh sha256 now 5dc5f1f63036f96003627ee38df68290f6842193e09795a4ed37fc20a3d70408 (reviewed version 1c93f60d... + wording).
 
 ## Entry - 2026-12-12 07:17 - DRAFT PR #94 OPENED: https://github.com/adityachandra110806-coder/JARVIS/pull/94 (base m1/review-fixes 5d5a40d, head b6r1/integration-final 3dd8b5b, isDraft true; guarded checks all PASS: 38 commits, 0 merges, 83 paths, body 55449 chars). origin master still aec1c87. Clone B V9 disclosed NOT YET PROVEN (re-run needs owner's HP-AUTH-B6R1-V9B).
+
+## Entry - 2026-12-12 07:19 - records synced (records/decision-prep-2026-11-28 8ad863a via Sync-Records-1212.ps1, secret scan clean); resume file + memory updated. Everything possible without the owner is DONE. Waiting on: owner approval of HP-AUTH-B6R1-V9B-261212 (Clone B re-run), then PR #94 V9 rows update, then reboot go-ahead.
+
+## LOOP TICK 2026-12-12 07:28
+- Since last tick: REVIEW-r8-v9 PASS (+N1 wording applied); PR body v3 finalized; DRAFT PR #94 opened (3dd8b5b); records synced 8ad863a; resume file + memory updated. Agents 0/6. VM []. Avail RAM 1905 MB. Waiting: owner approval of HP-AUTH-B6R1-V9B-261212.
+
+## LOOP TICK 2026-12-12 07:48
+- Quiet: no agents, no VM [], no commits/rulings. PR #94: {"headRefOid":"3dd8b5b044d25df0cacd2ff1478774fc78792219","isDraft":true,"state":"OPEN"}. Avail RAM 1856 MB. Still waiting on owner approval of HP-AUTH-B6R1-V9B-261212.
+
+## LOOP TICK 2026-12-12 08:08
+- Quiet: no agents, no VM [], no commits/rulings. Avail RAM 1915 MB. Waiting on owner approval of HP-AUTH-B6R1-V9B-261212.
+
+## LOOP TICK 2026-12-12 08:28
+- Quiet: no agents, no VM [], no commits/rulings. Avail RAM 1653 MB. Waiting on owner approval of HP-AUTH-B6R1-V9B-261212.
+
+## LOOP TICK 2026-12-12 08:48
+- Quiet: no agents, no VM [], no commits/rulings. Avail RAM 1831 MB. Waiting on owner approval of HP-AUTH-B6R1-V9B-261212.
+
+## LOOP TICK 2026-12-12 09:08
+- Quiet: no agents, no VM [], no commits/rulings. Avail RAM 1876 MB. Waiting on owner approval of HP-AUTH-B6R1-V9B-261212.
+
+## LOOP TICK 2026-12-12 09:28
+- Quiet: no agents, no VM [], no commits/rulings. Avail RAM 1671 MB. Waiting on owner approval of HP-AUTH-B6R1-V9B-261212.
+
+## Entry - 2026-12-12 09:41 - OWNER DECISION 55: HP-AUTH-B6R1-V9B-261212 APPROVED (sha256 8823a23b8fb012c9dab30aeac182d9888c631939d879e37fc7ce6f3ce529cf0a). Clone B V9 re-run starting.
+
+## Entry - 2026-12-12 09:42 - Clone B V9 RE-RUN started (Decision 55, HP-AUTH-B6R1-V9B-261212). Kit r9: Clone B driver V9-pre id regex accepts one suffix letter ('^HP-AUTH-B6R1-V9[B-Z]?-[0-9]{6}$'); all other record checks unchanged; .bak-r9; dry run FAIL 0, lint PASS. Disclosed: r9 not independently reviewed (director-only, one-line guard change).
+
+## Entry - 2026-12-12 09:45 - Clone B V9 RE-RUN (jarvis-b6r1-v9-261212-20261212T041221Z, Decision 55): FAIL 3 again, all V9-5-journal: r8 query returned NONE because systemd clears InvocationID after a oneshot deactivates (r8 assumption wrong; not tested live before use - director's error). Failed CLOSED (no false pass). Product again correct: GO, swept:true, heartbeat admissible, HALT re-asserted, clone deleted, gateb2 identical. HP-AUTH-B6R1-V9B-261212 now used.
+
+## Entry - 2026-12-12 09:48 - kit r10: V9-5 sweep PID from the unit's own swept:true line (V9-5-sweep-journal.txt); .bak-r10; sha256 a30db3b1c579ad9acd579fd8a18dd87d94cb9439f5f878169d9957d8e9cd57bf. LIVE-TESTED on throwaway clone jarvis-lnx-v9pidtest (deleted): run1 5425 / run2 5427 match writer lines; empty/two-PIDs/missing -> NONE; NONE never matches; bash -n OK. Drafted HP-AUTH-B6R1-V9C-261212 (awaits owner).
+
+## Entry - 2026-12-12 10:21 - REVIEW-r10-v9 PASS (no false-pass path; optional nits not applied to keep the live-tested code). OWNER DECISION 56: HP-AUTH-B6R1-V9C-261212 APPROVED (sha 4d5704b39c6c4f23d445a32abcde3ecbd6aa3f9f86875617d191de7b91cff7a0). Clone B V9 run 3 starting.
+
+## LOOP TICK 2026-12-12 10:23
+- Since last tick: REVIEW-r10-v9 PASS; Decision 56 (V9C) recorded; Clone B V9 run 3 running (custody AI-attested 541b948b...). VM ["jarvis-b6r1-v9-261212" {6492595d-cbad-43f8-bf8a-e1543e2d4984}]. Last runner line: 2026-12-12T10:23:27+05:30 STEP 07-V9-A8-guest [V9-0 A8] guest: sudo bash /opt/b6r1proof/g08-postenroll.sh prepared a02b5a8a134b51a3077f3fe0a0a50f29dcc6a5cb34366942fdf3443b121e422f / 2026-12-12T10:23:28+05:30 ssh sudo -S -k -p '' bash /opt/b6r1proof/g08-postenroll.sh prepared a02b5a8a134b51a3077f3fe0a0a50f29dcc6a5cb34366942fdf3443b121e422f -> exit 0 (out 07-V9-A8-guest.out). Agents 0/6. Avail RAM 2357 MB.
+
+## Entry - 2026-12-12 10:25 - CLONE B V9 PASS (run 3, jarvis-b6r1-v9-261212-20261212T045150Z, Decision 56): FAIL 0; 100 PASS, 19 RECORDED, 1 NOT-RUN (wheels, by design), 2 UNVERIFIED (interlock not installed, CQ-4). V9-4 GO; V9-5 sweep peer_pid 5584 matched; V9-6 ERR_SWEEP_RATE + ERR_SWEEP_PEER; V9-7 F108_NOT_AVAILABLE_IN_R1, ledger null, no audit row; V9-8 HALT back, sweep refused status 3, RESTART_BLOCK == R0. Clone deleted; gateb2 identical. Decision 57 recorded.

@@ -184,3 +184,15 @@ Decided by: Aditya (owner) 2026-12-12. Second-person check: pending (Javed).
 ## Decision 54 - 2026-12-12 ~03:45 - overnight operation
 (a) Laptop kept awake on AC (standby/hibernate AC = never; prior settings saved in D:\jarvis-work\scripts\powercfg-before-1212.txt, restore when done) and Windows Update paused 1 day. (b) Blocker draft PR Decision section APPROVED as written: 'Decided by: Aditya (owner) 2026-12-11/12: build and propose under Decisions 47-53 (incl. Decision 53 AI-attested custody for the VM proofs). Second-person check: pending (Javed).' (c) Further real defects found overnight: fixer + independent review + Council ruling per fix, then continue (product code included).
 Decided by: Aditya (owner) 2026-12-12. Second-person check: pending (Javed).
+
+## Decision 55 - 2026-12-12 ~09:30 - HP-AUTH-B6R1-V9B-261212 APPROVED
+Aditya (owner) approved as worded in chat: one further one-time HALT removal on a new disposable linked clone jarvis-b6r1-v9-261212, only to re-run the V9 proof with the reviewed r8 kit fix; HALT re-asserted on completion or failure; clone deleted. Record D:\jarvis-work\b6r1\vmproof\hp-records\HP-AUTH-B6R1-V9B-261212.txt (sha256 8823a23b8fb012c9dab30aeac182d9888c631939d879e37fc7ce6f3ce529cf0a).
+Decided by: Aditya (owner) 2026-12-12. Second-person check: pending (Javed).
+
+## Decision 56 - 2026-12-12 - HP-AUTH-B6R1-V9C-261212 APPROVED
+Aditya (owner) approved as worded in chat: one further one-time HALT removal on a new disposable linked clone jarvis-b6r1-v9-261212, only to re-run the V9 proof with the live-tested r10 kit fix, started only after the r10 independent review passed (REVIEW-r10-v9 PASS). Record D:\jarvis-work\b6r1\vmproof\hp-records\HP-AUTH-B6R1-V9C-261212.txt (sha256 4d5704b39c6c4f23d445a32abcde3ecbd6aa3f9f86875617d191de7b91cff7a0).
+Decided by: Aditya (owner) 2026-12-12. Second-person check: pending (Javed).
+
+## Decision 57 - 2026-12-12 ~10:25
+(a) If Clone B run 3 fails in V9-6..V9-8 on a kit-only problem: fix the kit, test it live on a throwaway clone, get it independently reviewed, then ask the owner for another one-time HALT authorization before a run 4. (b) When finished, restore the saved sleep settings and remove the Windows Update pause before the reboot.
+Decided by: Aditya (owner) 2026-12-12. Second-person check: pending (Javed).
