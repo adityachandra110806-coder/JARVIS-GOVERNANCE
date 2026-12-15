@@ -1170,3 +1170,9 @@ Logbook closed by the lead after the 10th builder finished, per the owner's inst
 ## Entry - 2026-12-15 07:02 - PR #94 branch b6r1/integration-final FAST-FORWARDED 3dd8b5b -> 5eaf45d (18 commits, plain push, no force; Decision 62(1)). master untouched.
 
 ## Entry - 2026-12-15 07:06 - PR #94 v4 body drafted (59,255 chars + 39,633-char companion comment). Director checks: S12 wording fix is in a17defe (not 7ceaa89) - correct the draft. A28 optional hermetic suite on Clone A RECORDED rc=1: 48 failed / 5719 passed (not gated; 12-12 A28 was rc=2 with 2 collection errors) - must be explained and disclosed before publishing; read-only diagnosis started. PR body not published yet. All 14 PRs MERGEABLE drafts.
+- Records synced: records/decision-prep-2026-11-28 bad44c1 (secret scan built in).
+
+## Entry - 2026-12-15 07:08 - DIAG-A28-1215.md: 48 A28 failures = 46 test-hermeticity bugs (child processes read enrolled protocol-2 manifest; product refuses correctly) + 1 env-dependent + 1 same-root in-process; NO product defect; contract: A28 optional, counts recorded. Decision: disclose as known A28 deviation + follow-up (fixing would move the tip and force all proofs to re-run). PR draft finalization requested.
+
+## Entry - 2026-12-15 07:10 - PR #94 BODY PUBLISHED (v4, 59,717 chars; D:\jarvis-work\prs\PR-b6r1-blockers-v4.md) + companion comment #issuecomment-7720203079 (Decision 63 split). Read-only checks v4 all PASS (PR-b6r1-CHECKS-v4.md). PR #94 head 5eaf45d, draft, MERGEABLE. Wrap-up next.
+- Wrap-up: custody + status watchers stopped; saved AC sleep/hibernate were already 'never' (D:\jarvis-work\scripts\powercfg-before-1215.txt) so unchanged; Windows Update pause removed (Decision 57b). No VMs running; only the 3 base VMs registered.

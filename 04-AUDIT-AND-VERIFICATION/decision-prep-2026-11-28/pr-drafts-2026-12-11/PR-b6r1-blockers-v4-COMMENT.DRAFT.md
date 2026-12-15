@@ -62,8 +62,8 @@ Throwaway clones were deleted after each run. The protected VMs were not modifie
 | Diag 3 `jarvis-b6r1-diag-261215c` | `runs\jarvis-b6r1-diag-261215c-20261214T223306Z` | `59e9863` | **DIAGNOSTIC.** Admission fixed live (A27i-4 two clean cycles). 38 FAIL rows: 1 test bug (fixed `5eaf45d`), 7 kit bugs, 2 ruling mismatches and 1 scope question (Council r9). No product defect |
 | Live kit harness | `iltest-r23-1` | `5eaf45d` | **OVERALL PASS** (T8 75 rows, T10, T11, sweep; LIVE-DONE failed=0) |
 | Diag 4 `jarvis-b6r1-diag-261215d` | `runs\jarvis-b6r1-diag-261215d-20261214T232302Z` | `5eaf45d` | **DIAGNOSTIC - not proof evidence. FAIL 0**: 4250 rows, 3502 PASS, 743 RECORDED |
-| Formal Clone A `jarvis-b6r1-a-261215` | `runs\jarvis-b6r1-a-261215-20261215T003257Z` | `5eaf45d` | **PASS, FAIL 0** (see the Evidence table in the body) |
-| Clone B V9D `jarvis-b6r1-v9-261214` | `runs\jarvis-b6r1-v9-261214-20261215T012730Z` | `5eaf45d` | <pending> |
+| Formal Clone A `jarvis-b6r1-a-261215` | `runs\jarvis-b6r1-a-261215-20261215T003257Z` | `5eaf45d` | **PASS, FAIL 0**: 3119 PASS, 672 RECORDED, 2 NOT-RUN by contract; A7i 3/3; A27i 0 FAIL; A28 RECORDED rc=1 (48 test-hermeticity/environment failures, no product defect) |
+| Clone B V9D `jarvis-b6r1-v9-261214` | `runs\jarvis-b6r1-v9-261214-20261215T012730Z` | `5eaf45d` | **PASS, FAIL 0**: 297 PASS, 38 RECORDED, 1 NOT-RUN (A2-wheels, by design). V9-3-interlock all checks PASS; V9-8 halt-pre refusal PASS; HALT present at the end. V9E not used |
 
 Kit revisions after r15 (each independently reviewed; backups beside each file): r16a-r16e, r16t8 (diag 1 fixes; T8 HALT cmdline match), r17a-r17b (per-source incident order; S12-detect expects exit 4), r18-r22 (Council r6-r8 layout, r6 gate, derivatives, effective-property read-back, harness `jarvis` account), r23 (diag 3 fixes and Council r9 rows), r24 (lock-release check, A27i-8b PID), r25-r26 (A27i-3d restored-record custody; merged-line fix; new kit lint). Final reviewed kits: Clone A `f8560cd8`, Diag `080f5458` (REVIEW-interlock-kit r15 PASS).
 
