@@ -973,3 +973,200 @@ Logbook closed by the lead after the 10th builder finished, per the owner's inst
 ## Entry - 2026-12-12 13:41 - WRAP-UP: backup branch origin b6r1/interlock-v2-wip = 1573d9c (PR #94 head unchanged 3dd8b5b; master aec1c87). Records synced bc716c7. Resume file 'STOPPED BY OWNER' section + memory updated. Logbook loop deleted. SESSION STOPPED per owner.
 
 ## Entry - 2026-12-12 13:49 - SESSION CLOSE (owner low on credits). Backups: 23 local-only branches + 2 detached worktree heads pushed as origin backup/2026-12-12/* (now 0 local-only commits); interlock work origin b6r1/interlock-v2-wip (1573d9c). Uncommitted edits of 15 older worktrees saved as patches (D:\jarvis-work\archives\close-2026-12-12\uncommitted\INDEX.txt). Off-git work zipped (kit, scripts, wsl2, council, blockers, prs, results, logbook, patches): jarvis-offgit-work-2026-12-12.zip sha256 61badd3c...83ca, copied + hash-verified to USB E:\jarvis-close-2026-12-12\. Pushing that zip to GitHub was BLOCKED by the auto-mode safety classifier (sensitive information leakage) - not worked around; USB + D: copies only. PR #94 head unchanged (3dd8b5b); master aec1c87.
+
+## Entry - 2026-12-12 13:52 - close checklist: drafted HP-AUTH-B6R1-V9D-261212.DRAFT.txt; resume file notes rel.db, branch housekeeping, CLAUDE.md rule. Session ready to close.
+
+## Entry - 2026-12-12 13:59 - owner ran Push-FilteredBackup.ps1: origin backup/2026-12-12/proof-tooling = 4af3786 (88 files: proof kit, director scripts, WSL2 probe kit). Session closing.
+
+## Entry - 2026-12-14 23:26 - SESSION RESUMED. Owner approved the pre-reboot plan (C:\Users\DELL\.claude\plans\pasted-content-id-fb46-must-f-elegant-koala-of-88b05c21-1772-43aa-b119-94da59433d60.md). State verified: master aec1c87, PR #94 head 3dd8b5b, local b6r1/integration-final 1573d9c (8 ahead, clean), 14 open PRs, 3 base VMs only. Found: the Linux interlock '12 cases' figure came from REVIEW-interlock-code.md L86 -> r2 sheet item 8 -> ruling; the file has 10 test_l_ at every interlock commit. Started: R2-F1 runbook fixer (Opus); COUNCIL-b6r1-interlock-v2-r3 (test count). Note: V9D names 261212; Decision 51 says another date needs a new authorization -> owner to confirm. Agents 1/6.
+
+## Entry - 2026-12-14 23:32 - COUNCIL-b6r1-interlock-v2-r3: option (a), 10 named test_l_ functions / 19 pytest nodes at 1573d9c; exact contract + g07i text. Kit r14 fixer applying it. OWNER DECISION 60: target 2 h, no corners cut, up to 12 Opus agents. Free RAM 3.5 GB.
+
+## Entry - 2026-12-14 23:34 - OWNER DECISION 61: HP-AUTH-B6R1-V9D-261214 APPROVED (sha256 a6f9a979b2b592273b0865852caaacffadebe30be6a24b3bbf8bf4c344fb1fcd). Used only after all earlier gates pass. Agents 5/12.
+- V9D-261214 record reformatted (line 1 = bare id for kit V9-pre check; text unchanged); final sha256 d87c082e65bc566c87d5d4b5f18c7c079e4de987a46c410832455c38ce7ee310; kit checks pass.
+
+## Entry - 2026-12-14 23:35 - R2-F1 DONE ec4c62f (runbook only; bash -n ok; 207 runbook tests pass; smoke 6 cases). Pushed to backup b6r1/interlock-v2-wip (PR #94 head unchanged). OWNER DECISION 62 (commit/push/records/PR#94 ff after proofs; strace via pinned .deb in clones; V9E pre-approved conditional, file HP-AUTH-B6R1-V9E-261214.CONDITIONAL sha256 6d8982b28dba32414b3ce9e2448d2cafc98cef2aba36df7bf8aacdcd6d2aeaed; product defects per 54(c)). V9D-261214 record final.
+
+## Entry - 2026-12-14 23:35 - STRACE CHECK: strace 6.8 (6.8-0ubuntu2) present on jarvis-cleanbase@clean-base (Ubuntu 24.04.5), checked on throwaway clone jarvis-strace-1214 (deleted; base VMs byte-identical records, only .vbox mtimes = linked-clone churn). No .deb needed (Decision 62(2) not used). Evidence D:\jarvis-work\b6r1\pt\strace-1214\.
+
+## Entry - 2026-12-14 23:36 - FULL-SUITE WRAPPERS READY (not run): D:\jarvis-work\scripts\Run-LinuxFull-Final.ps1 / Run-WindowsFull-Final.ps1 (same runners as 12-12; -DryRun/-SummarizeOnly/-Detached; SummarizeOnly reproduces 3dd8b5b numbers). Sequential, Linux first (RAM ~3 GB). Launch on the final tip after the hash-placeholder commit. Agents 4/12.
+
+## Entry - 2026-12-14 23:40 - REVIEW r3 of R2-F1 (ec4c62f, new independent reviewer): PASS-WITH-FIXES. BLOCKING F1: printf|grep -q under pipefail returns 141 on logs > ~64 KiB -> INCIDENT/TRIP checks silently skipped (repro 5/5). N1 admission-line check, N2 operator note. 4 builder deviations accepted. Fixer resumed for F1+N1+N2 (new commit); kit reviewer told to sweep the kit for the same pattern. Agents 4/12.
+
+## Entry - 2026-12-14 23:41 - KIT r14 DONE (Council r3 applied): contract r3.2 (c94c41e4...), g07i l gate = 10 names / 19 node IDs via guest\il_lnodes.py, real pytest rc kept; judge 23 cases 0 mismatch; dry runs A/B/D/DIL FAIL 0; found+fixed t-static.sh syntax error from r13. Director ran bash -n on all 36 kit .sh files: rc 0. Clone A auth HP-AUTH-B6R1-A-261212 is date-generic (jarvis-b6r1-a-<date>) - valid today.
+
+## Entry - 2026-12-14 23:44 - REVIEW-interlock-kit (independent): PASS-WITH-FIXES. 5 hashes verified vs 1573d9c blobs; REVIEWED-INTERLOCK-SUMS.txt (0fab800d...). Blocking: B-1 6c2 strace evidence check (-qq hides SIGKILL line) never passes; B-2 strace absence handling; B-3 A27i-8d false-PASS path; P-1 il-lib:236 and P-2 g14-writer:57 pipefail grep -q. HALT/protected-VM/hash plumbing/Clone B/handler waits OK. Kit r15 fixer started (same builder).
+
+## Entry - 2026-12-14 23:46 - R2-F1 review fixes b4a6f08 (F1 case checks, N1 admission lines, N2 note; smoke 15 cases; 207 runbook tests). Backup pushed. Re-check by reviewer running. Found: kit il_install REQUIRES the 4 Stage 9i placeholders in git (fills them on the guest) - conflicts with plan step 'fill placeholders in runbook'. COUNCIL-b6r1-interlock-v2-r4 asked. Kit r15 fixer running. Agents 3/12 + Council.
+
+## Entry - 2026-12-14 23:47 - REVIEW r3b of b4a6f08: PASS (no blocking). R2-F1 CLOSED pending live Linux run. Stage 9i 1722-1723 / Stage 2 184 greps accepted (false-FAIL only).
+
+## Entry - 2026-12-14 23:49 - COUNCIL r4: option (a) - the 4 Stage 9i placeholders stay in git; kit/operator fills the execution copy from REVIEW-interlock-kit.md + REVIEWED-INTERLOCK-SUMS.txt. Plan step 3 text replaced by the ruling's exact text. FINAL TIP = b4a6f08. Windows FULL started on b4a6f08 (detached). EARLY LIVE KIT TEST (ec4c62f, 2 runs, 1024 MB hardcoded): static r14 PASS 28/0; live 27 PASS / 2 FAIL then exit 137 at T10 (harness errexit defect); T9-replaced FAIL (inode reuse on rm+recreate stimulus); T8 intermittent (journald source attribution). Clone deleted, base VMs untouched. All sent to kit r15 fixer.
+
+## Entry - 2026-12-14 23:58 - OWNER: use more agents. r15 split by file: r15a (il-lib/g27i/v9; original fixer), r15b (ilj.py T8), r15c (t-live/t-static/Test-InterlockKit), r15d (g14 P-2 + Get-InterlockReview). PR #94 v4 body drafter started (placeholders for pending evidence). Windows FULL on b4a6f08 running. Agents 5/12.
+
+## Entry - 2026-12-14 00:00 - KIT r15a DONE: B-1 (strace -q + il_fault_judge), B-2 (il_strace_ok up front; 6c2 skipped without strace), B-3 (A27i-8d rebuilt, census judged, no reset-failed while callback live), P-1, errexit restore, 300 s waits, V9-8 stop before reset; ALSO edited ilj.py (T8 eff_cmdline), t-live/t-static/TIK, g14 P-2, Get-InterlockReview, lib.sh (rec/jcap) before the split - other fixers told to build on it. bash -n all OK; judge 84/84; lnodes 23/0; dry runs A/B/D/DIL at b4a6f08 FAIL 0. Re-review of r15a started (kit reviewer). Agents 6/12.
+
+## Entry - 2026-12-15 00:01 - r15d DONE: g14 P-2 and Get-InterlockReview verified independently (t_g14_p2.sh 5/5; review parser real PASS, dup/upper/wrong/short-commit throw). No code changed by r15d.
+
+## Entry - 2026-12-15 00:03 - r15c DONE (t-live.sh: DEBUG trap set +e, || true on verdict-recorded calls, EXIT trap live_finish always tars + LIVE-DONE, ABORT=FAIL, T9 inode-change assert; TIK -OutDir/-DryRun). bash -n/parse/dry-run OK. Independent review of r15c started (separate reviewer). Agents 6/12.
+
+## Entry - 2026-12-15 00:04 - REVIEW-interlock-kit r2 (re-review of r15a): PASS. B-1/B-2/B-3/P-1/P-2 closed, no new false-pass; lib.sh.bak-r15 verified = 790e3131 (all 12-12 kits). Live proof still needed (T10, T8 repeated, T9, T11, F1-F6, A27i-8d rehearsal). Pending: r15b T8, r15c review. Windows kernel chunk PASS 3775/0.
+
+## Entry - 2026-12-15 00:04 - r15b DONE (ilj.py T8: stricter, fail-closed; judge 101/101; real run-1 T8 capture re-judged PASS). Review of r15b sent to kit reviewer. Windows suite chunks continuing.
+
+## Entry - 2026-12-15 00:06 - PR #94 v4 body DRAFTED (D:\jarvis-work\prs\PR-b6r1-blockers-v4.DRAFT.md, ~87.6k chars, 28 pending rows). OWNER DECISION 63: Decision line approved as worded; split 3 sections into a companion comment.
+
+## Entry - 2026-12-15 00:07 - REVIEW-interlock-kit r3 (r15b): PASS, no false-pass, false-FAIL risk low on all 15 real captures. Provenance correction: the 4 live-out.tar files are the same r12 run (12-12 11:59); early-1214 runs never returned their own evidence (exit-137 abort). Plan: official live harness run TWICE (repeat T8) after r15c review.
+
+## Entry - 2026-12-15 00:09 - REVIEW-interlock-harness-r15c: PASS-WITH-FIXES. Blocking B-1 (t-live:150 subshell loses LIVEFAIL -> LIVE-DONE failed=0 after a FAIL; reproduced), B-2 (kit FAIL rows not read by any expect_*; sweep needed). Trap/abort/T9/T10/TIK confirmed by test. Harness fixer resumed (r15e).
+
+## Entry - 2026-12-15 00:10 - OWNER DECISION 64: AI-attested custody extended to diag 261215, Clone A 261215, Clone B 261214 (+V9E). Write-AiCustody-1212.ps1 text now cites Decisions 53 and 64 (bak-1215). Enroll 1e9bc3c1 / helper c44a39ce verified at b4a6f08. USB E: present.
+
+## Entry - 2026-12-15 00:12 - r15e DONE (t-live B-1/B-2 sweep/N-1/N-5; TIK OVERALL PASS/FAIL N-2); repros show failed=1 now. Re-check by r15c reviewer started.
+
+## Entry - 2026-12-15 00:13 - harness r15e re-check PASS. OFFICIAL LIVE KIT TEST run 1 STARTED (b4a6f08, 1536 MB, t-live b9cd883e, TIK 8db1129b).
+
+## Entry - 2026-12-15 00:20 - OFFICIAL LIVE KIT TEST run 1 PASS (D:\jarvis-work\b6r1\pt\iltest-official-1; OVERALL|PASS; STATIC-DONE failed=0; LIVE-DONE failed=0; 34 RESULT PASS; T8 halt-pre correctly attributed; T9-replaced detected; T10 SIGKILL 137 + claim preserved; T11 stop-order PASS; fail-sweep clean; live-out.tar 71ad0c62...). Clone deleted. Run 2 started.
+
+## Entry - 2026-12-15 00:26 - OFFICIAL LIVE KIT TEST run 2 PASS (iltest-official-2; OVERALL|PASS; T8/T10/T11/fail-sweep PASS; LIVE-DONE failed=0). Live kit gate MET (2/2). Starting diag interlock rehearsal jarvis-b6r1-diag-261215 + AI custody watcher (Decision 64), detached.
+
+## Entry - 2026-12-15 00:32 - WINDOWS FULL b4a6f08: PASS - 5801 passed, 0 failed, 0 errors, 196 skipped, 5 xfailed, 25 deselected; 21/21 chunks, nonzero rc 0, END line (D:\jarvis-work\m1\logs\win-full-b4a6f08). Diag rehearsal still running.
+
+## Entry - 2026-12-15 01:46 - DIAG REHEARSAL: A27i-5 FAILED (00:42-01:20, 39 min; 300 s bounded waits per failing case). A27i-5a admitted-start via fixture was REFUSED: ExecStartPre exit 1, record RELEASED (expected PENDING), UNCORRELATED_STOP incident (fail-closed). Diag continuing (A27i-6) for evidence. Diagnosis agent started (read-only). Director's first failure watcher missed 'FAILED' (regex bug) - fixed. Custody AI-attested CONFIRMED 00:30 (Decision 64). Missed the 01:40 estimate.
+
+## Entry - 2026-12-15 01:53 - DIAG-A27i-5-1215.md: NO product defect. Causes: (1) KIT: admit fixture + il_alertctx.py crash (ModuleNotFoundError core; non-main import path skips helper's checked core load) - A27i-3b/3d/4/5/6/6d, D-IL-ARMED, ALERTCTX; (2) KIT: A27i-1 leftover fixture probe drop-in; (3) KIT: env check forbids PYTHON* names the template sets; (4) RULING GAP: probe drop-ins vs REFUSED_START crediting (A27i-2, 3h, D-IL-V9-rb) -> COUNCIL r5 asked; (5) LIN-L/LR/INTEGRATION undiagnosed -> diagnostician. 300 s waits on impossible windows -> early-stop gate. Fixers r16a (fixture/alertctx), r16b (il-lib/g27i). Diag still running. Agents 3/12 + Council.
+
+## Entry - 2026-12-15 01:56 - COUNCIL r5: option (b). Keep probe command lists; A27i-2/3h/D-IL-V9-rb expect precommand refusal + UNCORRELATED_STOP + one durable incident + exactly one correlated TRIP (Common probe acceptance text). No product change. D-IL-ARMED before any incident diag (incl. V9-rb); armed-before hard gate; this run's D-IL-ARMED transition PASS invalid. Contract rows replaced (r3.3). Kit parts -> r16b; contract + diag order -> r16c. Agents 5/12.
+
+## Entry - 2026-12-15 01:58 - DIAG-LIN-1215.md: no product defect. LIN-L kit (rootfiles.tar not extracted); LIN-LR TEST BUG (PEP 538 LC_CTYPE coercion in probe child; repo change -> new tip, full suites re-run); INTEGRATION kit (leftover probe drop-in from D-IL-ARMED); g07i judge_nodes sed '/' delimiter killed LR/INTEGRATION gates always. Fixers: r16d (g07i), r16e (repo test, local commit), r16b extended (probe_off). Agents 7/12. Use a FRESH diag clone for the re-run.
+
+## Entry - 2026-12-15 02:02 - r16e repo test fix COMMITTED aa265c2 (test_lr_2 reads /proc/self/environ; backup pushed); independent review started. r16a DONE (fixture + il_alertctx runpy preload; fixture 61923c88... needs re-pin after review); review sent to kit reviewer. Old diag on A27i-7 since 01:50.
+
+## Entry - 2026-12-15 02:02 - REVIEW-r16e: PASS (aa265c2 = NEW FINAL TIP candidate). Old diag (superseded, drifted state; stuck on A27i-7 since 01:50) STOPPED by director: driver pid 33852 killed, clone jarvis-b6r1-diag-261215 powered off + deleted. Step outputs kept in its run dir; per-case guest journals NOT collected (diagnostic run, disclosed). Base VMs untouched.
+
+## Entry - 2026-12-15 02:03 - Windows FULL started on aa265c2 (detached). REVIEW r4 of r16a PASS; fixture re-pinned in REVIEWED-INTERLOCK-SUMS.txt to 61923c88... (bak-r16a). r16c DONE (contract r3.3 af11357c..., diag order D-IL-ARMED before D-IL-V9). r16d DONE (g07i staging, sed + extra pipefail kill paths, ti guard; judge test 0 fails). Pending: r16b; reviews of r16b/c/d.
+
+## Entry - 2026-12-15 02:05 - REVIEW r5 (r16c diag order + contract r3.3 byte-exact; r16d g07i): PASS, no new false-pass. Waiting on r16b + its review. Windows FULL aa265c2 running.
+
+## Entry - 2026-12-15 02:08 - r16b DONE (early stop gate, probe state, env rule = Stage 9i, Council r5 il_probe_incident_case, ARMED hard gate; t_r16b_kit 116/116; t_ilj 101/101; 5 dry runs FAIL 0 incl. IL-review PASS with re-pinned sums). Review r6 started. Live kit test of r16 kit started in parallel (repeat if review changes files).
+
+## Entry - 2026-12-15 02:10 - REVIEW r6 of r16b: PASS; r16 kit (19 files, hashes in REVIEW-interlock-kit.md r6) reviewed for the diag re-run. Live kit test on aa265c2 running.
+- director ran t_r16b_kit.py (Git bash): 116/116 OK; t_ilj_cases.py 101/101 OK.
+
+## Entry - 2026-12-15 02:13 - LIVE KIT TEST aa265c2 + r16 kit: OVERALL FAIL (only T8: refusal-line + no-main-execution). Real cause captured: the HALT ExecStartPre refusal line was journaled with _EXE=/usr/bin/dash and _CMDLINE = the HALT pre-command text, so ilj.py classed it main. Fail-safe kit classifier bug (T8-pre-exit exactly one exited/3; no ExecStart; no Started). T8 fixer resumed (r16t8). Same judge is used by A27i-1 / D-IL-V9-halt, so fix before the diag. T10/T11 PASS.
+## Entry - 2026-12-15 02:16 - r16t8 DONE (ilj.py exact HALT cmdline match, both plain and journald-quoted forms; t_ilj 113/113; t_r16b 116/116; real T8 capture re-judged 0 FAIL). Review r7 started; live kit test re-run started in parallel.
+
+## Entry - 2026-12-15 02:17 - REVIEW r7 of r16t8: PASS, no false-pass (exact match only; journald quoting confirmed for this fixed argv; fails closed if the unit HALT line changes). Reviewed kit = r6 list with ilj.py e019d9e5.
+
+## Entry - 2026-12-15 02:21 - LIVE KIT TEST aa265c2 + reviewed r16 kit (ilj e019d9e5): OVERALL PASS (iltest-r16-2; T8/T10/T11/sweep PASS; LIVE-DONE failed=0). Starting FRESH diag rehearsal jarvis-b6r1-diag-261215b on aa265c2.
+
+## Entry - 2026-12-15 02:26 - DIAG2 (jarvis-b6r1-diag-261215b, aa265c2): enrollment + custody (AI, D64) OK, interim FAIL 0. D-IL-S12-detect FAILED: kit expects verify exit 1, product exits 4 'STOP: B0 finding ... present: jarvis-restart-block-check' (fail-closed; same in diag1; not covered by earlier diagnosis). Read-only diagnostician started. Diag2 continuing (S12-clean exit 0).
+
+## Entry - 2026-12-15 02:28 - OWNER: keep going through the night. DIAG2 D-IL-ARMED FAILED: incident/leg_halt/leg_rb journaled twice (post-stop then handler) before leg_trip; kit expects once. Plan: let diag2 finish, then one batched diagnosis/fix round.
+
+## Entry - 2026-12-15 02:30 - DIAG-S12-1215.md: KIT EXPECTATION BUG. Contract 4.8: verify runs C8 at step 14, failure exits 4 (exit 1 rule is prepare/commit only); product exit 4 correct; no Council needed. Fix Diag.ps1 L279/310-315/262 + RESULT L45 (batched with DIAG2 fixes). Runbook L2469 wording ('refuses') -> open follow-up for the next reviewed runbook revision (changing it now would move the tip).
+
+## Entry - 2026-12-15 02:41 - DIAG2 FINISHED 02:40 (FAIL count 281; clone deleted). NOW PASSING: LIN-L, LIN-LR, INTEGRATION, STOPORDER, A27i-0/1/2, A27i-3hc (r5 probe incident judge live-confirmed), D-IL-V9 (rb+halt), ALERTCTX, S12 stop/verify/residual/clean, A27i-9 + verify. FAILING: S12-detect (kit expectation, diagnosed), D-IL-ARMED + whole admitted-start family (3b, 3d, 4, 5, 6*, 7, 8). Batched diagnosis finishing. Windows FULL aa265c2 resumes (no VM).
+
+## Entry - 2026-12-15 02:43 - DIAG2-1215.md: PRODUCT DEFECT confirmed by director (145 ADMISSION_ERROR 'BindingError: unexpected file mount: jarvis-clean-exit' in collected guest logs; 0 real admissions): marker + record dirs are separate self-bind mounts via drop-in ReadWritePaths; open_marker_dir refuses cross-mount. Kit judge bug: incident-ordered (admission + post-stop both journal incident/HALT/RB by design). OWNER DECISION 65: keep going all night. Council r6 on the design; kit fixes in parallel. Linux FULL aa265c2 queued (superseded if the tip moves).
+
+## Entry - 2026-12-15 02:45 - r17b DONE (Diag.ps1 S12-detect expects exit 4 + STOP naming residual; 73d0c090...; dry run FAIL 0; expression tested 4 cases). Pending: r17a judge, Council r6.
+
+## Entry - 2026-12-15 02:47 - r17a DONE (ilj per-source incident-ordered; t_ilj 126/126; t_r16b 116/116; 4 real captures re-judged PASS; Council r2 F-3 confirms). Review r8 (r17a+r17b) started. Council r6 still writing.
+
+## Entry - 2026-12-15 02:48 - OWNER DECISION 66 (going to sleep): keep awake (done), protected files per Council ruling OK, Council decides owner-level questions (overrulable; irreversible parked), morning summary + checklist. REVIEW r8 (r17a judge, r17b S12): PASS. Council r6 pending.
+
+## Entry - 2026-12-15 02:49 - COUNCIL r6: AMEND, option (a): /var/lib/jarvis-interlock-v2 (root 0755) with records/ (root 0700) + clean-exit/ (jarvis 0700) as the single interlock write path; base unit ReadWritePaths line + comment change (Decision 44 unit may change); safety_binding.py byte-identical; [P-DIR] interlock_marker.py; narrow enroll C8(d) extension (new enroll pin); new Linux-root platform admission integration test; contract r3.4 + runbook texts; full re-pin + re-review; PR #94 affected platform/enrollment gates must re-run. Fixers started: product code+tests, runbook, contract r3.4, kit r18. Owner away (asleep) from now; Decisions 65/66 govern.
+
+## Entry - 2026-12-15 02:54 - CONTRACT r3.4 DONE (335c3ebe...; backup .bak-ilv2-r6; programmatic byte-check of all ruled texts PASS). Pending: product code, runbook, kit r18; then one combined independent review.
+- WINDOWS FULL aa265c2: PASS 5801 passed / 0 failed (21/21 chunks, END). Superseded once the r6 tip lands, but confirms aa265c2 green. Linux FULL aa265c2 running (clone jarvis-lnx-b6r1-final-aa265c2).
+
+## Entry - 2026-12-15 03:04 - RUNBOOK r6 committed a17defe (ruled texts byte-match; 17 bash blocks bash -n OK; HALT lint OK; Stage 9 mirror matches new unit; added 5th pin SHA_UNIT=REPLACE_WITH_REVIEWED_UNIT_SHA256 implementing ruled 'verify base fragment against its independent review pin' - kept, reviewer to confirm). 6 tests hard-code old write-path line -> product agent. Kit r18 told to fill SHA_UNIT + extend sums format.
+
+## Entry - 2026-12-15 03:11 - LINUX FULL aa265c2: PASS 5745 passed / 0 failed / 238 skipped / 2 xfailed, pytest exit 0 (19:16; clone deleted). Superseded by the r6 tip, but confirms aa265c2 green on Linux (vs 3dd8b5b 5559).
+
+## Entry - 2026-12-15 03:16 - KIT r18 DONE (Council r6 layout: paths, mount-ID inventory, inv-layout, SHA_UNIT fill + review-record unit line, C8(d) both paths, 4 new S12 residue controls, D-IL-R6-prep/ADMISSION/after gate after D-IL-ARMED, A18/V9-1i, incident class pins; t_ilj 153/153, t_r16b 155/155, lnodes 22/0, g07i judge 0 fails; dry runs 1 expected FAIL each = unit pin not yet in review record). Waiting on product code; then combined reviews.
+
+## Entry - 2026-12-15 03:20 - PRODUCT r6 COMMITTED: eba4271 (death-check shared parent pin + children same mount, drop-in, base unit, interlock_marker, enroll C8(d)), 0539fc0 (10 test files; r3 inventory unchanged; new gated test_r6_ cases). safety_binding byte-identical; no P-LIST. Windows targeted 868 passed (4 pre-existing cross-file fixture errors, same at aa265c2). Candidate hashes: dc f36d94bc, rbc 0f81cfce (same), alert df03f6b1 (same), dropin 6346f3da, enroll e4023016, unit 7845cad0. Backup pushed. Next: code review, Council r7 (neg control form, alias refusal scope, transient derivatives), kit r19 reconcile, Windows full on 0539fc0.
+
+## Entry - 2026-12-15 03:27 - COUNCIL r7: AMEND 1 (gate negative control = full admission via reviewed derivative as ExecStartPre=+, one case per child bind, ADMISSION_ERROR, no PENDING; code probe kept as supporting), 2 confirmed + exact operator guidance text (runbook), AMEND 3 (kit builds derivatives; pins kit/jarvis-death-check-r6-admit and -r6-poststop), 4 + 5 confirmed. Windows FULL 0539fc0 stopped by director (superseded: runbook text change coming).
+
+## Entry - 2026-12-15 03:28 - CONTRACT r3.5 DONE (003848c4...; Council r7 texts byte-exact; bak-ilv2-r7). Pending: runbook r7 commit, kit r19, code review r6.
+
+## Entry - 2026-12-15 03:31 - RUNBOOK r7 committed bb9f02b (operator guidance x4, prose only; runbook tests 207 passed 0 failed). Candidate tip bb9f02b, backup pushed. Starting Windows FULL on bb9f02b (re-run if the code review changes code).
+
+## Entry - 2026-12-15 03:31 - REVIEW-r6-code: PASS-WITH-FIXES (no production/unit/runbook blocking defect; safety_binding identical; no P-LIST; enroll narrow C8(d) ok; r7 item 2 matches code). Fixes: F1 enroll C8(d) tests never exercise entry/mount/ACL/symlink checks; F2 integration watch.errors dropped; N1 cross-namespace mount assert meaningless; N3 runbook grep prefix; N4 README; N5 RESULT errors; derivative raw vs LF sha. Windows FULL bb9f02b stopped (superseded).
+
+## Entry - 2026-12-15 03:35 - RUNBOOK N3 committed 7ceaa89 (step 9 alias grep ^JARVIS_CLEAN_EXIT; step 4 reserved-name pattern widened to same prefix - reviewer to confirm). Runbook tests 207 passed. Waiting: product review fixes, kit r19.
+
+## Entry - 2026-12-15 03:36 - REVIEW FIXES committed 59e9863 (F1 direct _interlock_dir_findings tests a-g, F2, N1, N4, LF pin, N5); director verified product files unchanged since 0539fc0. Backup pushed. Re-check sent to code reviewer.
+
+## Entry - 2026-12-15 03:36 - KIT r19 DONE (exact r6 node IDs/env; private repo copy for r6 gate; derivatives admit 14c05fa3 / poststop f500bab4 via deterministic generator, one-line identity diff each; D-IL-R6-NEG-records/-clean-exit full-admission negative rows; Get-InterlockReview -WithR6Derivatives; suites all pass; 4 dry runs FAIL 0 with scratch sums). Open: mount IDs captured by separate + probe, not inside admission process (r7 item 1 vs item 3) -> COUNCIL r8 asked. Kit review r9 (r18+r19) started.
+- Windows FULL started on 59e9863 (detached).
+
+## Entry - 2026-12-15 03:39 - COUNCIL r8: option (b) - admission derivative loader may emit one reviewed read-only in-process mount observation (parent + both children st_dev/mnt_id via fdinfo) before main(); gate uses it (same _PID/_BOOT_ID/unit/invocation as refusal); separate probe supporting only; exact replacement sentence for r7 item 1. Kit r20, contract r3.6 started; kit reviewer told.
+
+## Entry - 2026-12-15 03:39 - REVIEW-r6-code r2 re-check: PASS. FINAL TIP 59e9863. Reviewed LF sha256: dc f36d94bc, rbc 0f81cfce, alert df03f6b1, dropin 6346f3da, unit 7845cad0, enroll e4023016. Condition: Linux-only C8(d) tests a-g must pass on the VM (Linux full). Queuing Linux FULL 59e9863 (waits for Windows).
+
+## Entry - 2026-12-15 03:40 - CONTRACT r3.6 DONE (638d0998...; Council r8 texts byte-exact). Pending: kit r20, kit review r9 + reissued sums; Windows FULL 59e9863 running; Linux FULL queued.
+
+## Entry - 2026-12-15 03:42 - REVIEW-interlock-kit r9 (r18/r19): PARTIAL PASS - everything not replaced by r20 passes; derivatives rebuilt byte-identical by reviewer; pins computed (admit withheld until r20). Waiting for kit r20.
+
+## Entry - 2026-12-15 03:45 - KIT r20 DONE (admit derivative 3898986c with in-process B6R1-ADMIT-MOUNTS observation; gate judges only it; r6neg cases 78/78; all suites pass; rehearsal dry run FAIL 0 with scratch sums). Final kit review r9 + reissued sums requested.
+
+## Entry - 2026-12-15 03:47 - REVIEW-interlock-kit r9 FINAL: PASS-WITH-FIXES (r18/r19/r20 + derivatives rebuilt identical; no false-pass). Reissued REVIEWED-INTERLOCK-SUMS (8 lines, 8666c182...) swapped in (old kept as .bak-r16). Required fix: gd-r6neg.sh must read back the transient unit's effective properties and require exactly one BindPaths child (kit r21). Starting live kit test on 59e9863.
+
+## Entry - 2026-12-15 03:50 - KIT r21 DONE (gd-r6neg effective-property read-back vs installed platform unit, exactly one child BindPaths; il_r6neg effective subcommand; cases 112/112; rehearsal dry run with reissued sums FAIL 0; kit.sha256 157bba1c). Review r10 requested. Live kit test on 59e9863 running.
+
+## Entry - 2026-12-15 03:52 - REVIEW r10 of r21: FAIL (blocking false-FAIL: EnvironmentFiles prints one line per entry; effective() requires one line per key). Kit r22 fix requested.
+
+## Entry - 2026-12-15 03:53 - LIVE KIT TEST 59e9863 (r20 kit): OVERALL FAIL - all T*-inv rows crash (ilj.py traceback) after 'id: jarvis: no such user' on the unenrolled throwaway clone (r6 clean-exit owner jarvis). Harness setup gap from r18, not product. T10/T11 PASS. Folded into kit r22.
+
+## Entry - 2026-12-15 03:57 - KIT r22 DONE (r10 multi-line fix + ExecStartPreEx all lines; ilj inv exceptions -> FAIL rows; harness creates jarvis account + r6 layout). Suites pass; rehearsal dry run FAIL 0; kit.sha256 da9da4da. Review r11 started; live kit test re-run started.
+
+## Entry - 2026-12-15 03:58 - REVIEW r11 of r22: PASS. Reviewed kit identity kit.sha256 da9da4da (42 files). Reissued sums still valid. Live kit test re-run in progress.
+
+## Entry - 2026-12-15 04:03 - LIVE KIT TEST 59e9863 + reviewed r22 kit: OVERALL PASS (iltest-r6-2; T8 75 rows, T10, T11, sweep; LIVE-DONE failed=0). Starting DIAG3 jarvis-b6r1-diag-261215c on 59e9863 (reviewed kit da9da4da, sums 8666c182, enroll e4023016).
+
+## Entry - 2026-12-15 04:16 - Director's diag3 wait watcher was reaped by Claude Code (low memory, 2.25 GB avail); not restarted (diag3 is a detached process, alive). DIAG3 progress: PASS so far incl. A27i-4 two clean cycles (ADMISSION DEFECT FIXED live), D-IL-ARMED, all S12 incl 4 new residue controls, A27i-0/1/2/3b/3hc, V9, ALERTCTX, INTEGRATION, LIN-L/LR. FAILED so far: D-IL-R6-ADMISSION, D-IL-R6-NEG-records, D-IL-R6-NEG-clean-exit, A27i-3d. Read-only diagnostician started.
+
+## Entry - 2026-12-15 04:36 - DIAG3 FINISHED 04:32 (38 FAIL rows / 8 groups). DIAG3-1215.md: NO product defect. 1 TEST BUG (integration show() overwrites repeated ExecStartPreEx lines - moves tip), 7 KIT BUGS (3d judge, 5f/5g marker, lock holder inherits flock, replay incident id, 8b <=1 TRIP, 8c-ok exit 0, 8d-second per-source), 2 ruling mismatches + 1 scope -> COUNCIL r9 asked (Decision 66: Council decides). Windows FULL 59e9863 + queued Linux 59e9863 stopped (superseded by test fix).
+
+## Entry - 2026-12-15 04:38 - TEST FIX committed 5eaf45d (integration show() keeps repeated Exec* lines; other repeats fail). Only that test file changed. Backup pushed. Windows FULL started on 5eaf45d. Quick review requested.
+
+## Entry - 2026-12-15 04:38 - COUNCIL r9: (1) option C - NEG details 'BindingError: unexpected file mount: records|clean-exit' (kit-only); (2) A27i-7-refusing = INDETERMINATE delivered=UNKNOWN (exact row); (3) r5 common probe acceptance extends to A27i-3d (exact row); (4) A27i-8b zero or one TRIP from recorded child PID; (5) other kit fixes confirmed. Kit r23 finalizing; contract r3.7 started.
+
+## Entry - 2026-12-15 04:38 - REVIEW r3 of 5eaf45d: PASS (test-only; product pins unchanged). FINAL TIP 5eaf45d. Windows FULL 5eaf45d running.
+
+## Entry - 2026-12-15 04:40 - CONTRACT r3.7 DONE (f999e5c1...; Council r9 texts byte-exact; A27i-7-refusing/3d/8b rows inserted as new text - not previously in contract). Waiting: kit r23.
+
+## Entry - 2026-12-15 04:45 - KIT r23 DONE (DIAG3 kit fixes + Council r9 rows; t_r23_diag3 33/33; all suites; rehearsal dry run 5eaf45d FAIL 0; kit.sha256 fec4cbb2). Review r12 started; live kit test on 5eaf45d started.
+
+## Entry - 2026-12-15 04:48 - REVIEW r12 of r23: PASS-WITH-FIXES. Required: 6c lock-release check false pass (/proc/locks pid = exited flock caller). Plus 3 recs (8b empty pid FAIL, 5f/5g marker group, 3d inventory compare). Kit r24 started.
+
+## Entry - 2026-12-15 04:49 - LIVE KIT TEST 5eaf45d + kit r23: OVERALL PASS (iltest-r23-1; T8 75 rows, T10, T11, sweep; LIVE-DONE failed=0). Windows FULL 5eaf45d kernel chunk PASS 3800/0. Waiting: kit r24 (lock-release fix) + its review, then diag4.
+
+## Entry - 2026-12-15 04:52 - KIT r24 DONE (lock check, 8b pid at judge time - real bug, 5f/5g group, 3d inventory compare; t_r23 47/47; dry run FAIL 0; kit.sha256 bd96ed6c). Review r13 started. Starting DIAG4 jarvis-b6r1-diag-261215d on 5eaf45d in parallel (re-run if r13 changes files).
+
+## Entry - 2026-12-15 04:54 - REVIEW r13 of r24: PASS (reviewed kit bd96ed6c = diag4 kit). Rec: 3d restored-record custody check -> kit r25 before Clone A.
+
+## Entry - 2026-12-15 04:58 - KIT r25 DONE (3d restored-record custody row + compare without inode; Clone A dry run FAIL 0 kit fbee5e64; Diag dry run FAIL 0 kit 52b818f1). Review r14 started.
+
+## Entry - 2026-12-15 04:59 - REVIEW r14 of r25: FAIL (merged line g27i ~L306 drops A27i-3d read-back + false FAILs custody row; no false-pass). Kit r26 fix + merged-line sweep + static lint requested. Clone A must not use r25.
+
+## Entry - 2026-12-15 05:04 - KIT r26 DONE (merged line split; sweep: no other merges in shipped kit; new lint t_kit_lint.py L1-L4 in t-static; dry runs FAIL 0; Clone A kit f8560cd8, Diag kit 080f5458). Review r15 started.
+
+## Entry - 2026-12-15 05:05 - REVIEW r15 of r26: PASS. Reviewed kits: Clone A f8560cd8 (32), Diag 080f5458 (42).
+
+## Entry - 2026-12-15 05:20 - DIAG4 PASS (jarvis-b6r1-diag-261215d, 5eaf45d, reviewed kit r24 bd96ed6c): FAIL count 0; results.tsv 4250 rows: 3502 PASS, 743 RECORDED, 0 FAIL (director-verified). Incl. D-IL-R6-ADMISSION (3 r6 nodes PASS), both R6-NEG, D-IL-ARMED transition, S12 + 4 residue controls, A27i-0..9. Clone deleted; protected VMs recorded. Queuing Linux FULL 5eaf45d; restarting AI custody watcher (8 h).
+
+## Entry - 2026-12-15 06:02 - FINAL SUITES on 5eaf45d PASS (director-verified): Windows 5828 passed / 0 failed (21/21 chunks); Linux 5781 passed / 0 failed, pytest exit 0 (incl. Linux-only C8(d) a-g). FORMAL CLONE A starting (jarvis-b6r1-a-261215, kit r26 f8560cd8, sums 8666c182, enroll e4023016, AI custody D53/D64).
+
+## Entry - 2026-12-15 06:57 - FORMAL CLONE A PASS (jarvis-b6r1-a-261215-20261215T003257Z, 5eaf45d, kit r26): FAIL count 0; 3119 PASS, 672 RECORDED, 2 NOT-RUN by contract (A19g, NOT-RUN-by-contract), 3 'HALT' = PASS forbid-line rows whose names contain '|' (split TSV column; text PASS); A27i 0 FAIL; A7i 3/3 PASS. Clone deleted; protected VMs recorded. HP-AUTH-B6R1-V9D-261214 CONDITIONS MET (kit review r15 PASS, live kit test PASS, diag4 PASS, Linux 5781/0 + Windows 5828/0 on 5eaf45d, Clone A PASS; date 2026-12-15). STARTING CLONE B V9 jarvis-b6r1-v9-261214 under V9D-261214 (Decisions 50/58/61).
+
+## Entry - 2026-12-15 07:02 - CLONE B V9 PASS (jarvis-b6r1-v9-261214-20261215T012730Z, 5eaf45d, HP-AUTH-B6R1-V9D-261214): FAIL count 0; 297 PASS, 38 RECORDED, 1 NOT-RUN (A2-wheels by design). V9-3-interlock all checks PASS (HALT removed only in v9-03-release.sh; restart-block refused start; no admission/main/incident/TRIP). V9-8 halt-pre refusal PASS (cmdline-present T8 shape live). HALT re-asserted (98-halt-recheck). Clone deleted; protected VMs recorded. V9E NOT used. ALL PROOFS PASSED.
+
+## Entry - 2026-12-15 07:02 - PR #94 branch b6r1/integration-final FAST-FORWARDED 3dd8b5b -> 5eaf45d (18 commits, plain push, no force; Decision 62(1)). master untouched.
+
+## Entry - 2026-12-15 07:06 - PR #94 v4 body drafted (59,255 chars + 39,633-char companion comment). Director checks: S12 wording fix is in a17defe (not 7ceaa89) - correct the draft. A28 optional hermetic suite on Clone A RECORDED rc=1: 48 failed / 5719 passed (not gated; 12-12 A28 was rc=2 with 2 collection errors) - must be explained and disclosed before publishing; read-only diagnosis started. PR body not published yet. All 14 PRs MERGEABLE drafts.

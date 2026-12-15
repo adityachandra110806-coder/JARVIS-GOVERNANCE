@@ -1,0 +1,17 @@
+RULING: COUNCIL-b6r1-interlock-v2-r4
+
+**Adopt option (a).** Keep `SHA_RBC`, `SHA_DC`, `SHA_ALERT`, and `SHA_DROPIN` as `REPLACE_WITH_REVIEWED_SHA256` in the committed Stage 9i block. Keep `<REVIEW-ID>` as an operator field and record the actual review reference in the run evidence. For this candidate, the reference is `REVIEW-interlock-kit.md`, with `REVIEWED-INTERLOCK-SUMS.txt` as its machine-readable companion. The operator or proof kit fills the four assignments in the execution copy. [Stage 9i](D:/jarvis-work/b6r1/final/02-DOCUMENTATION/03-governance/HARDWARE_RUNBOOK.md:1525) · [Independent review](D:/jarvis-work/b6r1/REVIEW-interlock-kit.md) · [Reviewed sums](D:/jarvis-work/b6r1/REVIEWED-INTERLOCK-SUMS.txt)
+
+I verified that `b4a6f08` is the worktree tip and that the two commits above `1573d9c` touch only the runbook. All four deployment blob hashes match the independent sums at both commits. The fifth sum matches the proof fixture. The maintenance helper matches its separate Stage 5b pin at both commits. Stages 3 and 9 use the same operator-supplied full commit ID. [Stage 3](D:/jarvis-work/b6r1/final/02-DOCUMENTATION/03-governance/HARDWARE_RUNBOOK.md:313) · [Stage 9](D:/jarvis-work/b6r1/final/02-DOCUMENTATION/03-governance/HARDWARE_RUNBOOK.md:1070)
+
+Contract r3.2 §8.6a and ruling r1 Condition 5 require comparison of source and installed hashes against the review record. Ruling r2 requires that `SHA_ALERT` come from independent review. Ruling r3 addresses the Linux test inventory. None prescribes where the four values must be stored. The current kit checks the independent sums against the selected commit, extracts Stage 9i from that commit, requires each exact placeholder line once, substitutes the four values, and checks the installed bytes. That makes the independent review record the source of the expected values for both operator and proof runs. [Contract §8.6a](D:/jarvis-work/blockers/CONTRACT-B6-R1.md:2225) · [Ruling r1](D:/jarvis-work/council/COUNCIL-b6r1-interlock-v2-r1-RULING.md:56) · [Ruling r2](D:/jarvis-work/council/COUNCIL-b6r1-interlock-v2-r2-RULING.md:41) · [Ruling r3](D:/jarvis-work/council/COUNCIL-b6r1-interlock-v2-r3-RULING.md) · [Host verification](D:/jarvis-work/b6r1/vmproof/lib/B6R1-Common.ps1:357) · [Guest installation](D:/jarvis-work/b6r1/vmproof/guest/il-lib.sh:281)
+
+**Exact replacement for the carried-over plan instruction quoted in the sheet**
+
+> Keep the four SHA-256 placeholders in the committed Stage 9i block. For this candidate, record `REVIEW-interlock-kit.md` and its companion `REVIEWED-INTERLOCK-SUMS.txt` in the run evidence with the full reviewed commit ID. Verify the four sums against that commit’s blobs. Fill the four assignments exactly once in the execution copy of Stage 9i using those verified sums. STOP before installation if a required value is missing or differs from the reviewed bytes. Verify installed bytes against the same sums.
+
+The plan instruction is the only wording that requires replacement under this ruling. The existing contract requires the Windows and non-root Linux full suites on the final independently reviewed tip before formal Clone A. This ruling requires no pinning commit ahead of those suites. [Full-suite gate](D:/jarvis-work/blockers/CONTRACT-B6-R1.md:1664)
+
+Second-person check pending (Javed).
+
+END OF RULING

@@ -516,3 +516,186 @@ One required runbook text fix is R2-F1: Stage 13 test 1 must wait for the alert 
 terminal record before stop and `reset-failed`. It does not block A27i. Before formal proof:
 C8 Linux and LR gates plus TI on the diagnostic clone, including the failed-unit InvocationID
 attribution row.
+
+---
+
+## r3 - R2-F1 fix review (independent, 2026-12-14)
+
+Reviewer: a different independent Opus reviewer. The original r1/r2 reviewer agent no longer
+exists. I did not write this change. Read-only: the repo was not edited.
+
+Scope: commit ec4c62f on b6r1/integration-final (parent 1573d9c), as the R2-F1 fix. Checked
+against R2-F1 above, RESULT-r2f1.md, CONTRACT-B6-R1 r3.1 §8.9 and the r1/r2 rulings. Line
+numbers are HARDWARE_RUNBOOK.md at ec4c62f.
+
+### r3 VERDICT: PASS-WITH-FIXES (one blocking fix, F1)
+
+Verified:
+- **Diff scope.** `git diff --stat 1573d9c ec4c62f` shows only
+  02-DOCUMENTATION/03-governance/HARDWARE_RUNBOOK.md (+47/-1).
+- **Placeholders.** `REPLACE_WITH_REVIEWED_SHA256` appears 4 times in both blobs and does not
+  appear in the diff.
+- **Terminal line format** (from source at 1573d9c):
+  - deploy/cp0708/jarvis-death-check:1475-1476 emits
+    `JARVIS-INTERLOCK-TERMINAL mode={mode} unit={UNIT} invocation={state['invocation']} class={state['class']} rc={rc}`
+    from `main`'s `finally`, once per run, via `journal()` (stderr, :278-279).
+  - UNIT is `jarvis-platform.service` (:50) and EXIT_OK is 0 (:122).
+  - Alert mode sets `state["invocation"] = MONITOR_INVOCATION_ID` only when MONITOR_UNIT is the
+    platform and the ID is 32-hex; otherwise it uses its own ID with UNCORRELATED_CALLBACK
+    (:1319-1328).
+  - The journal-only refusal sets `class=REFUSED_START` and returns EXIT_OK (:1357-1365).
+  - So with `-o cat`, the whole-line `want` at runbook:2696 is exactly the benign alert record.
+    Every other path (existing incident, DUPLICATE, CHECK_ERROR, UNCORRELATED) changes either
+    `class=`, `rc=` or `invocation=`.
+  - The alert unit is `Type=oneshot` with one ExecStart, so it emits one TERMINAL per run.
+- **INCIDENT line.** `JARVIS-INTERLOCK-INCIDENT id=... class=... unit=...` (:872). Incidents are
+  journalled only by admission (ExecStartPre) and post-stop, both in jarvis-platform.service, and
+  by alert. Replay is operator-only.
+- **STATE-WRITER-TRIP line.** core/state_writer.py:741 `_journal` emits
+  `STATE-WRITER-TRIP peer_uid=...` as a bare stderr print (no logging prefix), so `^STATE-WRITER-TRIP `
+  is correct. The socket is `Accept=no` with `Service=jarvis-state-writer.service`, so the unit
+  name is right.
+- **Ordering.** Nothing stops or reset-fails the unit before the loop's `break`. The loop
+  (2690-2725) comes before the evidence capture (2729), `systemctl stop` (2734), the after
+  inventory (2763) and `reset-failed` (2766). Every early exit is `fail` (exit 1 from the
+  subshell).
+- **Wait can succeed.** For a correctly classified refusal, the line is emitted last. The oneshot
+  then becomes inactive, which the poll accepts; a GC'd instance also shows `inactive`. A
+  post-stop or alert incident changes the class, so it fails by timeout or by the INCIDENT check.
+- **`bash -n`** on D:\jarvis-work\b6r1\r2f1\test1-block.sh: rc 0 (Git bash 5.2).
+- **smoke.sh** needs env vars from a driver. Run bare, it times out (correct fail-closed for an
+  empty journal). With my driver:
+  - pass: correct line and inactive;
+  - fail by timeout: active state, wrong or suffixed invocation;
+  - fail: small INCIDENT, small TRIP, a second TERMINAL;
+  - TRIP text not at column 0 is ignored (correct).
+
+### Findings
+
+**F1 (BLOCKING, false pass): `printf | grep -q` under `set -o pipefail` hides a match on large logs.**
+Runbook:2703 (INCIDENT) and 2708 (STATE-WRITER-TRIP).
+- How it fails: `grep -q` exits at the first match. If the captured log is bigger than the pipe
+  buffer (about 64 KiB), `printf` then takes SIGPIPE. With pipefail, the pipeline status is 141,
+  so the `if` is false and the check is silently skipped.
+- Reproduced (Git bash 5.2):
+  - A 300 KB log with the INCIDENT line first gave `MISS rc=141` 5 out of 5 times.
+  - In smoke.sh with large logs, both the BIG-incident and BIG-trip cases print LOOP-OK, a false
+    pass.
+- Exposure: a writer journal after the cursor can be large (refusal lines), and so can an
+  incident's journalled canonical JSON (up to 16 KiB each) plus legs.
+- Not affected: the `-c` counts (2711, 2722), which read to EOF, and the InvocationID check
+  (2694), which is tiny and fails closed.
+
+Exact replacement for runbook lines 2703-2705:
+```
+    # Shell pattern tests, not "printf | grep -q": with pipefail, grep -q exiting at the first match
+    # SIGPIPEs printf on a log over the pipe buffer and the pipeline status hides the match.
+    case "$il_log" in *JARVIS-INTERLOCK-INCIDENT*)
+      fail "an interlock incident was logged: $(grep 'JARVIS-INTERLOCK-INCIDENT' <<<"$il_log")" ;;
+    esac
+```
+Exact replacement for runbook lines 2708-2710:
+```
+    case $'\n'"$writer_log" in *$'\n''STATE-WRITER-TRIP '*)
+      fail "a new STATE-WRITER-TRIP was logged since the test started" ;;
+    esac
+```
+I tested these in a scratch copy of smoke.sh: `bash -n` rc 0. All cases behave as above, and
+BIG-incident and BIG-trip now FAIL. A TRIP at a later line start is caught; a non-column-0
+mention is not. The V9-3 kit wait should avoid the same pattern.
+
+**N1 (non-blocking): "no death-check admission" is still prose-only.**
+Runbook:2792. In practice the python check at 2740-2752 covers it: a HALT ExecStartPre exit 3
+for the marker's invocation means later precommands did not run. A belt-and-braces option is to
+fail on `JARVIS-INTERLOCK-ADMITTED` or `JARVIS-INTERLOCK-ADMISSION-FLAG` in
+/tmp/jarvis-test1-journal.json beside the RESTART-BLOCK-REFUSAL check at 2760.
+
+**N2 (non-blocking): a wait failure exits before the evidence captures (2729-2732).**
+The unit stays failed, so the evidence is still in systemd and the journal. Add one prose
+sentence: "On a wait failure do not run stop or reset-failed; leave the unit failed with HALT
+asserted for HP recovery to archive."
+
+**N3 (non-blocking, note): residual risks to confirm live.**
+These are already listed in RESULT-r2f1:
+- journalctl returns rc 0 for an empty `--after-cursor` result;
+- the failed unit keeps its InvocationID until the handler queries it;
+- the handler finishes within 300 s. Its TimeoutStartSec is 240 s, so a slow handler is killed,
+  becomes `failed`, and has no rc=0 line, which fails closed.
+
+### Deviations in RESULT-r2f1.md
+
+1. **`inv_id` instead of `inv`: ACCEPT, required.** `inv` is the inventory prefix used at 2763-2764.
+2. **Start-success guard (`start_rc -ne 0`): ACCEPT.** No OnFailure runs on success, and 2738
+   still fails "unexpectedly succeeded" after the stop.
+3. **No stop or reset-failed on wait failure: ACCEPT.** This is the fail-closed choice. It keeps
+   the handler's inputs and matches "On any failure, stop with HALT in place". See N2.
+4. **INCIDENT scope limited to the platform and alert-instance journals: ACCEPT.** Those are the
+   only units where jarvis-death-check opens incidents in this flow (admission and post-stop run
+   in the platform unit, alert in the instance). This matches TI.
+
+### Binding texts
+
+Nothing in the contract §8.9 (r3.0 Condition 5 text, r3.1 Condition 2) or in the rulings
+conflicts with the change. r1 Condition 6 ("bounded deadline ... unique handler terminal
+record") binds V9-1, V9-3 and V9-8; the runbook adopts it for test 1, which is consistent. The
+r2 Condition 2 inventory flow is unchanged.
+
+Path: D:\jarvis-work\b6r1\REVIEW-interlock-code.md. **r3 VERDICT: PASS-WITH-FIXES.**
+BLOCKING: F1, the pipefail and `grep -q` false pass at runbook:2703 and :2708, with exact
+replacements above. After F1 is applied as written, R2-F1 is closed. A live run is still
+required.
+
+---
+
+## r3b - re-check of b4a6f08 (independent, 2026-12-14)
+
+Same independent reviewer as r3. Read-only.
+
+Scope: commit b4a6f08 (parent ec4c62f). The coming placeholder-hash commit is out of scope.
+Line numbers are HARDWARE_RUNBOOK.md at b4a6f08.
+
+### r3b VERDICT: PASS
+
+R2-F1 is closed at b4a6f08, pending a live run (N3 stands).
+
+### Checks
+
+- **Diff scope.** Only 02-DOCUMENTATION/03-governance/HARDWARE_RUNBOOK.md (+19/-10).
+  `REPLACE_WITH_REVIEWED_SHA256` still appears 4 times, and the diff does not touch it.
+- **F1.** The INCIDENT and STATE-WRITER-TRIP checks are byte-for-byte the r3 replacement text,
+  including the comment.
+- **InvocationID check.** It is now
+  `case "$inv_id" in *[!0-9a-f]*|'') fail ... esac; [ "${#inv_id}" -eq 32 ] || fail ...`.
+  I tested it: 32 lowercase hex passes. Each of these fails: uppercase, 31 or 33 characters,
+  empty, an embedded newline, a non-ASCII byte. Bash >= 5.0 sets `globasciiranges` by default, so
+  the range is ASCII.
+- **N1.** The wait fails if the platform or alert-instance journal shows `JARVIS-INTERLOCK-ADMITTED`
+  or `JARVIS-INTERLOCK-ADMISSION-FLAG`.
+  - Both strings match the emitters at 1573d9c: jarvis-death-check:1218 (`resolve`/admitted) and
+    :1138 (`refused_by_flag`).
+  - Only admission mode (ExecStartPre, platform unit) reaches either line, so the scope is right.
+  - Both are substring `case` tests (SIGPIPE-safe). An over-match can only cause a false FAIL.
+- **N2.** The r3 sentence is in the prose, verbatim.
+- **No new false pass.**
+  - I extracted the block at b4a6f08 (2691-2731) verbatim, shortened only the bound to 3 s, and
+    ran my r3 driver plus three new cases.
+  - Each of these FAILs: active handler, small and 300 KB INCIDENT, small, 300 KB and later-line
+    TRIP, a suffixed invocation, two TERMINAL lines, ADMITTED, ADMISSION-FLAG, a 300 KB
+    ADMITTED-first log.
+  - Only "correct line + inactive" passes, and so does "TRIP text not at column 0" (correct).
+  - `bash -n` gives rc 0 for test1-block-r2.sh, smoke-r2.sh and my extract.
+  - smoke-r2.sh's loop body equals the runbook text apart from the bound.
+
+### Two greps left as-is: both ACCEPT
+
+- **Stage 9i, lines 1722-1723.** `printf '%s\n' "$post" | grep -q ... || fail`.
+  - A match is required to continue. A SIGPIPE status can therefore only turn a match into
+    `fail`, a false FAIL that is fail-closed, never a false pass.
+  - `$post` is one ExecStopPostEx line, far below the pipe buffer.
+- **Stage 2, line 184.** `id -nG jarvis | tr | grep -qx jarvis-stateread || sudo usermod -a -G ...`.
+  - A spurious miss only re-runs an idempotent `usermod -a`.
+  - Line 185 then independently verifies the exact membership (fail-closed).
+  - The input is a handful of group names.
+
+Path: D:\jarvis-work\b6r1\REVIEW-interlock-code.md. **r3b VERDICT: PASS** (b4a6f08). No blocking
+findings. The V9-3 kit wait should reuse this pattern, and a live Linux run is still required.
