@@ -639,6 +639,7 @@ Kept limits: Council never merges or pushes; master is never touched; money, acc
 
 ## 2026-11-29 00:11 ALERT: master moved (merged by Javed)
 - PR #1 (F-092 drain + runbook) merged by Javed2104 at 2026-11-28T18:37:05Z (00:07 IST 11-29); PR #11 (F-010) merged at 18:37:24Z. origin/master is now 0e4e50a (was 87aaf21).
+- Pointer (2026-12-15): the merge attribution in the line above is corrected in `MERGE-ATTRIBUTION-CORRECTION-2026-12-15.md` (git records the owner account as author of `b592535` and `0e4e50a`; the GitHub merger identity is unverified).
 - This conflicts with the recorded owner decision: PR #1 DEFER until a real Linux Gate B PASS (G-1(b); 2026-11-28 decision). Gate B has not run (B4 deferred). PR #11 was ruled 'merge after #1' (consistent ordering). Claude did not merge anything and has not touched master. **Needs Aditya's attention** (accept as Javed's merge decision, or ask Javed to revert via a PR).
 - Remaining open PRs are based on 87aaf21; the merge guide is computed against the new master 0e4e50a.
 
