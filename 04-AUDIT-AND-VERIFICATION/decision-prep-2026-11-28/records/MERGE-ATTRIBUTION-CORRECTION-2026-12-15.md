@@ -23,4 +23,4 @@ Git records the owner account as the author of both merge commits: `b592535` (PR
 
 Check the GitHub merger and review records for PRs #1, #11 and #18; require at least one approving review on `master`; use distinct commit emails per person; create an owner-controlled signing key; commission the retrospective review of the kernel-file commits that reached `master` without a PR.
 
-Prepared by: a Claude agent (fix1215 wave W5). Ruled by: the Council under the owner's delegation. Second-person check: pending (the second-person reviewer).
+Prepared by: a Claude agent (fix1215 wave W5). Ruled by: the Council under the owner's delegation (COUNCIL-fix1215-w5 and COUNCIL-fix1215-w7, family Codex/GPT). Second-person check: pending (the second-person reviewer).

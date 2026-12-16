@@ -30,4 +30,4 @@ This erratum is not a decision, reopens nothing and closes nothing.
 
 Pointer: the answer sheet for the second-person reviewer dated 2026-12-15 (`02-DOCUMENTATION/04-reports-and-reviews/SECOND-PERSON-ANSWER-SHEET-2026-12-15.md` in the code repository, docs branch stacked on PR #94) directs the reviewer to this file.
 
-Prepared by: a Claude agent (fix1215 wave W5). Ruled by: the Council under the owner's delegation. Second-person check: pending (the second-person reviewer).
+Prepared by: a Claude agent (fix1215 wave W5). Ruled by: the Council under the owner's delegation (COUNCIL-fix1215-w5 and COUNCIL-fix1215-w7, family Codex/GPT). Second-person check: pending (the second-person reviewer).
