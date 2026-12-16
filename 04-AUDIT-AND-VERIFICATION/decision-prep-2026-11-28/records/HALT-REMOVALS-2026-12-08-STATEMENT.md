@@ -20,7 +20,7 @@ A later proof flow gates its HALT-release step on an approval record file. That 
 
 ## What follows
 
-- A HALT-removal rule was approved by the Council for explicit owner adoption; its text is in the code repository (`02-DOCUMENTATION/03-governance/HALT-REMOVAL-RULE-2026-12-15.md`, docs branch stacked on PR #94). It is proposed, not adopted.
+- A HALT-removal rule was ruled by the Council (COUNCIL-fix1215-w5 item 14) and adopted on 2026-12-15 by the Council under the owner's delegation (COUNCIL-fix1215-w7); the owner may overrule. Its text is in the code repository (`02-DOCUMENTATION/03-governance/HALT-REMOVAL-RULE-2026-12-15.md`, docs branch stacked on PR #94). The adoption grants no per-run authorization.
 - See `HALT-PATH-RETIREMENT-NOTICE-2026-12-15.md` in this folder.
 
 Prepared by: a Claude agent (fix1215 wave W5). Ruled by: the Council under the owner's delegation (COUNCIL-fix1215-w5, family Codex/GPT). Second-person check: pending (the second-person reviewer).
