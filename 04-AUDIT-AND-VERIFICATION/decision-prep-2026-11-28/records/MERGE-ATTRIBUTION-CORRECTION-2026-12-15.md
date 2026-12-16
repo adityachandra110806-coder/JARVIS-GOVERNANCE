@@ -11,7 +11,7 @@ Two records in this folder say that the second-person reviewer merged PR #1 and 
 
 ## What git records
 
-Git records the owner account as the author of both merge commits: `b592535` (PR #1) and `0e4e50a` (PR #11). The committer field is the hosting service.
+Git records the owner account as the author of both merge commits: `b592535` (PR #1) and `0e4e50a` (PR #11). The committer field is the hosting service. The author email on merge commits `b592535` and `0e4e50a` matches the address used on the second-person reviewer’s own commits, leaving the merger identity unresolved in Git and pending the owner’s check of the GitHub records.
 
 ## What is not verified
 
