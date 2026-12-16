@@ -1,4 +1,4 @@
-> **SUPERSEDED 2026-12-15** by `02-DOCUMENTATION/04-reports-and-reviews/JAVED-ANSWER-SHEET-2026-12-15.md` in the code repository (docs branch stacked on PR #94). The merge directions below for #60, #65, #68, #49 and #50 are withdrawn: do not merge or reopen them from this guide; their commits are already inside PR #94. The PRs this guide lists were closed unmerged on 2026-12-09. Everything below is kept as history only (finding JV-GOV-1751).
+> **SUPERSEDED 2026-12-15** by `02-DOCUMENTATION/04-reports-and-reviews/SECOND-PERSON-ANSWER-SHEET-2026-12-15.md` in the code repository (docs branch stacked on PR #94). The merge directions for #60, #49 and #50 below, and for #65 and #68 in the 12-09 answer sheet, are withdrawn: do not merge or reopen them from this guide; their commits are already inside PR #94. The PRs this guide lists were closed unmerged on 2026-12-09. Everything below is kept as history only (finding JV-GOV-1751).
 
 # JARVIS merge-day guide for Javed (prepared 2026-12-07, refreshed 2026-12-08, for about 2026-12-21)
 
